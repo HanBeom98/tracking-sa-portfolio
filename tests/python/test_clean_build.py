@@ -13,6 +13,18 @@ from src.shared.infra import templates, builder
 
 
 class CleanBuildTests(unittest.TestCase):
+    def test_public_snapshot_loads_its_own_environment_without_parent_values(self):
+        self.write('.env', 'PORTFOLIO_PARENT_ONLY=must-not-leak\n')
+        self.write('snapshot/.env', 'PORTFOLIO_LOCAL_ONLY=local-example\n')
+        snapshot = Path.cwd() / 'snapshot'
+        with patch.dict(os.environ, {}, clear=True), \
+             patch.object(main, '__file__', str(snapshot / 'main.py')), \
+             patch.object(main, 'generate_public_site'), \
+             patch.object(main, 'write_build_stamp'):
+            self.build('--build-only')
+            self.assertEqual(os.environ.get('PORTFOLIO_LOCAL_ONLY'), 'local-example')
+            self.assertNotIn('PORTFOLIO_PARENT_ONLY', os.environ)
+
     def setUp(self):
         self.previous_cwd = Path.cwd()
         self.directory = tempfile.TemporaryDirectory()

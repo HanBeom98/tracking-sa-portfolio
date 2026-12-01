@@ -30,7 +30,10 @@ export class SaPageUseCases {
   }
 
   async loadPlayerProfile(name, currentRankings = [], onFreshData = null, options = {}) {
-    if (options.forceRefresh) this.repository?.invalidateMatchLists?.();
+    if (options.forceRefresh) {
+      this.repository?.invalidateMatchLists?.();
+      this.repository?.invalidateMatchDetails?.();
+    }
     return this.profileQueryService.getFullPlayerProfile(name, currentRankings, onFreshData, options);
   }
 

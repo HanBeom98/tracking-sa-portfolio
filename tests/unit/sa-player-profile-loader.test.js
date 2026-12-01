@@ -51,6 +51,7 @@ test('loadPlayerProfileContext reads only crew membership for public searches', 
   assert.deepEqual(context.archivedPreviousTrend, []);
   assert.deepEqual(context.abandonSummary, { current: 0, previous: 0 });
   assert.equal(matchRequest.limit, 40);
+  assert.equal((await matchRequest.options.publicMemberPromise).id, 'ouid-1');
   assert.deepEqual(matchRequest.options.matchTypes, [
     '랭크전 솔로',
     '랭크전 파티',
@@ -58,4 +59,43 @@ test('loadPlayerProfileContext reads only crew membership for public searches', 
     '클랜전',
     '토너먼트'
   ]);
+});
+
+test('a partial ranking snapshot does not replace the repository score history lookup', async () => {
+  let matchOptions;
+  const repository = {
+    getPlayer: async () => ({ ouid: 'ranked', nickname: 'Ranked' }),
+    getRecentMatches: async (_id, _limit, _name, options) => { matchOptions = options; return []; },
+    apiClient: { getRecentInfo: async () => ({}) },
+  };
+  const context = await loadPlayerProfileContext({ repository, scope: 'public', currentRankings: [{ id: 'ranked', mmr: 1600 }] });
+  assert.equal(context.player.isCrew, true);
+  assert.equal(matchOptions.publicMemberPromise, undefined);
+});
+
+test('public identity preview does not wait for matches and cannot fail or change the full query', async () => {
+  let releaseMatches;
+  const player = { ouid: 'fixture', nickname: 'Fixture' };
+  const repository = {
+    getPlayer: async () => player,
+    getRecentMatches: () => new Promise(resolve => { releaseMatches = resolve; }),
+    apiClient: { getRecentInfo: async () => ({}) },
+  };
+  const previews = [];
+  const pending = loadPlayerProfileContext({ repository, scope: 'public', onPlayerReady: value => {
+    previews.push(value);
+    throw new Error('preview adapter failed');
+  } });
+  await new Promise(setImmediate);
+  assert.deepEqual(previews, [player]);
+  releaseMatches([]);
+  const result = await pending;
+  assert.equal(result.player, player);
+  assert.deepEqual(result.mergedMatches, []);
+  let leaguePreviews = 0;
+  const league = loadPlayerProfileContext({ repository, scope: 'league', onPlayerReady: () => { leaguePreviews++; } });
+  await new Promise(setImmediate);
+  releaseMatches([]);
+  await league;
+  assert.equal(leaguePreviews, 0);
 });

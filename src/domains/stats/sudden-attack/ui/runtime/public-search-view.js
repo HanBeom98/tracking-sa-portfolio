@@ -135,6 +135,20 @@ export function createPublicSearchView({
     historySection.classList.remove('hidden');
   }
 
+  function renderPlayerPreview(player) {
+    if (!player?.nickname) return;
+    // Only confirmed identity/rank fields are available here. Keep statistics
+    // loading and do not report this preview as a completed analytics result.
+    const fact = (label, value) => value ? `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>` : '';
+    profileSection.innerHTML = `<div class="sa-player-preview" data-player-preview>
+      <h2>${escapeHtml(player.nickname)}</h2>
+      <dl>${fact('계급', player.rankName)}${fact('클랜', player.clanName)}${fact('솔로 티어', player.soloTier)}${fact('파티 티어', player.partyTier)}</dl>
+      <p role="status">프로필을 확인했어요. 최근 경기 분석을 불러오고 있어요.</p>
+    </div>`;
+    profileSection.classList.remove('hidden');
+    loadingText.textContent = `${player.nickname} 유저의 최근 경기 분석을 불러오는 중...`;
+  }
+
   function renderProfile(profile) {
     invalidatePendingMatches();
     searchError?.classList.add('hidden');
@@ -284,6 +298,7 @@ export function createPublicSearchView({
     getSeasonView: (profile) => getSeasonView(profile, getActiveSeasonMode()),
     invalidatePendingMatches,
     renderProfile,
+    renderPlayerPreview,
     renderVs,
     reset,
     setSearchPending,

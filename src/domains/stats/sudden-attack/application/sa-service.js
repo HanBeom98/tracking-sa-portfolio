@@ -32,7 +32,8 @@ export class SaService {
         crewRepository: this.crewRepository,
         characterName,
         currentRankings,
-        scope: options.scope || 'league'
+        scope: options.scope || 'league',
+        onPlayerReady: options.onPlayerReady
       });
 
       const seasonViews = buildSeasonViews(

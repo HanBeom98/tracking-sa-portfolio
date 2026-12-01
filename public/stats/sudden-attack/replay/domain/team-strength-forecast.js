@@ -1,8 +1,8 @@
 import { MatchQueryError, readMatchList } from '../../domain/match-query.js?v=092583cd1cf6';
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 import { getPublicMatchCategory } from '../../domain/public-match-categories.js?v=356988f6edaf';
-import { RecentStats } from '../../domain/stats.js?v=1139df4a1a8d';
-import { normalizeMatchResult } from '../../domain/match.js?v=b6d4e024b925';
+import { RecentStats } from '../../domain/stats.js?v=d9794df59154';
+import { normalizeMatchResult } from '../../domain/match.js?v=ffb39907ec42';
 
 const TIER_STRENGTH = Object.freeze({
   UNRANK: 35,

@@ -1,7 +1,7 @@
-import { createSaApplication } from './application/sa-app-composition.js?v=600c653471eb';
-import { resolvePlayerNotFoundMessage, resolvePublicSearchError } from './application/search-error-messages.js?v=35de87a25884';
+import { createSaApplication } from './application/sa-app-composition.js?v=11b699d3373b';
+import { resolvePlayerNotFoundMessage, resolvePublicSearchError } from './application/search-error-messages.js?v=f144a1023de0';
 import { updateSwrUI, saveSearch, renderRecentSearches, renderFavoriteSearches, toggleFavoriteSearch, isFavoriteSearch, renderFavoriteSearchButton, clearRecentSearches, removeFavoriteSearch } from './ui/utils/ui-helpers.js?v=aa6fb8c07fa4';
-import { createPublicSearchView } from './ui/runtime/public-search-view.js?v=3bcf04d631cb';
+import { createPublicSearchView } from './ui/runtime/public-search-view.js?v=6cd932b63a7c';
 import { initPublicSearchHistory } from './ui/runtime/public-search-history.js?v=f4b9537b9b92';
 import { createViewRequestTracker } from './ui/runtime/view-request-tracker.js?v=aaecae213a30';
 import { createSearchMeasurement } from './ui/runtime/search-measurement.js?v=7fbbf02f4af2';
@@ -9,7 +9,7 @@ import { createActionMeasurement } from './ui/runtime/action-measurement.js?v=7e
 import { createShareCardController, createShareCardModel } from './ui/share-card.js?v=8edbb90e66e7';
 import { recordOperation, requestFailureCode } from '../../shared/http-request.js?v=ec5d6ef2cc66';
 
-import './ui/components/register-common.js?v=71647439cfb2';
+import './ui/components/register-common.js?v=2b293ac1de7c';
 import './ui/runtime/compact-search-controller.js?v=de48542e254d';
 
 const { pageUseCases } = createSaApplication();
@@ -201,7 +201,11 @@ async function handleSearch(nameOverride = null, skipHistory = false, forceRefre
     };
 
     const result = await pageUseCases.loadPlayerProfile(name, currentRankings, onFreshData,
-      { scope: 'public', forceRefresh, onQueryState: measurement.queryState });
+      { scope: 'public', forceRefresh, onQueryState: measurement.queryState,
+        onPlayerReady: player => {
+          if (isCurrent() && !primaryUserData && !freshProfile) view.renderPlayerPreview(player);
+        }
+      });
     if (!isCurrent()) return;
     const profile = freshProfile || result;
     primaryUserData = profile;

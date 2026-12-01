@@ -64,6 +64,68 @@ function deferred() {
   return { promise, resolve, reject };
 }
 
+test('concurrent cold queries share a request and replay confirmed identity to a late subscriber without caching it', async () => {
+  const full = deferred(), previews = [];
+  let calls = 0, publish;
+  const cache = createCache(null);
+  let cacheWrites = 0;
+  cache.set = () => cacheWrites++;
+  const query = new ProfileQueryService({ fetchFreshData(_name, _rankings, options) {
+    calls++;
+    publish = options.onPlayerReady;
+    return full.promise;
+  } }, cache);
+  const player = { nickname: 'Fixture' };
+  const first = query.getFullPlayerProfile('Fixture', [], null, { scope: 'public', onPlayerReady: value => previews.push(['first', value]) });
+  await new Promise(setImmediate);
+  publish(player);
+  const second = query.getFullPlayerProfile('Fixture', [], null, { scope: 'public', onPlayerReady: value => previews.push(['second', value]) });
+  assert.equal(calls, 1);
+  assert.deepEqual(previews, [['first', player], ['second', player]]);
+  assert.equal(cacheWrites, 0);
+  assert.equal(query.memoryCache.size, 0);
+  full.resolve({ player, matches: [] });
+  const results = await Promise.all([first, second]);
+  assert.ok(results.every(result => result.querySource === 'network'));
+  assert.equal(query.pendingRequests.size, 0);
+  publish({ nickname: 'TooLate' });
+  assert.equal(previews.length, 2);
+});
+
+test('preview observers cannot fail queries, and forced refresh suppresses identity from a superseded request', async () => {
+  const attempts = [], previews = [];
+  const query = new ProfileQueryService({ fetchFreshData(_name, _rankings, options) {
+    const full = deferred();
+    attempts.push({ ...full, publish: options.onPlayerReady });
+    return full.promise;
+  } }, createStoredCache());
+  const first = query.getFullPlayerProfile('Fixture', [], null, { onPlayerReady: player => previews.push(player.nickname) });
+  await new Promise(setImmediate);
+  const refresh = query.getFullPlayerProfile('Fixture', [], null, { forceRefresh: true, onPlayerReady: () => { throw new Error('broken UI'); } });
+  await new Promise(setImmediate);
+  attempts[0].publish({ nickname: 'Old' });
+  attempts[1].publish({ nickname: 'Current' });
+  assert.deepEqual(previews, []);
+  attempts[1].resolve({ player: { nickname: 'Current' } });
+  await refresh;
+  attempts[0].resolve({ player: { nickname: 'Old' } });
+  assert.equal((await first).player.nickname, 'Current');
+});
+
+test('fresh and stale cached results are never replaced by an incomplete identity preview', async () => {
+  for (const timestamp of [Date.now(), 1]) {
+    const query = new ProfileQueryService({ async fetchFreshData(_name, _rankings, options) {
+      options.onPlayerReady?.({ nickname: 'Preview' });
+      return { player: { nickname: 'Complete' } };
+    } }, createCache({ timestamp, data: { player: { nickname: 'Cached' } } }));
+    const previews = [];
+    const result = await query.getFullPlayerProfile('Fixture', [], null, { onPlayerReady: player => previews.push(player) });
+    await new Promise(setImmediate);
+    assert.equal(result.player.nickname, 'Cached');
+    assert.deepEqual(previews, []);
+  }
+});
+
 function createStoredCache({ failRemoval = false } = {}) {
   const entries = new Map();
   return new SaProfileCache({

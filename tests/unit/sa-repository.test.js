@@ -26,6 +26,57 @@ test('SaRepository league scope preserves both clan types without ranked request
   assert.deepEqual(calls,[['league-ouid','퀵매치 클랜전','폭파미션'],['league-ouid','클랜전','폭파미션']]);
 });
 
+test('a slow shared membership read does not hold up any public detail requests', async () => {
+  let releaseMember;
+  const member = new Promise(resolve => { releaseMember = resolve; });
+  const rows = Array.from({ length: 12 }, (_, index) => ({ match_id: `parallel-${index}`, date_match: '2026-11-24T00:00:00Z', match_result: '1', kill: 5, death: 2 }));
+  let detailCalls = 0;
+  const repository = new SaRepository({
+    async getMatchList(_id, type) { return { match: type === '랭크전 솔로' ? rows : [] }; },
+    async getMatchDetail(id) {
+      detailCalls++;
+      return { match_id: id, match_member: [{ ouid: 'stable', character_name: 'Tracking', match_result: '1', kill: 5, death: 2 }] };
+    },
+  }, { getMemberMmrHistory() { assert.fail('must reuse the shared complete document'); } });
+  const result = repository.getRecentMatches('stable', 20, 'Tracking', { scope: 'public', publicMemberPromise: member });
+  await new Promise(setImmediate);
+  const callsBeforeMember = detailCalls;
+  releaseMember({ id: 'stable', mmrHistory: [] });
+  const matches = await result;
+  assert.equal(callsBeforeMember, 12);
+  assert.equal(matches.length, 12);
+});
+
+for (const scenario of [
+  { name: 'public complete member', scope: 'public', member: 'complete', reads: 0 },
+  { name: 'public missing member', scope: 'public', member: 'missing', reads: 1 },
+  { name: 'public mismatched member', scope: 'public', member: 'wrong', reads: 1 },
+  { name: 'public existing callers', scope: 'public', member: 'none', reads: 1 },
+  { name: 'league', scope: 'league', member: 'complete', reads: 1 },
+]) {
+  test(`${scenario.name}: membership reuse preserves MMR/HSR history and lookup fallback`, async () => {
+    const dates = ['2026-10-30T00:00:00Z', '2026-11-03T00:00:00Z', '2026-11-06T00:00:00Z'];
+    const history = dates.map((date, index) => ({ date, mmr: 1220 + index * 10, hsr: 1220 + index * 10 }));
+    const rows = dates.map((date, index) => ({ match_id: `reuse-${index}`, date_match: date, match_result: '1', kill: 5, death: 2 }));
+    let reads = 0;
+    const repository = new SaRepository({
+      async getMatchList(_id, type) { return { match: ['랭크전 솔로', '퀵매치 클랜전'].includes(type) ? rows : [] }; },
+      async getMatchDetail(id) { return { match_id: id, match_member: [{ ouid: 'stable', character_name: 'Tracking', match_result: '1', kill: 5, death: 2 }] }; },
+    }, {
+      async getMemberMmrHistory() { reads++; return history; },
+    });
+    const options = { scope: scenario.scope };
+    if (scenario.member !== 'none') options.publicMemberPromise = Promise.resolve(scenario.member === 'missing' ? null
+      : { id: scenario.member === 'wrong' ? 'other' : 'stable', mmrHistory: history });
+    const result = await repository.getRecentMatches('stable', 20, 'Tracking', options);
+    assert.equal(reads, scenario.reads);
+    assert.equal(result.length, 3);
+    assert.deepEqual(result.map(match => match.mmrChange), [10, 10, 20]);
+    assert.deepEqual(result.map(match => match.hsrChange), [10, 10, 20]);
+    assert.ok(result.every(match => match.allPlayerStats.some(player => player.isSubject)));
+  });
+}
+
 test('SaRepository loads match details concurrently while preserving newest-first order', async () => {
   let activeDetails = 0;
   let maxActiveDetails = 0;

@@ -1,10 +1,10 @@
 import { escapeHtml } from '../../../../shared/html.js?v=d181848c5b3c';
 import { createPublicSearchLoading } from './public-search-loading.js?v=af7affecbf18';
-import { createPublicMatchHistory } from './public-match-history.js?v=bad6dcbadf6e';
+import { createPublicMatchHistory } from './public-match-history.js?v=d412a18e9ff0';
 import { createPublicResultTabs } from './public-result-tabs.js?v=701184b888c2';
 import { getSeasonView, renderSeasonToggle, renderFormInsight, buildPublicPlayerCardData, getVsComparisonData } from './public-search-presenters.js?v=6d52849561d9';
 
-export { runMatchCategoryTransition } from './public-match-history.js?v=bad6dcbadf6e';
+export { runMatchCategoryTransition } from './public-match-history.js?v=d412a18e9ff0';
 export { renderFormInsight, buildPublicPlayerCardData } from './public-search-presenters.js?v=6d52849561d9';
 
 export function createPublicSearchView({
@@ -133,6 +133,20 @@ export function createPublicSearchView({
     historySection.innerHTML = '<h2>전체 최근 20경기 매치 기록</h2><sa-match-list></sa-match-list>';
     historySection.querySelector('sa-match-list').matchRecords = null;
     historySection.classList.remove('hidden');
+  }
+
+  function renderPlayerPreview(player) {
+    if (!player?.nickname) return;
+    // Only confirmed identity/rank fields are available here. Keep statistics
+    // loading and do not report this preview as a completed analytics result.
+    const fact = (label, value) => value ? `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>` : '';
+    profileSection.innerHTML = `<div class="sa-player-preview" data-player-preview>
+      <h2>${escapeHtml(player.nickname)}</h2>
+      <dl>${fact('계급', player.rankName)}${fact('클랜', player.clanName)}${fact('솔로 티어', player.soloTier)}${fact('파티 티어', player.partyTier)}</dl>
+      <p role="status">프로필을 확인했어요. 최근 경기 분석을 불러오고 있어요.</p>
+    </div>`;
+    profileSection.classList.remove('hidden');
+    loadingText.textContent = `${player.nickname} 유저의 최근 경기 분석을 불러오는 중...`;
   }
 
   function renderProfile(profile) {
@@ -284,6 +298,7 @@ export function createPublicSearchView({
     getSeasonView: (profile) => getSeasonView(profile, getActiveSeasonMode()),
     invalidatePendingMatches,
     renderProfile,
+    renderPlayerPreview,
     renderVs,
     reset,
     setSearchPending,

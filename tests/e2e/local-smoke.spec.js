@@ -223,6 +223,140 @@ async function mockZeroMatchNetwork(page) {
 const recordedProductEvents = page => page.evaluate(() => (window.__measurementCommands || [])
   .filter(row => row[0] === 'event').map(row => ({ name: row[1], ...row[2] })));
 
+test('public search reuses match details across category and activity views', async ({ page }) => {
+  const source = createDrawDetail();
+  const rows = Array.from({ length: 40 }, (_, index) => ({
+    match_id: `local-cache-${index}`, match_type: '랭크전 솔로', match_result: '3', kill: 16, death: 13, assist: 6,
+    date_match: new Date(Date.now() - 86400000 - index * 1000).toISOString()
+  }));
+  let detailRequests = 0;
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('**/api/sa-proxy?**', route => {
+    const query = new URL(route.request().url()).searchParams, endpoint = query.get('path');
+    let body = {};
+    if (endpoint.endsWith('/match-detail')) {
+      detailRequests++;
+      const row = rows.find(row => row.match_id === query.get('match_id'));
+      body = { ...source, ...row };
+    } else if (endpoint.endsWith('/id')) body = { ouid: 'local-cache-subject' };
+    else if (endpoint.endsWith('/user/basic')) body = { user_name: 'Subject', character_name: 'Subject' };
+    else if (endpoint.endsWith('/match')) body = { match: query.get('match_type') === '랭크전 솔로' ? rows : [] };
+    return route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
+  });
+  await page.goto('/stats/sudden-attack/?n=Subject');
+  await expect(page.locator('#statsSummary .quick-kpi')).toHaveCount(4);
+  await expect(page.locator('sa-match-list .match-item')).toHaveCount(20);
+  expect(detailRequests).toBe(40);
+  await page.locator('[data-category="solo"]').click();
+  await expect(page.locator('[data-category="solo"]')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('sa-match-list .match-item')).toHaveCount(20);
+  expect(detailRequests).toBe(40);
+  await page.locator('[data-result-tab="activity"]').click();
+  await expect(page.locator('#playerActivity .activity-day')).toHaveCount(31);
+  const dateKey = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(rows[0].date_match));
+  await page.locator(`#playerActivity [data-activity-date="${dateKey}"]`).click();
+  await expect(page.locator('#playerActivity .activity-day-loading')).toHaveCount(0);
+  await expect(page.locator('#playerActivity .activity-day-analysis')).toContainText('40');
+  expect(detailRequests).toBe(40);
+  expect(errors).toEqual([]);
+});
+
+test('public profile reuses its complete membership document without a second history read', async ({ page }) => {
+  await page.addInitScript(() => { window.membershipReads = 0; window.historyReads = 0; });
+  await page.route('**/stats/sudden-attack/infra/crew-repository.js*', async route => {
+    const response = await route.fetch();
+    await route.fulfill({ contentType: 'text/javascript', body: await response.text() + `
+      CrewRepository.prototype.findMemberByOuid = async () => {
+        window.membershipReads++;
+        return { id: 'private-measurement-ouid', characterName: '${measurementFixtureName}', mmrHistory: [] };
+      };
+      CrewRepository.prototype.getMemberMmrHistory = async () => { window.historyReads++; throw new Error('Unexpected duplicate read'); };
+      CrewRepository.prototype.updateNickname = async () => false;
+    ` });
+  });
+  await mockZeroMatchNetwork(page);
+  await page.goto('/stats/sudden-attack/?n=' + measurementFixtureName);
+  await expect(page.locator('#playerProfile .nickname')).toHaveText(measurementFixtureName);
+  await expect(page.locator('#statsSummary .quick-kpi')).toHaveCount(4);
+  await expect(page.locator('#resultsMeta')).toContainText('공식 크루');
+  expect(await page.evaluate(() => [window.membershipReads, window.historyReads])).toEqual([1, 0]);
+});
+
+for (const width of [390, 1280]) for (const theme of ['light', 'dark']) {
+  test(`confirmed player preview precedes match analysis at ${width}px ${theme} without completing measurement`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.addInitScript(theme => localStorage.setItem('theme', theme), theme);
+    await mockMeasurementSdk(page);
+    const requests = [], errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    let release;
+    const gate = new Promise(resolve => { release = resolve; });
+    const nickname = '<img data-preview-injected="yes">';
+    await page.route('**/api/sa-proxy?**', async route => {
+      const endpoint = new URL(route.request().url()).searchParams.get('path');
+      requests.push(endpoint);
+      if (endpoint.endsWith('/match')) await gate;
+      const body = endpoint.endsWith('/id') ? { ouid: 'preview-fixture' }
+        : endpoint.endsWith('/user/basic') ? { user_name: nickname, character_name: nickname, clan_name: '<b>Fixture Clan</b>' }
+        : endpoint.endsWith('/user/rank') ? { grade: '특무대장' }
+        : endpoint.endsWith('/user/tier') ? { solo_rank_match_tier: 'GOLD I', party_rank_match_tier: 'MASTER' }
+        : endpoint.endsWith('/match') ? { match: [] } : {};
+      await route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
+    });
+    try {
+      await page.goto('/stats/sudden-attack/');
+      await page.locator('#characterName').fill('Fixture');
+      await page.locator('#searchBtn').click();
+      const preview = page.locator('[data-player-preview]');
+      await expect(preview).toBeVisible();
+      await expect(preview).toBeInViewport();
+      await expect(preview.locator('h2')).toHaveText(nickname);
+      await expect(preview.locator('dd')).toHaveText(['특무대장', '<b>Fixture Clan</b>', 'GOLD I', 'MASTER']);
+      await expect(preview.locator('[data-preview-injected], b, img')).toHaveCount(0);
+      await expect(preview).toContainText('최근 경기 분석을 불러오고 있어요.');
+      await expect(page.locator('#statsSummary .quick-kpi')).toHaveCount(0);
+      await expect(page.locator('#resultNavigation')).toBeHidden();
+      expect(await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('sa_cache_v2_')))).toEqual([]);
+      const events = await recordedProductEvents(page);
+      expect(events.some(event => ['sa_search_first_result', 'sa_search_finish'].includes(event.name))).toBe(false);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await preview.screenshot({ path: test.info().outputPath(`player-preview-${width}-${theme}.png`) });
+    } finally { release(); }
+    await expect(page.locator('#playerProfile .nickname')).toHaveText(nickname);
+    await expect(page.locator('[data-player-preview]')).toHaveCount(0);
+    await expect(page.locator('#statsSummary .quick-kpi')).toHaveCount(4);
+    await expect.poll(async () => (await recordedProductEvents(page)).filter(event => event.name === 'sa_search_finish').length).toBe(1);
+    expect((await recordedProductEvents(page)).filter(event => event.name === 'sa_search_first_result')).toHaveLength(1);
+    expect(requests).toHaveLength(10);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('match query failure clears confirmed player preview and retains the retryable search name', async ({ page }) => {
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route('**/api/sa-proxy?**', async route => {
+    const endpoint = new URL(route.request().url()).searchParams.get('path');
+    if (endpoint.endsWith('/match')) {
+      await gate;
+      return route.fulfill({ status: 504, contentType: 'application/json', body: JSON.stringify({ code: 'REQUEST_TIMEOUT' }) });
+    }
+    const body = endpoint.endsWith('/id') ? { ouid: 'preview-fixture' }
+      : endpoint.endsWith('/user/basic') ? { user_name: 'Fixture', character_name: 'Fixture' } : {};
+    return route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
+  });
+  try {
+    await page.goto('/stats/sudden-attack/?n=Fixture');
+    await expect(page.locator('[data-player-preview]')).toBeVisible();
+  } finally { release(); }
+  await expect(page.locator('#searchError')).toBeVisible();
+  await expect(page.locator('#playerProfile')).toBeHidden();
+  await expect(page.locator('#characterName')).toHaveValue('Fixture');
+  await expect(page.locator('#searchBtn')).toBeEnabled();
+  expect(await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('sa_cache_v2_')))).toEqual([]);
+});
+
 async function openShareCard(page) {
   const panel = page.locator('#shareCardPanel');
   if (!await panel.evaluate(el => el.open)) await panel.locator('summary').click();
@@ -477,6 +611,11 @@ for (const outcome of ['success', 'cancelled', 'fallback']) {
 
 for (const width of [390, 1280]) {
   test(`local share photo editing reaches the PNG and resets cleanly at ${width}px`, async ({ page, context }) => {
+    // Each real image operation allows 15s for generation, followed by clipboard
+    // decoding. Wait for completion before editing/resetting the next image.
+    test.setTimeout(45000);
+    const imageCopyComplete = () => expect(page.locator('#shareCardStatus')).toHaveText(
+      '이미지를 복사했습니다. 채팅창에서 붙여넣기를 이용하세요.', { timeout: 20000 });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.setViewportSize({ width, height: 844 });
@@ -524,6 +663,7 @@ for (const width of [390, 1280]) {
     expect(await photo.evaluate(el => el.clientWidth < el.parentElement.clientWidth)).toBe(true);
     await zoom(150);
     await page.locator('#shareCardBtn').click();
+    await imageCopyComplete();
     await expect.poll(() => page.evaluate(() => window.__photoPngs.length)).toBe(1);
     expect(await page.evaluate(() => window.__photoPngs[0])).toEqual({ width: 1080, height: 675, type: 'image/png', pixel: [233, 42, 17, 255] });
     await input.setInputFiles({ name: 'invalid.png', mimeType: 'image/png', buffer: Buffer.from('not an image') });
@@ -532,6 +672,7 @@ for (const width of [390, 1280]) {
     await page.locator('#resetShareProfileImageBtn').click();
     await expect(photo).toBeHidden(); await expect(page.locator('#shareProfileAdjustments')).toBeHidden();
     await page.locator('#shareCardBtn').click();
+    await imageCopyComplete();
     await expect.poll(() => page.evaluate(() => window.__photoPngs.length)).toBe(2);
     expect(await page.evaluate(() => window.__photoPngs[1].pixel)).not.toEqual([233, 42, 17, 255]);
     expect(errors).toEqual([]);
@@ -786,6 +927,94 @@ for (const width of [390, 1280]) {
     expect(apiRequests).toEqual([]);
   });
 }
+
+for (const width of [390, 1280]) for (const failure of [
+  { endpoint: '/id', code: 'not_found' },
+  { endpoint: '/id', code: 'invalid_response', malformed: true },
+  { endpoint: '/user/basic', code: 'http' },
+  { endpoint: '/user/recent-info', code: 'http' },
+]) {
+  test(`search parameter failure ${failure.endpoint} ${failure.code} stays correctly classified and retryable at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await mockMeasurementSdk(page);
+    const nickname = '로컬테스트', requests = [], errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    let broken = true, release;
+    const gate = new Promise(resolve => { release = resolve; });
+    await page.route('**/api/sa-proxy?**', async route => {
+      const endpoint = new URL(route.request().url()).searchParams.get('path');
+      requests.push(endpoint);
+      if (broken && endpoint === '/suddenattack/v1' + failure.endpoint) {
+        if (failure.endpoint === '/user/recent-info') await gate;
+        return route.fulfill({ status: failure.malformed ? 200 : 400, contentType: 'application/json',
+          body: JSON.stringify(failure.malformed ? {} : { error: { message: 'Please input valid parameter: private diagnostic' } }) });
+      }
+      const body = endpoint.endsWith('/id') ? { ouid: 'local-error-ouid' }
+        : endpoint.endsWith('/user/basic') ? { user_name: nickname, character_name: nickname }
+        : endpoint.endsWith('/match') ? { match: [] } : {};
+      return route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
+    });
+    try {
+      await page.goto('/stats/sudden-attack/');
+      await page.locator('#characterName').fill(nickname);
+      await page.locator('#searchBtn').click();
+      if (failure.endpoint === '/user/recent-info') await expect(page.locator('[data-player-preview]')).toBeVisible();
+      release();
+      await expect(page.locator('#searchError')).toBeVisible();
+      await expect(page.locator('#characterName')).toHaveValue(nickname);
+      await expect(page.locator('#searchBtn')).toBeEnabled();
+      await expect(page.locator('#resultsShell')).toBeHidden();
+      await expect(page.locator('[data-player-preview]')).toBeHidden();
+      if (failure.code === 'not_found') {
+        await expect(page.locator('#searchErrorMessage')).toContainText('철자와 영문 대소문자');
+      } else {
+        await expect(page.locator('#searchErrorTitle')).not.toContainText('캐릭터를 찾을 수 없습니다');
+      }
+      await expect(page.locator('#searchError')).not.toContainText('private diagnostic');
+      expect(requests.filter(path => path.endsWith('/id'))).toHaveLength(1);
+      expect(await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('sa_cache_v2_')))).toEqual([]);
+      await expect.poll(async () => (await recordedProductEvents(page)).filter(event => event.name === 'sa_search_finish').length).toBe(1);
+      const failed = await recordedProductEvents(page);
+      expect(failed.find(event => event.name === 'sa_search_finish')).toMatchObject({
+        outcome: 'failure', result_shown: 0, error_code: failure.code
+      });
+      expect(failed.some(event => event.name === 'sa_search_first_result')).toBe(false);
+
+      broken = false;
+      await page.locator('#searchBtn').click();
+      await expect(page.locator('#searchError')).toBeHidden();
+      await expect(page.locator('#playerProfile .nickname')).toHaveText(nickname);
+      await expect(page.locator('#statsSummary .quick-kpi')).toHaveCount(4);
+      await expect.poll(async () => (await recordedProductEvents(page)).filter(event => event.name === 'sa_search_finish').length).toBe(2);
+      expect((await recordedProductEvents(page)).filter(event => event.name === 'sa_search_finish')[1]).toMatchObject({ outcome: 'success', result_shown: 1 });
+      expect(requests.filter(path => path.endsWith('/id'))).toHaveLength(2);
+      expect(errors).toEqual([]);
+    } finally { release(); }
+  });
+}
+
+test('dependent parameter failure during stale-cache revalidation preserves the result and reports HTTP', async ({ page, context }) => {
+  await seedMeasurementProfile(context, true);
+  await mockMeasurementSdk(page);
+  await page.route('**/api/sa-proxy?**', route => {
+    const endpoint = new URL(route.request().url()).searchParams.get('path');
+    if (endpoint.endsWith('/user/recent-info')) return route.fulfill({ status: 400, contentType: 'application/json',
+      body: JSON.stringify({ error: { message: 'Please input valid parameter' } }) });
+    const body = endpoint.endsWith('/id') ? { ouid: 'private-measurement-ouid' }
+      : endpoint.endsWith('/user/basic') ? { user_name: measurementFixtureName, character_name: measurementFixtureName }
+      : endpoint.endsWith('/match') ? { match: [] } : {};
+    return route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
+  });
+  await page.goto('/stats/sudden-attack/?n=' + measurementFixtureName);
+  await page.locator('#characterName').click();
+  await expect.poll(async () => (await recordedProductEvents(page)).filter(event => event.name === 'sa_search_finish').length).toBe(1);
+  expect((await recordedProductEvents(page)).find(event => event.name === 'sa_search_finish')).toMatchObject({
+    outcome: 'partial', revalidation: 'failure', error_code: 'http', result_shown: 1, result_source: 'stale_cache'
+  });
+  await expect(page.locator('#playerProfile .nickname')).toHaveText(measurementFixtureName);
+  await expect(page.locator('#statsSummary .quick-kpi')).toHaveCount(4);
+  await expect(page.locator('#searchError')).toBeHidden();
+});
 
 test('proxy timeout and throttling keep search retryable without a missing-player message', async ({ page }) => {
   let status = 504;
@@ -1363,7 +1592,7 @@ test("split stats modules render zero-match public, league and VS cards through 
   await expect(publicCard).toContainText("0%");
   await expect(publicCard).not.toContainText("내전 HSR");
   await expect(page.getByTestId("league-fixture")).toContainText("내전 HSR");
-  await expect(page.getByTestId("league-fixture")).toContainText("최근 경기 중 우리 크루(8인 이상) 내전 기록이 없습니다.");
+  await expect(page.getByTestId("league-fixture")).toContainText("최근 경기 중 우리 크루(양 팀 각각 1명 이상·합계 3명 이상) 내전 기록이 없습니다.");
   await expect(page.getByTestId("vs-fixture")).toContainText("Tracking");
   await expect(page.getByTestId("vs-fixture")).toContainText("위장닉");
   await expect(page.getByTestId("vs-fixture")).toContainText("비교 보류");

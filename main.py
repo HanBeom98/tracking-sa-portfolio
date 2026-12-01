@@ -6,7 +6,7 @@ import datetime
 try:
     from dotenv import load_dotenv
 except ModuleNotFoundError:
-    def load_dotenv():
+    def load_dotenv(*args, **kwargs):
         return False
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), 'src')))
@@ -15,7 +15,9 @@ from src.shared.infra.builder import generate_public_site
 
 
 def main():
-    load_dotenv()
+    # A public snapshot may live inside a private workspace. Never search its
+    # parents for an unrelated production .env file.
+    load_dotenv(dotenv_path=os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env'))
 
     parser = argparse.ArgumentParser(description="Tracking SA DDD Orchestrator")
     parser.add_argument("--build-only", action="store_true", help="Build the site from source with a fresh public directory")

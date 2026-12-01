@@ -1,7 +1,7 @@
-import { buildSeasonViews } from './season-view-builder.js?v=2b7536556764';
-import { loadPlayerProfileContext } from './player-profile-loader.js?v=1057d7b64181';
+import { buildSeasonViews } from './season-view-builder.js?v=7619606a42b5';
+import { loadPlayerProfileContext } from './player-profile-loader.js?v=6591cd66efff';
 import { MatchQueryError } from '../domain/match-query.js?v=092583cd1cf6';
-import { RecentStats } from '../domain/stats.js?v=1139df4a1a8d';
+import { RecentStats } from '../domain/stats.js?v=d9794df59154';
 import { getPublicMatchCategory } from './public-match-categories.js?v=362dd6d43159';
 
 /**
@@ -32,7 +32,8 @@ export class SaService {
         crewRepository: this.crewRepository,
         characterName,
         currentRankings,
-        scope: options.scope || 'league'
+        scope: options.scope || 'league',
+        onPlayerReady: options.onPlayerReady
       });
 
       const seasonViews = buildSeasonViews(

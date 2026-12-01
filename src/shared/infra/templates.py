@@ -174,7 +174,7 @@ def get_common_head(include_adsense=True, defer_auth=False, defer_common_scripts
         "projectId": "demo-tracking-sa-portfolio",
         "storageBucket": "demo-tracking-sa-portfolio.firebasestorage.app",
         "appId": "1:000000000000:web:portfolio-example",
-        "messagingSenderId": os.getenv("VITE_FIREBASE_MESSAGING_SENDER_ID", "779289056217"),
+        "messagingSenderId": os.getenv("VITE_FIREBASE_MESSAGING_SENDER_ID", "000000000000"),
         "appCheckSiteKey": os.getenv("VITE_FIREBASE_APP_CHECK_SITE_KEY", "")
     }
     adsense_source = (

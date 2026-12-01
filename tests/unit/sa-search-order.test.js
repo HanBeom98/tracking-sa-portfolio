@@ -87,6 +87,7 @@ async function pageHarness(page) {
         showLoading: (name) => { node('loading').classList.remove('hidden'); events.push(['loading', name]); },
         finishLoading: () => { node('loading').classList.add('hidden'); events.push(['finish']); },
         renderProfile: (value) => { events.push(['profile', value]); options.onProfileRendered?.(value, { isConnected: true }); },
+        renderPlayerPreview: (value) => events.push(['preview', value.nickname]),
         renderVs: (primary, target) => events.push(['vs', primary, target]),
         reset: () => { node('loading').classList.add('hidden'); node('characterName').value = ''; events.push(['reset']); },
         showSearchError: (error) => events.push(['error', error]),
@@ -114,6 +115,25 @@ async function pageHarness(page) {
     productEvents, browser, recentSearch: (...args) => context.recentSearch(...args), favoriteSearch: (...args) => context.favoriteSearch(...args),
     removeFavorite: (...args) => context.removeFavorite(...args), getShareOptions: () => context.shareOptions };
 }
+
+test('public identity preview cannot complete measurement or replace a later search or reset', async () => {
+  const h = await pageHarness('public');
+  const a = h.handleSearch('A');
+  const b = h.handleSearch('B');
+  h.requests[0].options.onPlayerReady(profile('A').player);
+  h.requests[1].options.onPlayerReady(profile('B').player);
+  assert.deepEqual(h.events.filter(([type]) => type === 'preview'), [['preview', 'B']]);
+  assert.equal(h.getProfile(), null);
+  assert.equal(h.productEvents.some(event => event.name === 'sa_search_first_result'), false);
+  h.resetSearchState();
+  h.requests[1].options.onPlayerReady(profile('B').player);
+  assert.equal(h.events.filter(([type]) => type === 'preview').length, 1);
+  h.requests[0].resolve(profile('A'));
+  h.requests[1].resolve(profile('B'));
+  await Promise.all([a, b]);
+  assert.equal(h.getProfile(), null);
+  assert.equal(h.productEvents.some(event => event.name === 'sa_search_first_result'), false);
+});
 
 for (const page of ['public', 'league']) {
   test(`${page}: late A result cannot replace B or save A into recent searches`, async () => {

@@ -286,6 +286,20 @@ body {
   overflow-wrap: anywhere;
 }
 
+.sa-player-preview {
+  padding: 22px;
+  border: 1px solid var(--sa-line-strong);
+  border-radius: 18px;
+  background: var(--sa-surface-1);
+  color: var(--sa-text-strong);
+}
+.sa-player-preview h2 { margin: 0 0 16px; font-size: 1.5rem; overflow-wrap: anywhere; }
+.sa-player-preview dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; }
+.sa-player-preview dl > div { min-width: 0; }
+.sa-player-preview dt, .sa-player-preview p { color: var(--sa-text-muted); font-size: .82rem; }
+.sa-player-preview dd { margin: 4px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.sa-player-preview p { margin: 18px 0 0; line-height: 1.6; }
+
 .sa-results-header:has(.sa-results-meta:not(.hidden)) > .sa-results-loading-title,
 .sa-results-shell:has(.sa-results-meta.hidden) .sa-result-tools { display: none; }
 

@@ -1,4 +1,5 @@
 import { escapeHtml } from '../../../../shared/html.js';
+import { CREW_MATCH_MIN_PARTICIPANTS } from '../../domain/match.js';
 
 /**
  * UI Component for Crew Rankings Table
@@ -57,7 +58,7 @@ export class SaCrewRanking extends HTMLElement {
         <div class="ranking-header">
           <h3>🔥 TRACKING CREW 실시간 랭킹</h3>
           <div class="sub-info">
-            <span>내전(8인↑) 결과 기반 MMR</span>
+            <span>내전(양 팀 크루원 각각 1명 이상·합계 ${CREW_MATCH_MIN_PARTICIPANTS}명 이상) 결과 기반 MMR</span>
             <span style="color: #ffcc00; font-weight: bold;">시즌 시작: ${escapeHtml(startDateStr)}</span>
           </div>
         </div>

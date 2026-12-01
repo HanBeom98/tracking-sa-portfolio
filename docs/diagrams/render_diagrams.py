@@ -29,7 +29,7 @@ class Diagram:
         self.text(60, 42, f'TRACKINGSA   /   {number}  {label}', 17, TEAL, True)
         self.text(60, 87, title, 43, INK, True)
         self.text(60, 157, subtitle, 21, MUTED)
-        self.text(60, height-45, 'TrackingSA  ·  코드 기준 1df8890  ·  2026.11', 16, MUTED)
+        self.text(60, height-45, 'TrackingSA  ·  코드 기준 c5f14db  ·  2026.12.01', 16, MUTED)
 
     def rect(self, x,y,w,h,fill='#FFFFFF',stroke=None,r=20):
         coords=[round(v*SCALE) for v in (x,y,x+w,y+h)]
@@ -156,9 +156,9 @@ def flow(name,number,title,subtitle,steps,mode):
         d.card(x,250,260,225,f'{i:02d}  {heading}',lines,TEAL if i==5 else BLUE,body_size=20)
     if mode=='search':
         d.text(60,535,'화면 뒤에서 지키는 세 가지 규칙',26,INK,True)
-        d.card(60,595,470,260,'캐시 상태에 따라 조회',['없음: 네트워크 조회','5분 이내: 캐시만 표시','5분 경과: 캐시 우선 + 갱신'],BLUE,body_size=22)
-        d.card(565,595,470,260,'실패와 빈 기록을 구분',['정상 빈 목록: 기록 없음','일부 / 전체 실패: 안내·재시도','기록이 없으면 0으로 확정하지 않음'],TEAL,body_size=22)
-        d.card(1070,595,470,260,'새로고침의 완료 기준',['메모리·저장소 캐시 무효화','동일 요청은 진행 중 결과 공유','이전 응답이 최신 결과를 덮지 않음'],PURPLE,body_size=22)
+        d.card(60,595,470,260,'캐시 상태에 따라 조회',['프로필 5분 · 목록 30초','상세 5분 · 최대 200개','같은 멤버 문서·요청 재사용'],BLUE,body_size=22)
+        d.card(565,595,470,260,'실패와 빈 기록을 구분',['닉네임 조회 실패만 not_found','후속 HTTP·잘못된 ID는 별도','빈 기록을 실제 0으로 확정하지 않음'],TEAL,body_size=22)
+        d.card(1070,595,470,260,'새로고침의 완료 기준',['프로필·목록·상세 캐시 무효화','동일 요청은 진행 중 결과 공유','이전 응답의 표시·재보관 차단'],PURPLE,body_size=22)
         d.note(60,895,1480,85,'공개 전적 검색·기본 비교는 로그인 없이 이용','')
     else:
         d.arrow([(790,475),(790,525),(420,525),(420,585)],TEAL)
@@ -173,8 +173,8 @@ if __name__=='__main__':
     schema()
     flow('portfolio-search-flow','03','전적 검색에서 비교·공유까지','검색 결과를 확인한 뒤 비교·공유·즐겨찾기를 선택할 수 있습니다.',[
         ('닉네임 입력',['전적 검색 진입','최근 검색·즐겨찾기']),
-        ('캐시·API 조회',['캐시 상태 확인','OUID·프로필·경기 조회']),
-        ('결과 확인',['요약·상세·활동 탭','필요한 기록 펼치기']),
+        ('프로필 선표시',['확인된 기본 정보 먼저','경기 분석은 계속 진행']),
+        ('통계 결과 표시',['분석 완료 후 통계 표시','요약·상세·활동 탭']),
         ('선수 비교',['상대 선수 선택','같은 구간의 지표 비교']),
         ('공유·재방문',['요약 이미지·링크','즐겨찾기로 다시 검색'])], 'search')
     flow('portfolio-replay-flow','04','파일을 넣고, 근거를 따라 경기 복기','홈 또는 분석실에서 직접 고른 JSON과 가상 샘플로 시작합니다.',[

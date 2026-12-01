@@ -8,6 +8,8 @@ import { readMatchList } from '../domain/match-query.js';
 
 const MATCH_LIST_TTL_MS = 30_000;
 const MATCH_LIST_CACHE_LIMIT = 32;
+const MATCH_DETAIL_TTL_MS = 5 * 60_000;
+const MATCH_DETAIL_CACHE_LIMIT = 200;
 
 export class NexonApiClient {
   constructor(apiKey = "", { timeoutMs = 15000, fetchImpl, now = () => Date.now() } = {}) {
@@ -19,6 +21,8 @@ export class NexonApiClient {
     this.now = now;
     this.matchListCache = new Map();
     this.pendingMatchLists = new Map();
+    this.matchDetailCache = new Map();
+    this.pendingMatchDetails = new Map();
     const apiBaseUrl = typeof window !== 'undefined'
       ? String(window.runtimeConfig?.apiBaseUrl || '').replace(/\/$/, '')
       : '';
@@ -58,11 +62,12 @@ export class NexonApiClient {
       if (!response.ok) {
         const message = errorData?.error?.message || "";
 
-        const isNotFound = response.status === 400 && message.includes("valid parameter");
+        const isNotFound = nexonPath === '/suddenattack/v1/id' && status === 400
+          && typeof message === 'string' && message.includes('valid parameter');
 
         if (isNotFound) {
-          // Since we don't know if the key is test or live at the client level now,
-          // we'll check the error message or default to PLAYER_NOT_FOUND.
+          // Only failed nickname resolution can trigger casing/DB fallbacks.
+          // Invalid parameters on dependent endpoints are ordinary HTTP errors.
           throw new RequestFailure('PLAYER_NOT_FOUND', { status, requestId });
         }
         const code = status === 504 || errorData?.code === 'REQUEST_TIMEOUT' ? 'REQUEST_TIMEOUT'
@@ -87,6 +92,9 @@ export class NexonApiClient {
     for (const candidate of candidates) {
       try {
         const data = await this.fetch('/id', { user_name: candidate });
+        if (typeof data?.ouid !== 'string' || !data.ouid.trim()) {
+          throw new RequestFailure('INVALID_RESPONSE');
+        }
         return data.ouid;
       } catch (error) {
         lastError = error;
@@ -176,7 +184,52 @@ export class NexonApiClient {
    * Get match details
    */
   async getMatchDetail(matchId) {
-    return this.fetch('/match-detail', { match_id: matchId });
+    const key = String(matchId);
+    const now = this.now();
+    for (const [cachedKey, entry] of this.matchDetailCache) {
+      if (entry.expiresAt <= now) this.matchDetailCache.delete(cachedKey);
+    }
+    const cached = this.matchDetailCache.get(key);
+    if (cached) {
+      this.matchDetailCache.delete(key);
+      this.matchDetailCache.set(key, cached);
+      return structuredClone(cached.data);
+    }
+    let request = this.pendingMatchDetails.get(key);
+    if (!request) {
+      request = this.fetch('/match-detail', { match_id: matchId })
+        .then(data => {
+          const participants = data?.match_detail || data?.match_member;
+          // Preserve existing caller fallbacks for incomplete responses, but
+          // never retain them as successful match details.
+          if (String(data?.match_id || '') === key && Array.isArray(participants) && participants.length > 0
+            && participants.every(member => member && typeof member === 'object' && !Array.isArray(member))
+            && this.pendingMatchDetails.get(key) === request) {
+            while (this.matchDetailCache.size >= MATCH_DETAIL_CACHE_LIMIT) {
+              this.matchDetailCache.delete(this.matchDetailCache.keys().next().value);
+            }
+            this.matchDetailCache.set(key, { data, expiresAt: this.now() + MATCH_DETAIL_TTL_MS });
+          }
+          return data;
+        })
+        .finally(() => {
+          if (this.pendingMatchDetails.get(key) === request) this.pendingMatchDetails.delete(key);
+        });
+      this.pendingMatchDetails.set(key, request);
+    }
+    // Callers can annotate responses without changing another player's view
+    // or the raw response retained by this client instance.
+    return structuredClone(await request);
+  }
+
+  invalidateMatchDetails(matchId) {
+    if (matchId === undefined) {
+      this.matchDetailCache.clear();
+      this.pendingMatchDetails.clear();
+    } else {
+      this.matchDetailCache.delete(String(matchId));
+      this.pendingMatchDetails.delete(String(matchId));
+    }
   }
 
   /**

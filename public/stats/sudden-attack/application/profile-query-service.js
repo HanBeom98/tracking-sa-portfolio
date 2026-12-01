@@ -41,27 +41,47 @@ export class ProfileQueryService {
   }
 
   async fetchDeduped(cacheKey, characterName, currentRankings = [], options = {}) {
+    const { onPlayerReady, ...fetchOptions } = options;
+    const notify = (listener, player) => {
+      try { listener?.(player); } catch { /* Preview consumers cannot alter a query. */ }
+    };
     if (this.pendingRequests.has(cacheKey)) {
       console.log(`[ProfileQueryService] Reusing in-flight request for ${characterName}.`);
-      return this.pendingRequests.get(cacheKey);
+      const pending = this.pendingRequests.get(cacheKey);
+      if (typeof onPlayerReady === 'function') {
+        pending.listeners.add(onPlayerReady);
+        if (pending.player) notify(onPlayerReady, pending.player);
+      }
+      return pending.promise;
     }
 
-    const request = this.profileService.fetchFreshData(characterName, currentRankings, options)
+    const pending = { listeners: new Set(), player: null, promise: null };
+    if (typeof onPlayerReady === 'function') pending.listeners.add(onPlayerReady);
+    let resolveRequest, rejectRequest;
+    pending.promise = new Promise((resolve, reject) => { resolveRequest = resolve; rejectRequest = reject; })
       .finally(() => {
-        if (this.pendingRequests.get(cacheKey) === request) {
-          this.pendingRequests.delete(cacheKey);
-        }
+        if (this.pendingRequests.get(cacheKey) === pending) this.pendingRequests.delete(cacheKey);
+        pending.listeners.clear();
       });
-
-    this.pendingRequests.set(cacheKey, request);
-    return request;
+    this.pendingRequests.set(cacheKey, pending);
+    try {
+      Promise.resolve(this.profileService.fetchFreshData(characterName, currentRankings, {
+        ...fetchOptions,
+        onPlayerReady: player => {
+          if (this.pendingRequests.get(cacheKey) !== pending) return;
+          pending.player = player;
+          for (const listener of pending.listeners) notify(listener, player);
+        }
+      })).then(resolveRequest, rejectRequest);
+    } catch (error) { rejectRequest(error); }
+    return pending.promise;
   }
 
   async getFullPlayerProfile(characterName, currentRankings = [], onUpdate = null, options = {}) {
     if (options.forceRefresh) {
       this.invalidatePlayerProfile(characterName, options);
     }
-    const { forceRefresh, onQueryState, ...fetchOptions } = options;
+    const { forceRefresh, onQueryState, onPlayerReady, ...fetchOptions } = options;
     const notify = (source, revalidating = false) => {
       try { onQueryState?.({ source, revalidating }); } catch { /* Observers cannot change a query. */ }
     };
@@ -100,13 +120,16 @@ export class ProfileQueryService {
     let freshData;
     notify('network');
     try {
-      freshData = await this.fetchDeduped(cacheKey, characterName, currentRankings, fetchOptions);
+      freshData = await this.fetchDeduped(cacheKey, characterName, currentRankings, {
+        ...fetchOptions,
+        onPlayerReady: player => { if (isCurrent()) onPlayerReady?.(player); }
+      });
     } catch (error) {
       if (isCurrent()) throw error;
     }
     // A refresh supersedes earlier requests, including their failures and cache writes.
     if (!isCurrent()) {
-      return this.getFullPlayerProfile(characterName, currentRankings, onUpdate, { ...fetchOptions, onQueryState });
+      return this.getFullPlayerProfile(characterName, currentRankings, onUpdate, { ...fetchOptions, onQueryState, onPlayerReady });
     }
     const cachedEntry = this.setCachedEntry(cacheKey, freshData);
     return { ...freshData, isStale: false, cacheTime: cachedEntry.timestamp, querySource: 'network' };

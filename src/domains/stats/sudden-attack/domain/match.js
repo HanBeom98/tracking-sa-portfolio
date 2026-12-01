@@ -1,3 +1,16 @@
+// Crew matches require members on both teams and at least three in total.
+export const CREW_MATCH_MIN_PARTICIPANTS = 3;
+
+export function isCrewMatch(match, knownCrewOuids = new Set()) {
+  const crew = (match.allPlayerStats || []).filter(p => p.isCrew || (p.ouid && knownCrewOuids.has(p.ouid)));
+  if (crew.length < CREW_MATCH_MIN_PARTICIPANTS) return false;
+  if (crew.every(p => p.teamId !== null && p.teamId !== undefined && String(p.teamId) !== '')) {
+    return new Set(crew.map(p => String(p.teamId))).size >= 2;
+  }
+  // Older match details omit team IDs; decisive results still identify both sides.
+  return crew.some(p => p.result === 'WIN') && crew.some(p => p.result === 'LOSE');
+}
+
 export function normalizeMatchResult(value) {
   const result = String(value ?? '').trim().toUpperCase();
   if (result === '1' || result === 'WIN') return 'WIN';
@@ -98,7 +111,10 @@ export class MatchRecord {
             }
           }
         }
-        const isCrew = isSubject || crewNamesSet.has(normalizedName) || (p.ouid && (crewData.ouids || []).includes(p.ouid));
+        const playerOuid = isSubject ? subjectOuid : p.ouid;
+        const isCrew = crewNamesSet.has(normalizedName)
+          || !!(playerOuid && (crewData.ouids || []).includes(playerOuid))
+          || (isSubject && crewNamesSet.has(normalizedTarget));
         const totalEngagements = killValue + deathValue;
         const kdPercent = totalEngagements > 0 ? Math.round((killValue / totalEngagements) * 100) : 0;
         const hsPercent = killValue > 0 ? Math.round((headshotValue / killValue) * 100) : 0;
@@ -134,7 +150,7 @@ export class MatchRecord {
 
       this.participants = statsArray.map(p => p.user_name || p.character_name);
       this.crewParticipants = this.allPlayerStats.filter(p => p.isCrew).map(p => p.nickname);
-      if (this.crewParticipants.length >= 8) this.isCustomMatch = true;
+      this.isCustomMatch = isCrewMatch(this);
       
       const target = targetUserName ? targetUserName.toLowerCase().trim() : "";
       const playerStat = (subjectRowIndex >= 0

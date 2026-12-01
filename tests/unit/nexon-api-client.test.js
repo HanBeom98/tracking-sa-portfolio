@@ -76,6 +76,58 @@ test('Nexon client retains real not-found casing fallback through the proxy tran
   assert.deepEqual(candidates, ['tracking', 'Tracking']);
 });
 
+test('only nickname ID lookup classifies an invalid parameter response as player not found', async (t) => {
+  installClientWindow(t);
+  const requests = [];
+  const client = new NexonApiClient('', { fetchImpl: async (url) => {
+    requests.push(new URL(url).searchParams.get('path'));
+    return Response.json({ error: { message: 'Please input valid parameter: private details' } },
+      { status: 400, headers: { 'X-Request-ID': 'parameter-fixture' } });
+  } });
+  await assert.rejects(client.fetch('/suddenattack/v1/id', { user_name: '로컬테스트' }), { code: 'PLAYER_NOT_FOUND' });
+  for (const request of [
+    () => client.getPlayerBasic('known-ouid'), () => client.getPlayerRank('known-ouid'),
+    () => client.getPlayerTier('known-ouid'), () => client.getRecentInfo('known-ouid'),
+    () => client.getMatchList('known-ouid', '랭크전 솔로', '폭파미션'),
+    () => client.getMatchDetail('known-match'), () => client.getStaticMeta('grade'),
+  ]) {
+    await assert.rejects(request(), (error) => {
+      assert.equal(error.code, 'HTTP_ERROR');
+      assert.equal(error.status, 400);
+      assert.equal(error.requestId, 'parameter-fixture');
+      assert.doesNotMatch(error.message, /private|known-ouid|known-match/);
+      return true;
+    });
+  }
+  assert.equal(requests.length, 8, 'failed dependent requests must not retry nickname lookup');
+});
+
+test('malformed successful ID responses stop before dependent calls or casing retries', async (t) => {
+  installClientWindow(t);
+  for (const data of [null, {}, { ouid: null }, { ouid: '' }, { ouid: '  ' }, { ouid: 123 }, { ouid: {} }]) {
+    let calls = 0;
+    const client = new NexonApiClient('', { fetchImpl: async () => { calls++; return Response.json(data); } });
+    await assert.rejects(client.getOuid('tracking'), { code: 'INVALID_RESPONSE' });
+    assert.equal(calls, 1);
+  }
+});
+
+test('nickname transport and malformed error messages do not trigger not-found retries', async (t) => {
+  installClientWindow(t);
+  for (const [status, message, code] of [
+    [403, 'Please input valid parameter', 'HTTP_ERROR'],
+    [429, 'Please input valid parameter', 'RATE_LIMITED'],
+    [400, { private: 'unexpected error shape' }, 'HTTP_ERROR'],
+  ]) {
+    let calls = 0;
+    const client = new NexonApiClient('', { fetchImpl: async () => {
+      calls++; return Response.json({ error: { message } }, { status });
+    } });
+    await assert.rejects(client.getOuid('tracking'), { code });
+    assert.equal(calls, 1);
+  }
+});
+
 test('Nexon client classifies throttling and proxy timeout while preserving the correlation ID', async (t) => {
   installClientWindow(t);
   for (const [status, code] of [[429, 'RATE_LIMITED'], [504, 'REQUEST_TIMEOUT'], [503, 'HTTP_ERROR']]) {

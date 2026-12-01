@@ -2,7 +2,7 @@ import { escapeHtml } from '../../../../shared/html.js?v=d181848c5b3c';
 
 import { getMapImagePath } from './map-image-path.js?v=b1f7af6b1b6f';
 import { getStatsSummaryBaseStyles } from './stats-summary-styles.js?v=3a8015a6ad96';
-import { getFormLabel, renderRivalrySection, renderCrewAnalysis } from './stats-summary-relationships.js?v=93ca830cddf5';
+import { getFormLabel, renderRivalrySection, renderCrewAnalysis } from './stats-summary-relationships.js?v=e1515010e028';
 
 export function renderProfileStatsCard({
   data,

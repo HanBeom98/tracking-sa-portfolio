@@ -1,6 +1,6 @@
 import { Player } from '../domain/player.js?v=43ee812f0dc0';
-import { MatchRecord, normalizeMatchResult, toNexonMatchResult } from '../domain/match.js?v=b6d4e024b925';
-import { RecentStats } from '../domain/stats.js?v=1139df4a1a8d';
+import { MatchRecord, normalizeMatchResult, toNexonMatchResult } from '../domain/match.js?v=ffb39907ec42';
+import { RecentStats } from '../domain/stats.js?v=d9794df59154';
 import { SA_META } from './meta-data.js?v=2d46bbdd7b85';
 import { MatchQueryError, readMatchList } from '../domain/match-query.js?v=092583cd1cf6';
 
@@ -72,6 +72,10 @@ export class SaRepository {
 
   invalidateMatchLists(ouid) {
     this.apiClient.invalidateMatchLists?.(ouid);
+  }
+
+  invalidateMatchDetails() {
+    this.apiClient.invalidateMatchDetails?.();
   }
 
   async getMatchLists(ouid, matchTypes, matchMode, onProgress = null) {
@@ -215,13 +219,17 @@ export class SaRepository {
       const crewData = { names: this.crewMembers, ouids: this.crewOuids };
 
       // --- 크루 점수 히스토리 조회 및 매칭 로직 ---
-      const scoreHistory = this.crewRepository
-        ? await this.crewRepository.getMemberMmrHistory(ouid)
-        : [];
+      const sharedHistory = scope === 'public' && options.publicMemberPromise
+        ? Promise.resolve(options.publicMemberPromise).then(member => member?.id === ouid
+          ? (member.mmrHistory || [])
+          : this.crewRepository ? this.crewRepository.getMemberMmrHistory(ouid) : [])
+        : null;
+      let scoreHistory = sharedHistory ? null : this.crewRepository
+        ? await this.crewRepository.getMemberMmrHistory(ouid) : [];
 
-      const details = await mapWithConcurrency(sortedMatches, MATCH_DETAIL_CONCURRENCY, async (m) => {
+      const createRecord = (m, detail) => {
         try {
-          const detail = await this.apiClient.getMatchDetail(m.match_id);
+          if (!detail) throw new Error('MATCH_DETAIL_UNAVAILABLE');
           
           // --- AUTO-DISCOVERY LOGIC ---
           const playerInMatch = detail.match_member?.find(mm => mm.ouid === ouid);
@@ -267,7 +275,28 @@ export class SaRepository {
             kill: m.kill, death: m.death, assist: m.assist, map_name: m.match_mode || "알 수 없음"
           }, m.typeName, nickname, crewData);
         }
-      });
+      };
+
+      let details;
+      if (sharedHistory) {
+        // All detail requests can finish while the existing membership lookup
+        // is pending; do not block each concurrency worker on that lookup.
+        const [rawDetails, history] = await Promise.all([
+          mapWithConcurrency(sortedMatches, MATCH_DETAIL_CONCURRENCY, async m => {
+            try { return await this.apiClient.getMatchDetail(m.match_id); }
+            catch { return null; }
+          }),
+          sharedHistory
+        ]);
+        scoreHistory = history;
+        details = rawDetails.map((detail, index) => createRecord(sortedMatches[index], detail));
+      } else {
+        // Preserve the existing league and independent-call lookup order.
+        details = await mapWithConcurrency(sortedMatches, MATCH_DETAIL_CONCURRENCY, async m => {
+          try { return createRecord(m, await this.apiClient.getMatchDetail(m.match_id)); }
+          catch { return createRecord(m, null); }
+        });
+      }
 
       // Sync discovered names to database via session cache
       if (discoveredNames.size > 0) {

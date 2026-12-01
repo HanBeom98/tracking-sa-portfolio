@@ -1,4 +1,5 @@
 import { escapeHtml } from '../../../../shared/html.js?v=d181848c5b3c';
+import { CREW_MATCH_MIN_PARTICIPANTS } from '../../domain/match.js?v=ffb39907ec42';
 
 export function getFormLabel(data, isPublicView) {
   if (isPublicView) {
@@ -48,7 +49,7 @@ export function renderRivalrySection(data, { isPublicView = false } = {}) {
 }
 
 export function renderCrewAnalysis(data) {
-  if (!data || (data.crewMatchCount || 0) <= 0) return `<div class="crew-stats-card no-crew"><p style="text-align:center; color:var(--text-dim); padding:20px;">최근 경기 중 우리 크루(8인 이상) 내전 기록이 없습니다.</p></div>`;
+  if (!data || (data.crewMatchCount || 0) <= 0) return `<div class="crew-stats-card no-crew"><p style="text-align:center; color:var(--text-dim); padding:20px;">최근 경기 중 우리 크루(양 팀 각각 1명 이상·합계 ${CREW_MATCH_MIN_PARTICIPANTS}명 이상) 내전 기록이 없습니다.</p></div>`;
 
   const ck = Number(data.crewKills || 0);
   const cd = Number(data.crewDeaths || 0);

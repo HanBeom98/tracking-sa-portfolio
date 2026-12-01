@@ -1,4 +1,5 @@
 import { escapeHtml } from '../../../shared/html.js';
+import { isCrewMatch } from '../domain/match.js';
 
 import { SaDiscordClient } from '../infra/discord-client.js';
 import { getCurrentUser } from '../../../auth/infra/auth-gateway.js';
@@ -399,7 +400,7 @@ export class AdminManager {
         }));
         chunkResults.flat().forEach(m => {
           if (!allFoundMatches.has(m.matchId)) { allFoundMatches.set(m.matchId, m); matchToOuids.set(m.matchId, new Set()); }
-          const subject = m.allPlayerStats.find(p => p.ouid);
+          const subject = m.allPlayerStats.find(p => p.isSubject) || m.allPlayerStats.find(p => p.ouid);
           if (subject) matchToOuids.get(m.matchId).add(subject.ouid);
         });
         await new Promise(r => setTimeout(r, 300));
@@ -407,8 +408,9 @@ export class AdminManager {
       const allCrewMatches = [];
       for (const [matchId, ouids] of matchToOuids.entries()) {
         const m = allFoundMatches.get(matchId);
-        if (ouids.size >= 8 || m.isCustomMatch) {
-          if (ouids.size >= 8) m.crewParticipants = m.allPlayerStats.filter(p => p.isCrew || (p.ouid && ouids.has(p.ouid))).map(p => p.nickname);
+        m.isCustomMatch = isCrewMatch(m, ouids);
+        if (m.isCustomMatch) {
+          m.crewParticipants = m.allPlayerStats.filter(p => p.isCrew || (p.ouid && ouids.has(p.ouid))).map(p => p.nickname);
           allCrewMatches.push(m);
         }
       }

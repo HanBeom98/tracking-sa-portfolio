@@ -66,7 +66,7 @@ async function prepare() {
     content.append(...Array.from(shell.childNodes));
     mount.replaceChildren(content);
     await loadStylesheet(new URL(css.getAttribute('href'), response.url).href);
-    app = await import('../stats/sudden-attack/replay/main.js?v=e800aff1d595');
+    app = await import('../stats/sudden-attack/replay/main.js?v=15b6330e95b9');
     return app;
   })().catch(error => {
     if (!app) { mount.replaceChildren(); stylesheet?.remove(); stylesheet = null; }

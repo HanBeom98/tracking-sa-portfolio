@@ -201,7 +201,11 @@ async function handleSearch(nameOverride = null, skipHistory = false, forceRefre
     };
 
     const result = await pageUseCases.loadPlayerProfile(name, currentRankings, onFreshData,
-      { scope: 'public', forceRefresh, onQueryState: measurement.queryState });
+      { scope: 'public', forceRefresh, onQueryState: measurement.queryState,
+        onPlayerReady: player => {
+          if (isCurrent() && !primaryUserData && !freshProfile) view.renderPlayerPreview(player);
+        }
+      });
     if (!isCurrent()) return;
     const profile = freshProfile || result;
     primaryUserData = profile;

@@ -1,4 +1,4 @@
-import { RecentStats } from '../domain/stats.js?v=1139df4a1a8d';
+import { RecentStats } from '../domain/stats.js?v=d9794df59154';
 import { buildTrendViews, applySeasonTrend } from './trend-view-builder.js?v=9d8384ab49d0';
 
 function buildSeasonViews(allMatches, seasonStart, rawStats, memberData, archivedPreviousTrend = [], abandonSummary = { current: 0, previous: 0 }, options = {}) {

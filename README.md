@@ -8,15 +8,26 @@
 | --- | --- | --- |
 | 2026.02 ~ 현재 | 개인 프로젝트: 기획, 화면·서버리스 API 개발, 구조 설계, 검증·배포·운영 | Codex를 기획·구현·검증에 활용하고 문제 정의와 결과 판단을 직접 수행 |
 
-이 저장소는 **2026.11.24에 확인한 최신 원본을 바탕으로 갱신한 공개 포트폴리오**입니다. 소스와 테스트를 살펴볼 수 있으며, 운영 계정·설정값은 예시값으로 바꿨습니다. 기준 커밋과 공개판의 차이는 [공개판 안내](docs/portfolio-snapshot.md)에 정리했습니다.
+이 저장소는 **2026.12.01 원본 커밋 `c5f14db`를 기준으로 갱신한 공개 포트폴리오**입니다. 소스와 테스트를 살펴볼 수 있으며, 운영 계정·설정값은 예시값으로 바꿨습니다. 기준 커밋과 공개판의 차이는 [공개판 안내](docs/portfolio-snapshot.md)에 정리했습니다.
 
 ## 먼저 볼 내용
 
 1. [구조·데이터 모델·유저 플로우](docs/portfolio-system-design.md): 그림 4종과 설계 근거
 2. [핵심 API 명세](docs/portfolio-api.md): 요청·응답, 인증, 캐시, 실패 처리
-3. [문제 해결 사례](docs/portfolio-case-studies.md): 캐시 무효화, 실패와 0의 구분, 리플레이 상태 관리
+3. [문제 해결 사례](docs/portfolio-case-studies.md): 프로필 선표시, 경기 상세 캐시, 오류 분류, 크루 판정, 리플레이 상태 관리
 4. [핵심 소스와 테스트](#핵심-소스와-테스트): 기능별 구현과 검증 코드
 5. [공개판 검증 기록](docs/portfolio-verification.md): 이번 갱신에서 실제 실행한 검사와 범위
+
+## 최근 반영한 개선 · 2026.12.01
+
+| 문제 | 구현과 확인할 근거 |
+| --- | --- |
+| 기본 정보도 경기 분석이 끝날 때까지 기다림 | 확인된 프로필을 먼저 표시하고 통계는 완료 후 교체. [변경과 모의 비교](docs/public-search-first-profile.md) |
+| 같은 데이터의 반복 조회 | 멤버 문서 재사용, 경기 상세 5분·최대 200개 캐시와 진행 중 요청 공유. [조회 정책](docs/match-list-queries.md) |
+| 후속 API 오류도 캐릭터 없음으로 안내 | 닉네임 ID 조회 실패만 `not_found`, 후속 오류는 `http`, 잘못된 ID 응답은 `invalid_response`. [오류 처리 사례](docs/portfolio-case-studies.md#닉네임-조회와-후속-api-오류-구분) |
+| 8명 기준으로 소규모 크루 경기를 놓침 | 양 팀에 크루원 각각 1명 이상·합계 3명 이상으로 판정하고 화면·정산이 같은 규칙 사용. [도메인 테스트](tests/unit/sa-crew-match-threshold.test.js) |
+
+이전 공개판과의 5개 원본 변경을 반영했습니다. 측정 수치의 조건과 이번 공개판 검사 결과는 [갱신 기록](docs/release-readiness-2026-12-01.md)에서 구분합니다.
 
 ## 무엇을 만들었나
 
@@ -95,6 +106,8 @@ public/           빌드로 생성한 결과
 | 주제 | 구현 | 테스트 |
 | --- | --- | --- |
 | 프로필 조회·캐시 | [조회 서비스](src/domains/stats/sudden-attack/application/profile-query-service.js) | [조회 테스트](tests/unit/profile-query-service.test.js) |
+| 경기 상세 재사용 | [NEXON 클라이언트](src/domains/stats/sudden-attack/infra/nexon-api-client.js) | [캐시 테스트](tests/unit/match-detail-cache.test.js) |
+| 크루 경기 판정 | [공통 경기 규칙](src/domains/stats/sudden-attack/domain/match.js) | [판정 테스트](tests/unit/sa-crew-match-threshold.test.js) |
 | 외부 API 요청 | [NEXON 클라이언트](src/domains/stats/sudden-attack/infra/nexon-api-client.js) | [API 테스트](tests/unit/nexon-api-client.test.js) |
 | 리플레이 상황 계산 | [계산 규칙](src/domains/stats/sudden-attack/replay/domain/replay-context.js) | [상황 테스트](tests/unit/replay-context.test.js) |
 | 여러 경기 비교 | [비교 계산](src/domains/stats/sudden-attack/replay/domain/replay-comparison.js) | [비교 테스트](tests/unit/replay-comparison.test.js) |

@@ -1,4 +1,4 @@
-import { resolveMatchQueryMessage } from '../../application/search-error-messages.js?v=35de87a25884';
+import { resolveMatchQueryMessage } from '../../application/search-error-messages.js?v=f144a1023de0';
 import { escapeHtml } from '../../../../shared/html.js?v=d181848c5b3c';
 import { getSeasonView } from './public-search-presenters.js?v=6d52849561d9';
 

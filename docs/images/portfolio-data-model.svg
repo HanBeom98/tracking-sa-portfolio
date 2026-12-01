@@ -3,7 +3,7 @@
 <text x="60" y="56.79" fill="#087F79" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="17" font-weight="700">TRACKINGSA   /   02  FIRESTORE DATA MODEL</text>
 <text x="60" y="124.41" fill="#16283F" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="43" font-weight="700">UID와 OUID를 나누어 읽는 데이터 구조</text>
 <text x="60" y="175.27" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="21" font-weight="400">대표 컬렉션의 주요 필드만 표시했습니다. 점선은 논리 참조이며 관계형 FK가 아닙니다.</text>
-<text x="60" y="1198.92" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="16" font-weight="400">TrackingSA  ·  코드 기준 1df8890  ·  2026.11</text>
+<text x="60" y="1198.92" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="16" font-weight="400">TrackingSA  ·  코드 기준 c5f14db  ·  2026.12.01</text>
 <rect x="40" y="232" width="740" height="860" rx="24" fill="#EAF0FC" stroke="none" stroke-width="2"/>
 <rect x="820" y="232" width="740" height="860" rx="24" fill="#E7F3F2" stroke="none" stroke-width="2"/>
 <text x="65" y="272.4" fill="#245EDB" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="20" font-weight="700">회원 · 커뮤니티  /  Firebase Auth UID</text>

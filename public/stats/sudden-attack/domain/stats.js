@@ -1,4 +1,4 @@
-import { getMatchTeamPlayers } from './match.js?v=b6d4e024b925';
+import { getMatchTeamPlayers } from './match.js?v=ffb39907ec42';
 
 const PLAYSTYLE_METRICS = Object.freeze({
   combat: '여포력',

@@ -2,9 +2,12 @@ import { buildSyntheticAbandonMatches, mergeMatchesWithSyntheticAbandons } from 
 import { normalizeTrendEntries } from './trend-view-builder.js?v=9d8384ab49d0';
 import { getPublicMatchCategory } from './public-match-categories.js?v=362dd6d43159';
 
-export async function loadPlayerProfileContext({ repository, crewRepository, characterName, currentRankings = [], scope = 'league' }) {
+export async function loadPlayerProfileContext({ repository, crewRepository, characterName, currentRankings = [], scope = 'league', onPlayerReady = null }) {
   const player = await repository.getPlayer(characterName);
   const isPublic = scope === 'public';
+  if (isPublic) {
+    try { onPlayerReady?.(player); } catch { /* A preview must not alter the query. */ }
+  }
   const initialMatchLimit = isPublic ? 40 : 80;
   const initialMatchOptions = isPublic
     ? { scope, matchTypes: getPublicMatchCategory('all').matchTypes }
@@ -14,6 +17,11 @@ export async function loadPlayerProfileContext({ repository, crewRepository, cha
     currentRankings,
     ouid: player.ouid
   });
+  // Public membership reads the complete document already. Reuse it for score
+  // history, but keep the repository fallback for partial ranking snapshots.
+  if (isPublic && !currentRankings.some(member => member.id === player.ouid)) {
+    initialMatchOptions.publicMemberPromise = crewMemberDataPromise;
+  }
   const archivedTrendPromise = isPublic
     ? Promise.resolve([])
     : getArchivedPreviousTrendSafe(crewRepository, player.ouid);
