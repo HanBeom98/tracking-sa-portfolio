@@ -29,7 +29,7 @@ class Diagram:
         self.text(60, 42, f'TRACKINGSA   /   {number}  {label}', 17, TEAL, True)
         self.text(60, 87, title, 43, INK, True)
         self.text(60, 157, subtitle, 21, MUTED)
-        self.text(60, height-45, 'TrackingSA  ·  코드 기준 c5f14db  ·  2026.12.01', 16, MUTED)
+        self.text(60, height-45, 'TrackingSA  ·  코드 기준 c2aeae747  ·  2026.12.03', 16, MUTED)
 
     def rect(self, x,y,w,h,fill='#FFFFFF',stroke=None,r=20):
         coords=[round(v*SCALE) for v in (x,y,x+w,y+h)]
@@ -134,7 +134,7 @@ def schema():
     d.text(245,641,'authorUid',17,BLUE,True)
     d.arrow([(390,865),(430,865)],BLUE)
     d.arrow([(1170,450),(1210,450)],TEAL,True)
-    d.text(1180,495,'승인',17,TEAL,True)
+    d.text(1173,495,'승인',17,TEAL,True)
     d.card(70,310,320,280,'사용자 프로필',['uid · email · role','nickname · displayName','photoURL · createdAt','nicknameUpdatedAt'],BLUE,kicker='users/{uid}',body_size=20)
     d.card(430,310,320,280,'닉네임 예약',['uid · nickname','updatedAt','닉네임 키는 소문자','프로필과 함께 트랜잭션 갱신'],BLUE,kicker='nicknames/{nickname}',body_size=20)
     d.card(70,720,320,290,'게시글',['authorUid · authorName','title · content · category','attachments[] · createdAt','공개 작성자에 이메일 미포함'],BLUE,kicker='board_posts/{postId}',body_size=20)
@@ -151,7 +151,15 @@ def schema():
 def flow(name,number,title,subtitle,steps,mode):
     d=Diagram(1030,number,'USER FLOW',title,subtitle)
     positions=[60,360,660,960,1260]
-    for x in positions[:-1]:d.arrow([(x+260,355),(x+300,355)],BLUE)
+    for x in positions[:2] if mode=='search' else positions[:-1]:
+        d.arrow([(x+260,355),(x+300,355)],BLUE)
+    if mode=='search':
+        d.arrow([(920,355),(960,355)],BLUE,dashed=True)
+        d.text(923,325,'선택',16,BLUE,True)
+        d.arrow([(1090,250),(1090,215),(790,215),(790,250)],PURPLE)
+        d.text(815,190,'종료: 구간·탭·펼친 경기 복원',17,PURPLE,True)
+        d.arrow([(790,475),(790,515),(1390,515),(1390,475)],TEAL,dashed=True)
+        d.text(945,488,'결과에서 공유·즐겨찾기 선택',17,TEAL,True)
     for i,(x,(heading,lines)) in enumerate(zip(positions,steps),1):
         d.card(x,250,260,225,f'{i:02d}  {heading}',lines,TEAL if i==5 else BLUE,body_size=20)
     if mode=='search':
@@ -173,8 +181,8 @@ if __name__=='__main__':
     schema()
     flow('portfolio-search-flow','03','전적 검색에서 비교·공유까지','검색 결과를 확인한 뒤 비교·공유·즐겨찾기를 선택할 수 있습니다.',[
         ('닉네임 입력',['전적 검색 진입','최근 검색·즐겨찾기']),
-        ('프로필 선표시',['확인된 기본 정보 먼저','경기 분석은 계속 진행']),
-        ('통계 결과 표시',['분석 완료 후 통계 표시','요약·상세·활동 탭']),
+        ('프로필 선표시',['기본 프로필 먼저 표시','검색 의도 시 결과 준비']),
+        ('최근 경기 표시',['최근 20경기 먼저 표시','이전 구간 이어서 준비']),
         ('선수 비교',['상대 선수 선택','같은 구간의 지표 비교']),
         ('공유·재방문',['요약 이미지·링크','즐겨찾기로 다시 검색'])], 'search')
     flow('portfolio-replay-flow','04','파일을 넣고, 근거를 따라 경기 복기','홈 또는 분석실에서 직접 고른 JSON과 가상 샘플로 시작합니다.',[

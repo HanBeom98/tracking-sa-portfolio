@@ -3,15 +3,20 @@
 <text x="60" y="56.79" fill="#087F79" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="17" font-weight="700">TRACKINGSA   /   03  USER FLOW</text>
 <text x="60" y="124.41" fill="#16283F" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="43" font-weight="700">전적 검색에서 비교·공유까지</text>
 <text x="60" y="175.27" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="21" font-weight="400">검색 결과를 확인한 뒤 비교·공유·즐겨찾기를 선택할 수 있습니다.</text>
-<text x="60" y="998.92" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="16" font-weight="400">TrackingSA  ·  코드 기준 c5f14db  ·  2026.12.01</text>
+<text x="60" y="998.92" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="16" font-weight="400">TrackingSA  ·  코드 기준 c2aeae747  ·  2026.12.03</text>
 <polyline points="320,355 360,355" fill="none" stroke="#245EDB" stroke-width="3" stroke-linejoin="round"/>
 <polygon points="360,355 349.3560609266486,360.5413501064978 349.3560609266486,349.4586498935022" fill="#245EDB"/>
 <polyline points="620,355 660,355" fill="none" stroke="#245EDB" stroke-width="3" stroke-linejoin="round"/>
 <polygon points="660,355 649.3560609266486,360.5413501064978 649.3560609266486,349.4586498935022" fill="#245EDB"/>
-<polyline points="920,355 960,355" fill="none" stroke="#245EDB" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="920,355 960,355" fill="none" stroke="#245EDB" stroke-width="3" stroke-linejoin="round" stroke-dasharray="10 8"/>
 <polygon points="960,355 949.3560609266486,360.5413501064978 949.3560609266486,349.4586498935022" fill="#245EDB"/>
-<polyline points="1220,355 1260,355" fill="none" stroke="#245EDB" stroke-width="3" stroke-linejoin="round"/>
-<polygon points="1260,355 1249.3560609266485,360.5413501064978 1249.3560609266485,349.4586498935022" fill="#245EDB"/>
+<text x="923" y="338.92" fill="#245EDB" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="16" font-weight="700">선택</text>
+<polyline points="1090,250 1090,215 790,215 790,250" fill="none" stroke="#7656B6" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="790,250 784.4586498935022,239.35606092664858 795.5413501064978,239.35606092664858" fill="#7656B6"/>
+<text x="815" y="204.79" fill="#7656B6" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="17" font-weight="700">종료: 구간·탭·펼친 경기 복원</text>
+<polyline points="790,475 790,515 1390,515 1390,475" fill="none" stroke="#087F79" stroke-width="3" stroke-linejoin="round" stroke-dasharray="10 8"/>
+<polygon points="1390,475 1395.5413501064977,485.6439390733514 1384.4586498935023,485.6439390733514" fill="#087F79"/>
+<text x="945" y="502.79" fill="#087F79" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="17" font-weight="700">결과에서 공유·즐겨찾기 선택</text>
 <rect x="60" y="255" width="260" height="225" rx="20" fill="#E8EDF5" stroke="none" stroke-width="2"/>
 <rect x="60" y="250" width="260" height="225" rx="20" fill="#FFFFFF" stroke="#D7E0EB" stroke-width="2"/>
 <rect x="82" y="275" width="5" height="29" rx="2" fill="#245EDB" stroke="none" stroke-width="2"/>
@@ -22,14 +27,14 @@
 <rect x="360" y="250" width="260" height="225" rx="20" fill="#FFFFFF" stroke="#D7E0EB" stroke-width="2"/>
 <rect x="382" y="275" width="5" height="29" rx="2" fill="#245EDB" stroke="none" stroke-width="2"/>
 <text x="402" y="296.75" fill="#16283F" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="25" font-weight="700">02  프로필 선표시</text>
-<text x="384" y="344.4" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="20" font-weight="400">확인된 기본 정보 먼저</text>
-<text x="384" y="382.4" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="20" font-weight="400">경기 분석은 계속 진행</text>
+<text x="384" y="344.4" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="20" font-weight="400">기본 프로필 먼저 표시</text>
+<text x="384" y="382.4" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="20" font-weight="400">검색 의도 시 결과 준비</text>
 <rect x="660" y="255" width="260" height="225" rx="20" fill="#E8EDF5" stroke="none" stroke-width="2"/>
 <rect x="660" y="250" width="260" height="225" rx="20" fill="#FFFFFF" stroke="#D7E0EB" stroke-width="2"/>
 <rect x="682" y="275" width="5" height="29" rx="2" fill="#245EDB" stroke="none" stroke-width="2"/>
-<text x="702" y="296.75" fill="#16283F" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="25" font-weight="700">03  통계 결과 표시</text>
-<text x="684" y="344.4" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="20" font-weight="400">분석 완료 후 통계 표시</text>
-<text x="684" y="382.4" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="20" font-weight="400">요약·상세·활동 탭</text>
+<text x="702" y="296.75" fill="#16283F" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="25" font-weight="700">03  최근 경기 표시</text>
+<text x="684" y="344.4" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="20" font-weight="400">최근 20경기 먼저 표시</text>
+<text x="684" y="382.4" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="20" font-weight="400">이전 구간 이어서 준비</text>
 <rect x="960" y="255" width="260" height="225" rx="20" fill="#E8EDF5" stroke="none" stroke-width="2"/>
 <rect x="960" y="250" width="260" height="225" rx="20" fill="#FFFFFF" stroke="#D7E0EB" stroke-width="2"/>
 <rect x="982" y="275" width="5" height="29" rx="2" fill="#245EDB" stroke="none" stroke-width="2"/>

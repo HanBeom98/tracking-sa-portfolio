@@ -3,7 +3,7 @@
 <text x="60" y="56.79" fill="#087F79" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="17" font-weight="700">TRACKINGSA   /   01  SYSTEM ARCHITECTURE</text>
 <text x="60" y="124.41" fill="#16283F" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="43" font-weight="700">검색은 서버를 거치고, 기본 복기는 기기 안에서</text>
 <text x="60" y="175.27" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="21" font-weight="400">핵심 전적·리플레이·회원/게시판 경로와 실행 위치를 구분했습니다.</text>
-<text x="60" y="1128.92" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="16" font-weight="400">TrackingSA  ·  코드 기준 c5f14db  ·  2026.12.01</text>
+<text x="60" y="1128.92" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="16" font-weight="400">TrackingSA  ·  코드 기준 c2aeae747  ·  2026.12.03</text>
 <polyline points="460,340 590,340" fill="none" stroke="#245EDB" stroke-width="3" stroke-linejoin="round"/>
 <polygon points="590,340 579.3560609266486,345.5413501064978 579.3560609266486,334.4586498935022" fill="#245EDB"/>
 <polygon points="460,340 470.6439390733514,334.4586498935022 470.6439390733514,345.5413501064978" fill="#245EDB"/>

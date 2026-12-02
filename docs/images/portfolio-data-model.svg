@@ -3,7 +3,7 @@
 <text x="60" y="56.79" fill="#087F79" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="17" font-weight="700">TRACKINGSA   /   02  FIRESTORE DATA MODEL</text>
 <text x="60" y="124.41" fill="#16283F" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="43" font-weight="700">UID와 OUID를 나누어 읽는 데이터 구조</text>
 <text x="60" y="175.27" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="21" font-weight="400">대표 컬렉션의 주요 필드만 표시했습니다. 점선은 논리 참조이며 관계형 FK가 아닙니다.</text>
-<text x="60" y="1198.92" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="16" font-weight="400">TrackingSA  ·  코드 기준 c5f14db  ·  2026.12.01</text>
+<text x="60" y="1198.92" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="16" font-weight="400">TrackingSA  ·  코드 기준 c2aeae747  ·  2026.12.03</text>
 <rect x="40" y="232" width="740" height="860" rx="24" fill="#EAF0FC" stroke="none" stroke-width="2"/>
 <rect x="820" y="232" width="740" height="860" rx="24" fill="#E7F3F2" stroke="none" stroke-width="2"/>
 <text x="65" y="272.4" fill="#245EDB" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="20" font-weight="700">회원 · 커뮤니티  /  Firebase Auth UID</text>
@@ -17,7 +17,7 @@
 <polygon points="430,865 419.3560609266486,870.5413501064978 419.3560609266486,859.4586498935022" fill="#245EDB"/>
 <polyline points="1170,450 1210,450" fill="none" stroke="#087F79" stroke-width="3" stroke-linejoin="round" stroke-dasharray="10 8"/>
 <polygon points="1210,450 1199.3560609266485,455.5413501064978 1199.3560609266485,444.4586498935022" fill="#087F79"/>
-<text x="1180" y="509.79" fill="#087F79" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="17" font-weight="700">승인</text>
+<text x="1173" y="509.79" fill="#087F79" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="17" font-weight="700">승인</text>
 <rect x="70" y="315" width="320" height="280" rx="20" fill="#E8EDF5" stroke="none" stroke-width="2"/>
 <rect x="70" y="310" width="320" height="280" rx="20" fill="#FFFFFF" stroke="#D7E0EB" stroke-width="2"/>
 <rect x="92" y="335" width="5" height="29" rx="2" fill="#245EDB" stroke="none" stroke-width="2"/>
