@@ -100,4 +100,4 @@ python -m http.server 4173 --directory public
 | --- | --- |
 | ![샘플 리플레이 요약](docs/images/current-replay.png) | ![마이건2 도감](docs/images/current-mygun2.png) |
 
-화면 소스를 바꾼 뒤에는 `npm run build`, `npm run docs:screenshots`로 다시 촬영할 수 있습니다. [촬영 조건](docs/images/README.md)과 [기술 문서 목차](docs/README.md)도 남겼습니다.
+화면을 수정하면 `npm run build`, `npm run docs:screenshots`로 스크린샷을 다시 만들 수 있습니다. 자세한 방법은 [화면 캡처 안내](docs/images/README.md)에 정리했습니다. [기술 문서 목차](docs/README.md)도 함께 볼 수 있습니다.
