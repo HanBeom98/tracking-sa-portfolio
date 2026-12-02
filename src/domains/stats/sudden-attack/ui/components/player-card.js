@@ -292,7 +292,7 @@ export class SaPlayerCard extends HTMLElement {
           <div class="name-area">
             <div class="nickname-row">
               ${isResultProfile ? `<span class="clan-name">${escapeHtml(clanName)}</span>` : ''}
-              <span class="nickname">${escapeHtml(data.nickname)}</span>
+              ${isResultProfile ? `<h2 class="nickname">${escapeHtml(data.nickname)}</h2>` : `<span class="nickname">${escapeHtml(data.nickname)}</span>`}
               ${isResultProfile ? '' : `<span class="clan-name">${escapeHtml(clanName)}</span>`}
             </div>
             <div class="profile-sub">
@@ -324,6 +324,7 @@ export class SaPlayerCard extends HTMLElement {
 
         ${isResultProfile ? publicFacts : ''}
         <div class="profile-panel" data-panel="profile">
+          ${isResultProfile ? '<details class="sa-official-disclosure"><summary><span>넥슨 공식 최근 기록</span><span class="sa-official-expand" aria-hidden="true">펼치기 +</span><span class="sa-official-collapse" aria-hidden="true">접기 −</span></summary><div class="sa-official-content">' : ''}
           ${isResultProfile ? officialHeading : ''}
           <div class="official-metrics-grid ${isPublicView ? 'public-official-grid' : ''}">
             <div class="official-metric primary"><label>최근 승률</label><strong>${this.formatPercent(data.officialRecentWinRate ?? data.winRate)}</strong></div>
@@ -341,6 +342,7 @@ export class SaPlayerCard extends HTMLElement {
               <div class="summary-card ${data.isCrew ? 'crew' : ''}"><label>크루 상태</label><strong>${data.isCrew ? '공식 크루' : '일반 유저'}</strong><span>${data.isCrew ? '내전/크루 도구 연동 대상' : '공개 전적 조회 대상'}</span></div>
             </div>
           `}
+          ${isResultProfile ? '</div></details>' : ''}
         </div>
         <div class="profile-panel hidden" data-panel="activity">
           ${this.renderActivityPanel(activity)}

@@ -201,7 +201,7 @@ def process_html_file_for_common_elements(filepath):
             f'<meta property="og:image" content="{BASE_URL.rstrip("/")}/logo.svg">',
             f'<meta name="twitter:card" content="summary_large_image">',
             f'<meta name="twitter:image" content="{BASE_URL.rstrip("/")}/logo.svg">',
-            f'<link rel="icon" href="/favicon.svg" type="image/svg+xml">',
+            f'<link rel="icon" href="/favicon.svg?v=cyan-trend-1" type="image/svg+xml">',
             f'<link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">',
             f'<meta name="description" content="{site_desc}">',
             f'<meta property="og:title" content="{page_title}">',

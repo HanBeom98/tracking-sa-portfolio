@@ -125,7 +125,7 @@ for (const width of [390,1280]) for (const theme of ['light','dark']) for (const
 const siteTextSurfaces = [
   {
     path:'/stats/sudden-attack/',
-    text:['.sa-home-hero h1', '.sa-home-hero-copy p', '#searchBtn', '.sa-discovery-strip span'],
+    text:['.sa-home-hero h1', '.sa-home-hero-copy p', '#searchBtn', '.sa-discovery-strip span', '.sa-data-info h2', '.sa-data-info p', '.sa-data-info a', '.sa-operator-info dt', '.sa-operator-info dd'],
   },
   {
     path:'/about/',

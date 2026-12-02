@@ -2,6 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
+test("preinstalled browser image stays compatible with the locked Playwright package", () => {
+  const workflow = readFileSync(".github/workflows/validate.yml", "utf8");
+  const lockfile = JSON.parse(readFileSync("package-lock.json", "utf8"));
+  const imageVersion = workflow.match(/PLAYWRIGHT_IMAGE: mcr\.microsoft\.com\/playwright:v([\d.]+)-noble/)?.[1];
+  assert.equal(imageVersion, lockfile.packages["node_modules/@playwright/test"].version,
+    "Update the browser image when changing the locked Playwright version");
+});
+
 test("site deploy requires the shared validation workflow before deployment", () => {
   const workflow = readFileSync(".github/workflows/site-deploy.yml", "utf8");
 

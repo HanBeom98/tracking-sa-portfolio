@@ -72,7 +72,8 @@ export function checkBuildArtifacts(root = process.cwd(), { expectedCommit = "" 
     assert(Array.isArray(webmanifest.icons) && webmanifest.icons.length > 0, "Missing PWA icons");
     for (const icon of webmanifest.icons) {
       assert(typeof icon.src === "string" && icon.src.startsWith("/") && !icon.src.startsWith("//") && !icon.src.includes(".."), "Expected local icon path");
-      requireFile(`public${icon.src}`);
+      const [iconPath] = icon.src.split(/[?#]/);
+      requireFile(`public${iconPath}`);
     }
   });
   validate("public/search-index.json", (content) => {

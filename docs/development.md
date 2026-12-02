@@ -1,6 +1,6 @@
 # 개발·검증 가이드
 
-2026-11-07 갱신. [현재 상태](current-status.md) · [유지보수 결과](maintenance-2026-11-07.md) · [문서 목차](README.md).
+2026-12-03 갱신. [현재 상태](current-status.md) · [과거 점검 기록](archive/README.md) · [문서 목차](README.md).
 
 ## 실행 환경
 
@@ -90,14 +90,13 @@ SOOP 정규화·정렬 구현은 `src/domains/home/soop-broadcasts.js`에 둔다
 | npm run check:ddd-boundary | 위 브라우저 구문 검사의 기존 명령 호환 별칭 |
 | npm run check:source-graph | 배포 대상 브라우저 JS의 문자로 확인되는 연결·누락·연결 없는 후보·일부 계층 참조·모듈 순환 검사 |
 | npm run test:e2e / test:e2e:ci / test:e2e:smoke | 127.0.0.1:4173의 기본 브라우저 검사; 외부 요청 차단 |
-| npx playwright test --config tests/e2e/replay-playback.config.js | 기본 CI와 별도인 재생·비교 브라우저 검사; loopback·모의 응답 |
-| npx playwright test --config tests/e2e/playwright.review.config.js | 로컬 복기/API·구매·심사용 TEST 모의 브라우저 검사; 실결제/유료 AI 활성화와 별개 |
+| npm run test:e2e:extended | 기본 CI와 별도인 재생·비교·복기/API·구매/TEST 회귀; 외부 요청을 차단한 로컬 모의 응답 |
 | npm run test:emulator | demo 프로젝트의 실제 Firestore/Storage 권한·동시성 |
 | npm run test:e2e:auth / test:e2e:auth:local | 로컬 Auth/Firestore/Storage + Firebase 8.10.1 SDK로 로그인·작성 흐름 |
 | npm run test:e2e:production | 명시적으로 선택한 배포 사이트의 기존 guest/read-only smoke; 일반 검증에서 자동 실행하지 않음 |
 | npm run test:smoke:release | 기존 배포 사이트 HTTP 점검 스크립트; 로컬 검사와 별개 |
 
-기본 CI의 브라우저 대상은 `tests/e2e/playwright.ci.config.js`의 `testMatch`로 확인한다. 모든 개별 spec이 기본 CI에 들어가는 것은 아니다. 재생·비교·로컬 복기/구매 경로를 바꾸면 관련 전용 설정도 실행한다. 같은 4173 포트를 사용하는 브라우저 설정은 순서대로 실행한다.
+기본 CI의 브라우저 대상은 `tests/e2e/playwright.ci.config.js`, 추가 회귀는 `playwright.extended.config.js`의 `testMatch`로 확인한다. 재생·비교·복기/구매 경로를 바꾸면 `npm run test:e2e:extended -- <파일명>`으로 영향 범위를 먼저 검사한다. 전체 목록은 명령 뒤에 `-- --list`를 붙여 확인한다. 모든 spec은 기본·추가·인증·코칭·운영 중 하나에만 속하며 `test-config-scope.test.js`가 누락과 중복을 검사한다. 같은 4173 포트를 사용하는 설정은 순서대로 실행한다.
 
 직접 npx playwright test를 실행해도 루트 설정은 로컬 기본 검사다. 운영 smoke는 tests/e2e/playwright.production.config.js를 명시하며 TRACKING_SA_BASE_URL은 이 설정에서만 읽는다. 기본·인증 로컬 설정의 고정 loopback 주소에는 이 환경 변수가 적용되지 않는다. 운영 smoke의 기본 주소는 https://trackingsa.com이며 운영 테스트는 사용자 요청에 따라 별도로 실행한다.
 
@@ -127,6 +126,10 @@ JS/CSS 등의 버전값은 내용 해시와 JS 의존성 해시로 만든다. �
 ## 현재 CI와 검사 한계
 
 main push의 Site Deploy는 Project Validation을 재사용하고, PR과 독립 수동 검증은 Project Validation을 직접 실행한다. main에서 같은 검증을 이중으로 실행하지 않는다. 전체 단위 검사와 경계 검사가 성공하면 빌드/Python/기본 브라우저와 규칙/인증 브라우저를 검사하며, 운영 배포는 모두 성공해야 진행된다. 검사 작업에는 운영 비밀값을 전달하지 않는다. 테스트 수는 고정된 목표가 아니므로 최신 실행 결과를 기준으로 확인한다.
+
+기본 브라우저 검사는 워커 2개로 파일들을 병렬 실행하고, 같은 파일의 시나리오는 순서대로 실행한다. CI의 Node/Python 준비·빌드·Python 검사는 기존 Ubuntu 실행기에서 수행한다. 브라우저 검사만 잠금 파일 버전과 맞춘 공식 Playwright Noble 이미지에서 실행해 시스템 글꼴·브라우저를 매번 설치하지 않는다. 이미지 버전 호환은 워크플로 단위 검사로 확인한다. 로컬 개발에 Docker를 요구하는 것은 아니며 기존 `npx playwright install chromium` 방식을 사용할 수 있다.
+
+전체 작업을 컨테이너로 옮기던 초기 구성은 Python 캐시 경로·소유권 문제로 폐기했다. 현재는 작업 폴더만 연결하고 실행기의 UID/GID와 임시 HOME으로 브라우저를 실행한다. 별도 유료 실행기·분할 job·브라우저 캐시는 추가하지 않았다. 이미지 준비·테스트 시간과 실행기 배정 대기를 분리해 측정한다.
 
 11월 7일 운영 설정에서 Cloudflare Pages의 main Git 자동 배포 비활성과 Preview 설정 `none`을 확인했다. GitHub Actions의 검증 후 Wrangler 업로드를 운영 경로로 사용한다. 기존 사이트·도메인·환경 변수는 보존한다. 수동 우회 업로드는 검증을 자동으로 보장하지 않으므로 정상 배포 절차로 사용하지 않는다. 전환 적용 여부는 Cloudflare 설정과 실제 Site Deploy 실행을 확인한다.
 

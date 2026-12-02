@@ -1,8 +1,17 @@
 import { buildSeasonViews } from './season-view-builder.js?v=7619606a42b5';
-import { loadPlayerProfileContext } from './player-profile-loader.js?v=6591cd66efff';
+import { loadPlayerProfileContext } from './player-profile-loader.js?v=4f1c794339f4';
 import { MatchQueryError } from '../domain/match-query.js?v=092583cd1cf6';
 import { RecentStats } from '../domain/stats.js?v=d9794df59154';
 import { getPublicMatchCategory } from './public-match-categories.js?v=362dd6d43159';
+
+function buildPlayerProfile({ player, memberData, archivedPreviousTrend, seasonStart, rawStats, mergedMatches, abandonSummary }, scope) {
+  const seasonViews = buildSeasonViews(mergedMatches, seasonStart, rawStats, memberData, archivedPreviousTrend, abandonSummary, { scope });
+  return {
+    player, matches: seasonViews.current.matches, stats: seasonViews.current.stats,
+    seasonViews, viewContext: scope,
+    seasonMeta: { currentStartIso: seasonStart && !Number.isNaN(seasonStart.getTime()) ? seasonStart.toISOString() : null }
+  };
+}
 
 /**
  * Sudden Attack Application Service (Application Layer)
@@ -19,46 +28,22 @@ export class SaService {
    */
   async fetchFreshData(characterName, currentRankings = [], options = {}) {
     try {
-      const {
-        player,
-        memberData,
-        archivedPreviousTrend,
-        seasonStart,
-        rawStats,
-        mergedMatches,
-        abandonSummary
-      } = await loadPlayerProfileContext({
+      const scope = options.scope || 'league';
+      const context = await loadPlayerProfileContext({
         repository: this.repository,
         crewRepository: this.crewRepository,
         characterName,
         currentRankings,
-        scope: options.scope || 'league',
-        onPlayerReady: options.onPlayerReady
+        scope,
+        onPlayerReady: options.onPlayerReady,
+        onRecentMatchesReady: typeof options.onRecentProfileReady === 'function' ? context => {
+          const profile = buildPlayerProfile(context, scope);
+          delete profile.seasonViews.previous;
+          // Observer promises must not delay the completed profile.
+          Promise.resolve(options.onRecentProfileReady({ ...profile, comparisonPending: true })).catch(() => {});
+        } : null
       });
-
-      const seasonViews = buildSeasonViews(
-        mergedMatches,
-        seasonStart,
-        rawStats,
-        memberData,
-        archivedPreviousTrend,
-        abandonSummary,
-        { scope: options.scope || 'league' }
-      );
-      const currentView = seasonViews.current;
-
-      return {
-        player,
-        matches: currentView.matches,
-        stats: currentView.stats,
-        seasonViews,
-        viewContext: options.scope || 'league',
-        seasonMeta: {
-          currentStartIso: seasonStart && !Number.isNaN(seasonStart.getTime())
-            ? seasonStart.toISOString()
-            : null
-        }
-      };
+      return buildPlayerProfile(context, scope);
     } catch (error) {
       console.error('[ApplicationService] Fetch failed:', error);
       throw error;

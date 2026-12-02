@@ -27,7 +27,7 @@ function element() {
 async function withView(run, options = {}) {
   const keys = ['document', 'window', 'MutationObserver'];
   const previous = keys.map((key) => Object.getOwnPropertyDescriptor(globalThis, key));
-  const ids = new Map(['searchError', 'searchErrorTitle', 'searchErrorMessage', 'formInsightSection'].map((id) => [id, element()]));
+  const ids = new Map(['searchError', 'searchErrorTitle', 'searchErrorMessage', 'formInsightSection', 'vsResults'].map((id) => [id, element()]));
   const shell = element();
   const elements = Object.fromEntries([
     'searchInput', 'searchBtn', 'refreshBtn', 'compareBtn', 'favoriteBtn', 'resetBtn',
@@ -72,6 +72,23 @@ test('failed search preserves the query and replaces empty results with persiste
     assert.equal(shell.classList.contains('results-active'), false);
     assert.deepEqual(shares, [null]);
   });
+});
+
+test('a comparison unlocks interrupted history controls while discarding their old completion', async () => {
+  let release;
+  await withView(async ({ view, elements }) => {
+    const profile = { player: { nickname: 'A' }, matches: [], stats: {} };
+    view.renderProfile(profile);
+    const button = elements.historySection.querySelector('.match-history-more-btn');
+    const pending = button.handlers.get('click')();
+    assert.equal(button.disabled, true);
+    view.invalidatePendingMatches({ restoreControls: true });
+    assert.equal(button.disabled, false);
+    assert.equal(button.textContent, '이전 경기 20개 더보기');
+    release({ matches: [{ matchId: 'old-completion' }], hasMore: true });
+    await pending;
+    assert.equal(profile.matchCategoryHistory, undefined);
+  }, { onLoadMoreMatches: () => new Promise(resolve => { release = resolve; }) });
 });
 
 test('retry clears the error and stale completion timers cannot hide the new loading state', async () => {
@@ -249,7 +266,7 @@ test('partial category failure keeps current history and displays an inline retr
 });
 
 test('VS cards, table and radar receive the same previous-window data instead of current profile stats',async()=>{
-  await withView(({view,elements})=>{
+  await withView(({view,elements,ids})=>{
     const profile=(nickname,old)=>({player:{nickname},stats:{kdPercent:99},seasonViews:{
       current:{stats:{kdPercent:80,totalMatchesCount:20},matches:[{matchId:'current'}]},
       previous:{stats:old,matches:[{matchId:'previous'}]}
@@ -257,11 +274,11 @@ test('VS cards, table and radar receive the same previous-window data instead of
     const a=profile('A',{kdPercent:30,totalMatchesCount:6,radar:{combat:30}});
     const b=profile('B',{kdPercent:70,totalMatchesCount:20,radar:{combat:70}});
     view.renderVs(a,b);
-    const payload=elements.statsSection.querySelector('#vsStats').vsModeData;
+    const payload=ids.get('vsResults').querySelector('#vsStats').vsModeData;
     assert.equal(payload.primary.kdPercent,30);assert.equal(payload.target.kdPercent,70);
     assert.equal(payload.primary.totalMatchesCount,6);assert.match(payload.comparisonLabel,/21~40/);
     for(const [id,value] of [['#primaryCard',30],['#targetCard',70]]) {
-      const card=elements.profileSection.querySelector(id).player;
+      const card=ids.get('vsResults').querySelector(id).player;
       assert.equal(card.kdPercent,value);assert.equal(card.context,'public');
       assert.deepEqual(card.recentMatches,[{matchId:'previous'}]);
     }

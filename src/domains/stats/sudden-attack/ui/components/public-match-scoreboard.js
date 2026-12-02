@@ -1,5 +1,6 @@
 import { escapeHtml } from '../../../../shared/html.js';
 import { getMapImagePath } from './map-image-path.js';
+import { getMatchKdClass } from './match-kd.js';
 
 const resultLabels = { WIN: '승리', LOSE: '패배', DRAW: '무승부', ABANDON: '탈주', UNKNOWN: '결과 미확인' };
 const resultOf = value => Object.hasOwn(resultLabels, value) ? value : 'UNKNOWN';
@@ -52,6 +53,7 @@ function dateLabel(value) {
 }
 
 function playerRow(player, maxDamage) {
+  const kdClass = getMatchKdClass(player.kdPercent);
   const amount = Number(player.damage);
   const width = maxDamage > 0 && Number.isFinite(amount) && amount >= 0 ? Math.min(100, amount / maxDamage * 100) : 0;
   const name = escapeHtml(player.nickname || '이름 미확인');
@@ -59,11 +61,11 @@ function playerRow(player, maxDamage) {
     <div class="public-score-primary">
       <div role="cell" class="public-score-name"><button type="button" class="name clickable-name" data-name="${escapeHtml(player.nickname || '')}" aria-label="${name} 전적 검색"><strong title="${name}">${name}</strong>${player.isSubject ? '<span class="subject-tag">조회</span>' : ''}</button></div>
       <span class="kda" role="cell">${metric(player.kill)} / ${metric(player.death)} / ${metric(player.assist)}</span>
-      <span class="public-score-kd" role="cell">${metric(player.kdPercent, '%')}</span>
+      <span class="public-score-kd ${kdClass}" role="cell">${metric(player.kdPercent, '%')}</span>
       <span class="public-score-hs" role="cell">${metric(player.hsPercent, '%')}</span>
       <span class="public-score-damage" role="cell"><span class="public-score-damage-mark" style="width:${width.toFixed(2)}%" aria-hidden="true"></span><strong>${metric(player.damage)}</strong></span>
     </div>
-    <details class="public-score-more"><summary aria-label="${name}의 킬뎃·헤드샷">킬뎃 · 헤드샷 <span aria-hidden="true">＋</span></summary><div><span>킬뎃 <strong>${metric(player.kdPercent, '%')}</strong></span><span>헤드샷 <strong>${metric(player.hsPercent, '%')}</strong></span></div></details>
+    <details class="public-score-more"><summary aria-label="${name}의 킬뎃·헤드샷">킬뎃 · 헤드샷 <span aria-hidden="true">＋</span></summary><div><span>킬뎃 <strong class="${kdClass}">${metric(player.kdPercent, '%')}</strong></span><span>헤드샷 <strong>${metric(player.hsPercent, '%')}</strong></span></div></details>
   </div>`;
 }
 
@@ -73,6 +75,7 @@ export function renderPublicScoreboard(match) {
   const subject = players.find(p => p.isSubject)
     || (['kill', 'death', 'assist', 'headshot', 'damage'].some(key => match[key] != null) ? {...match, nickname: ''} : null);
   const subjectField = key => match[key] !== undefined ? match[key] : subject?.[key];
+  const subjectKd = match.kdDisplay ?? metric(subjectField('kdPercent'), '%');
   const result = resultOf(match.matchResult);
   const mapImage = getMapImagePath(match.mapName);
   const maxDamage = Math.max(0, ...players.map(p => Number(p.damage)).filter(Number.isFinite));
@@ -87,7 +90,7 @@ export function renderPublicScoreboard(match) {
       ${subject ? `<div class="public-match-extra public-score-subject" aria-label="조회 선수 경기 지표">
         <div class="public-score-subject-name"><span>조회 선수</span><strong>${escapeHtml(subject.nickname || '이름 미확인')}</strong></div>
         <div class="public-score-subject-kda"><span>K / D / A</span><strong>${escapeHtml(match.killDisplay ?? metric(subjectField('kill')))} / ${escapeHtml(match.deathDisplay ?? metric(subjectField('death')))} / ${escapeHtml(match.assistDisplay ?? metric(subjectField('assist')))}</strong></div>
-        <div class="public-score-subject-other"><div><span>킬뎃</span><strong>${escapeHtml(match.kdDisplay ?? metric(subjectField('kdPercent'), '%'))}</strong></div><div><span>헤드샷</span><strong>${metric(subjectField('headshot'), '회')}</strong></div><div><span>딜량</span><strong>${metric(subjectField('damage'))}</strong></div></div>
+        <div class="public-score-subject-other"><div><span>킬뎃</span><strong class="${getMatchKdClass(subjectKd)}">${escapeHtml(subjectKd)}</strong></div><div><span>헤드샷</span><strong>${metric(subjectField('headshot'), '회')}</strong></div><div><span>딜량</span><strong>${metric(subjectField('damage'))}</strong></div></div>
       </div>` : ''}
       ${groups.length > 1 ? `<div class="public-score-filters" role="group" aria-label="참가 선수 필터"><button type="button" data-score-filter="all" aria-pressed="true">전체 <span>${players.length}</span></button>${groups.map((g, i) => `<button type="button" data-score-filter="${i}" aria-pressed="false">${escapeHtml(g.label)} <span>${g.players.length}</span></button>`).join('')}</div>` : ''}
       <div class="scoreboard-teams">${groups.map((g, i) => `<section class="score-team" data-score-group="${i}" aria-label="${escapeHtml(g.label)} · ${resultLabels[g.result]}"><h4>${escapeHtml(g.label)} <span>${g.players.length}명</span><em data-result="${g.result}">${resultLabels[g.result]}</em></h4><div class="public-score-table" role="table" aria-label="${escapeHtml(g.label)} 선수 기록"><div class="score-team-head" role="row"><span role="columnheader">선수</span><span role="columnheader">K / D / A</span><span role="columnheader" class="public-score-kd">킬뎃</span><span role="columnheader" class="public-score-hs">헤드샷</span><span role="columnheader">딜량</span></div>${g.players.map(p => playerRow(p, maxDamage)).join('')}</div></section>`).join('')}</div>
@@ -124,7 +127,7 @@ export const PUBLIC_MATCH_SCOREBOARD_STYLES = String.raw`
   .public-scoreboard .public-score-body { padding: 0 20px 15px; }
   .public-scoreboard .public-score-subject { display: grid; grid-template-columns: 1fr 1.2fr 1.8fr; align-items: center; gap: 20px; padding: 20px 0; border: 0; border-bottom: 1px solid var(--sa-line-strong); }
   .public-scoreboard .public-score-subject span { display: block; font-size: 11px; color: var(--sa-text-muted); }
-  .public-scoreboard .public-score-subject strong { display: block; margin-top: 4px; color: var(--sa-text-strong); font-variant-numeric: tabular-nums; }
+  .public-scoreboard .public-score-subject strong { display: block; margin-top: 4px; color: var(--match-kd-color, var(--sa-text-strong)); font-variant-numeric: tabular-nums; }
   .public-scoreboard .public-score-subject-name { min-width: 0; }
   .public-scoreboard .public-score-subject-name span { color: var(--primary); }
   .public-scoreboard .public-score-subject-name strong { font-size: 20px; overflow-wrap: anywhere; }
@@ -182,7 +185,7 @@ export const PUBLIC_MATCH_SCOREBOARD_STYLES = String.raw`
     .public-scoreboard .public-score-more summary::-webkit-details-marker { display: none; }
     .public-scoreboard .public-score-more[open] summary span { transform: rotate(45deg); }
     .public-scoreboard .public-score-more > div { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; color: var(--sa-text-muted); font-size: 12px; }
-    .public-scoreboard .public-score-more strong { margin-left: 5px; color: var(--sa-text-strong); font-variant-numeric: tabular-nums; }
+    .public-scoreboard .public-score-more strong { margin-left: 5px; color: var(--match-kd-color, var(--sa-text-strong)); font-variant-numeric: tabular-nums; }
   }
   @media (pointer: coarse) {
     .public-scoreboard .score-player .name,.public-scoreboard .public-score-more summary { min-height: 44px; }

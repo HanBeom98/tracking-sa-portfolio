@@ -8,6 +8,7 @@
 - 버튼·Enter·최근 검색·즐겨찾기 검색·직접 링크·history·페이지 내부 검색·refresh를 구분한다. 빈 입력은 시작하지 않는다. 즐겨찾기 칩으로 검색하는 진입점과 즐겨찾기 추가/삭제 행동 이벤트는 별개다.
 - `ProfileQueryService`가 반환값의 `querySource`로 network/fresh_cache/stale_cache를 명시한다. 선택적 `onQueryState({source,revalidating})`는 조회 경로가 정해질 때 호출하며 오류는 격리한다. 관찰자는 하위 API에 전달하지 않고 메타데이터는 프로필 캐시에 저장하지 않는다. 기존 isStale/cacheTime와 캐시·dedupe·닉네임 정책은 유지한다.
 - 결과 컴포넌트와 경기 목록의 DOM 반영 후 두 번의 requestAnimationFrame을 거쳐 첫 결과를 기록한다. 실제 픽셀 표시나 읽기 완료를 보장하는 신호는 아니다. 같은 화면 요청이 현재인지 재검사하고, 숨긴 탭은 보일 때까지 보류한다. 이때 duration_ms에는 숨긴 동안의 대기도 포함된다. 숨긴 탭의 지연을 순수 API 응답 시간으로 해석하지 않는다.
+- 2026-12-02부터 cold 공개 검색의 최근 20경기 선표시도 유효한 첫 전적 결과다. 기본 프로필만 먼저 보이는 단계는 제외하며, 전체 비교 자료가 준비되기 전에는 검색 성공/종료를 기록하지 않는다. 단계 전환으로 첫 결과를 중복 집계하지 않는다. [조회 단계와 캐시](match-list-queries.md)를 참고한다.
 - 표시 전에 더 최신 렌더가 오면 이전 예약을 폐기한다. 첫 표시와 finish를 순서대로 한 번씩 기록한다. stale cache 후 갱신 성공은 network/success, 실패는 stale_cache/partial/failure다. 갱신이 첫 캐시 반환보다 빨라도 최신 결과와 종료 정보를 유지한다.
 - 새 검색·유효한 VS 시작은 미종료 검색을 superseded, 초기화·기본 화면 이동·pagehide는 cancelled로 기록한다. 실제로 첫 표시한 출처만 보존하고 미완료 SWR는 interrupted다. pagehide는 best effort이고 BFCache 복귀에서 같은 작업을 재개하거나 재종료하지 않는다. 네트워크를 측정 때문에 취소하지 않는다.
 - 핵심 요약의 기준 요소는 공개 결과의 승률 KPI 카드 `[data-measurement-summary]`다. IntersectionObserver의 50% 이상 노출과 보이는 탭에서 연속 1초를 확인한다. 숨김·교체·재렌더·기준 아래로 스크롤하면 노출 타이머를 초기화하며 시도당 한 번이다. IntersectionObserver가 없으면 노출을 추정하지 않는다. 이후 화면 개선에서도 같은 의미의 기준을 유지한다.

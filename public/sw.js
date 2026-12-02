@@ -1,4 +1,4 @@
-const CACHE_NAME = "tracking-sa-shell-v2";
+const CACHE_NAME = "tracking-sa-shell-v3";
 const OFFLINE_URL = "/offline";
 const SHELL_ASSETS = [
   OFFLINE_URL,

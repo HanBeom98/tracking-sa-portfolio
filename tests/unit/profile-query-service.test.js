@@ -64,6 +64,65 @@ function deferred() {
   return { promise, resolve, reject };
 }
 
+test('recent profiles replay to concurrent cold subscribers without entering either cache', async () => {
+  const full = deferred(), partials = [];
+  let publish, writes = 0, calls = 0;
+  const cache = createCache(null); cache.set = () => writes++;
+  const query = new ProfileQueryService({ fetchFreshData(_name, _rankings, options) {
+    calls++; publish = options.onRecentProfileReady; return full.promise;
+  } }, cache);
+  const early = { player: { nickname: 'Fixture' }, matches: [], comparisonPending: true };
+  const first = query.getFullPlayerProfile('Fixture', [], null, { scope: 'public', onRecentProfileReady: value => partials.push(['first', value]) });
+  publish(early);
+  const second = query.getFullPlayerProfile('Fixture', [], null, { scope: 'public', onRecentProfileReady: value => partials.push(['second', value]) });
+  assert.equal(calls, 1);
+  assert.deepEqual(partials.map(([subscriber, value]) => [subscriber, value.comparisonPending, value.querySource]), [['first', true, 'network'], ['second', true, 'network']]);
+  assert.equal(writes, 0); assert.equal(query.memoryCache.size, 0);
+  full.resolve({ player: early.player, matches: [] });
+  await Promise.all([first, second]);
+  assert.equal(query.pendingRequests.size, 0);
+  publish(early); assert.equal(partials.length, 2);
+});
+
+test('queries without an early-result consumer do not request progressive statistics', async () => {
+  const query = new ProfileQueryService({ fetchFreshData(_name, _rankings, options) {
+    assert.equal(options.onRecentProfileReady, undefined);
+    return { player: { nickname: 'Fixture' }, matches: [] };
+  } }, createCache(null));
+  await query.getFullPlayerProfile('Fixture', [], null, { scope: 'public' });
+});
+
+test('force refresh ignores superseded recent profiles and observer promises cannot hold completion', async () => {
+  const attempts = [], partials = [];
+  const query = new ProfileQueryService({ fetchFreshData(_name, _rankings, options) {
+    const full = deferred(); attempts.push({ ...full, publish: options.onRecentProfileReady }); return full.promise;
+  } }, createStoredCache());
+  const first = query.getFullPlayerProfile('Fixture', [], null, { onRecentProfileReady: value => partials.push(value) });
+  const refresh = query.getFullPlayerProfile('Fixture', [], null, { forceRefresh: true, onRecentProfileReady: () => new Promise(() => {}) });
+  attempts[0].publish({ comparisonPending: true });
+  attempts[1].publish({ comparisonPending: true });
+  assert.equal(partials.length, 0);
+  attempts[1].resolve({ player: { nickname: 'Current' } }); await refresh;
+  attempts[0].resolve({ player: { nickname: 'Old' } });
+  assert.equal((await first).player.nickname, 'Current');
+});
+
+test('recent stages cannot replace stale cache, and a failed cold query leaves no partial cache', async () => {
+  const cached = { data: { player: { nickname: 'Cached' } }, timestamp: 1 };
+  let updates = 0, partials = 0;
+  const query = new ProfileQueryService({ fetchFreshData(_name, _rankings, options) {
+    options.onRecentProfileReady?.({ player: { nickname: 'Recent' }, comparisonPending: true });
+    return Promise.reject(new Error('failed full query'));
+  } }, createCache(cached), { freshTtlMs: 1 });
+  const stale = await query.getFullPlayerProfile('Fixture', [], () => { updates++; }, { onRecentProfileReady: () => { partials++; } });
+  assert.equal(stale.player.nickname, 'Cached');
+  await new Promise(setImmediate);
+  assert.equal(updates, 1); assert.equal(partials, 0);
+  const cold = new ProfileQueryService(query.profileService, createCache(null));
+  await assert.rejects(cold.getFullPlayerProfile('Fixture', [], null, { onRecentProfileReady: () => { partials++; } }));
+  assert.equal(partials, 1); assert.equal(cold.memoryCache.size, 0);
+});
+
 test('concurrent cold queries share a request and replay confirmed identity to a late subscriber without caching it', async () => {
   const full = deferred(), previews = [];
   let calls = 0, publish;

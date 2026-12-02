@@ -41,9 +41,9 @@ export class ProfileQueryService {
   }
 
   async fetchDeduped(cacheKey, characterName, currentRankings = [], options = {}) {
-    const { onPlayerReady, ...fetchOptions } = options;
+    const { onPlayerReady, onRecentProfileReady, ...fetchOptions } = options;
     const notify = (listener, player) => {
-      try { listener?.(player); } catch { /* Preview consumers cannot alter a query. */ }
+      try { Promise.resolve(listener?.(player)).catch(() => {}); } catch { /* Preview consumers cannot alter a query. */ }
     };
     if (this.pendingRequests.has(cacheKey)) {
       console.log(`[ProfileQueryService] Reusing in-flight request for ${characterName}.`);
@@ -52,16 +52,22 @@ export class ProfileQueryService {
         pending.listeners.add(onPlayerReady);
         if (pending.player) notify(onPlayerReady, pending.player);
       }
+      if (typeof onRecentProfileReady === 'function') {
+        pending.recentListeners.add(onRecentProfileReady);
+        if (pending.recentProfile) notify(onRecentProfileReady, pending.recentProfile);
+      }
       return pending.promise;
     }
 
-    const pending = { listeners: new Set(), player: null, promise: null };
+    const pending = { listeners: new Set(), recentListeners: new Set(), player: null, recentProfile: null, promise: null };
     if (typeof onPlayerReady === 'function') pending.listeners.add(onPlayerReady);
+    if (typeof onRecentProfileReady === 'function') pending.recentListeners.add(onRecentProfileReady);
     let resolveRequest, rejectRequest;
     pending.promise = new Promise((resolve, reject) => { resolveRequest = resolve; rejectRequest = reject; })
       .finally(() => {
         if (this.pendingRequests.get(cacheKey) === pending) this.pendingRequests.delete(cacheKey);
         pending.listeners.clear();
+        pending.recentListeners.clear();
       });
     this.pendingRequests.set(cacheKey, pending);
     try {
@@ -71,7 +77,12 @@ export class ProfileQueryService {
           if (this.pendingRequests.get(cacheKey) !== pending) return;
           pending.player = player;
           for (const listener of pending.listeners) notify(listener, player);
-        }
+        },
+        onRecentProfileReady: typeof onRecentProfileReady === 'function' ? profile => {
+          if (this.pendingRequests.get(cacheKey) !== pending) return;
+          pending.recentProfile = { ...profile, querySource: 'network' };
+          for (const listener of pending.recentListeners) notify(listener, pending.recentProfile);
+        } : undefined
       })).then(resolveRequest, rejectRequest);
     } catch (error) { rejectRequest(error); }
     return pending.promise;
@@ -81,7 +92,7 @@ export class ProfileQueryService {
     if (options.forceRefresh) {
       this.invalidatePlayerProfile(characterName, options);
     }
-    const { forceRefresh, onQueryState, onPlayerReady, ...fetchOptions } = options;
+    const { forceRefresh, onQueryState, onPlayerReady, onRecentProfileReady, ...fetchOptions } = options;
     const notify = (source, revalidating = false) => {
       try { onQueryState?.({ source, revalidating }); } catch { /* Observers cannot change a query. */ }
     };
@@ -122,14 +133,16 @@ export class ProfileQueryService {
     try {
       freshData = await this.fetchDeduped(cacheKey, characterName, currentRankings, {
         ...fetchOptions,
-        onPlayerReady: player => { if (isCurrent()) onPlayerReady?.(player); }
+        onPlayerReady: player => { if (isCurrent()) onPlayerReady?.(player); },
+        onRecentProfileReady: typeof onRecentProfileReady === 'function'
+          ? profile => { if (isCurrent()) onRecentProfileReady(profile); } : undefined
       });
     } catch (error) {
       if (isCurrent()) throw error;
     }
     // A refresh supersedes earlier requests, including their failures and cache writes.
     if (!isCurrent()) {
-      return this.getFullPlayerProfile(characterName, currentRankings, onUpdate, { ...fetchOptions, onQueryState, onPlayerReady });
+      return this.getFullPlayerProfile(characterName, currentRankings, onUpdate, { ...fetchOptions, onQueryState, onPlayerReady, onRecentProfileReady });
     }
     const cachedEntry = this.setCachedEntry(cacheKey, freshData);
     return { ...freshData, isStale: false, cacheTime: cachedEntry.timestamp, querySource: 'network' };

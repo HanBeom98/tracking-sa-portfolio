@@ -1,15 +1,15 @@
 import { createSaApplication } from './application/sa-app-composition.js';
-import { resolvePlayerNotFoundMessage, resolvePublicSearchError } from './application/search-error-messages.js';
+import { resolvePublicSearchError } from './application/search-error-messages.js';
 import { updateSwrUI, saveSearch, renderRecentSearches, renderFavoriteSearches, toggleFavoriteSearch, isFavoriteSearch, renderFavoriteSearchButton, clearRecentSearches, removeFavoriteSearch } from './ui/utils/ui-helpers.js';
 import { createPublicSearchView } from './ui/runtime/public-search-view.js';
 import { initPublicSearchHistory } from './ui/runtime/public-search-history.js';
 import { createViewRequestTracker } from './ui/runtime/view-request-tracker.js';
 import { createSearchMeasurement } from './ui/runtime/search-measurement.js';
 import { createActionMeasurement } from './ui/runtime/action-measurement.js';
+import { loadPublicResultComponents } from './ui/runtime/public-result-loader.js';
 import { createShareCardController, createShareCardModel } from './ui/share-card.js';
 import { recordOperation, requestFailureCode } from '../../shared/http-request.js';
 
-import './ui/components/register-common.js';
 import './ui/runtime/compact-search-controller.js';
 
 const { pageUseCases } = createSaApplication();
@@ -53,6 +53,7 @@ const vsModal = document.getElementById('vsModal');
 const vsTargetName = document.getElementById('vsTargetName');
 const startVsBtn = document.getElementById('startVsBtn');
 const closeVsModalBtn = document.getElementById('closeVsModalBtn');
+const vsFeedback = document.getElementById('vsFeedback');
 
 let currentRankings = [];
 let primaryUserData = null;
@@ -127,6 +128,14 @@ const view = createPublicSearchView({
       ? createShareCardModel(profile, profileView, window.location.href)
       : null);
   },
+  onExitVs: () => {
+    if (!view.restoreProfile()) return;
+    viewRequests.invalidate();
+    actionMeasurement.cancelVs();
+    isComparing = false;
+    view.setSearchPending(false);
+    view.finishLoading();
+  },
   onSeasonChange: () => {
     if (primaryUserData) view.renderProfile(primaryUserData);
   }
@@ -159,12 +168,17 @@ function renderSearchCollections() {
 async function handleSearch(nameOverride = null, skipHistory = false, forceRefresh = false, entryPoint = 'in_page') {
   const name = (nameOverride || searchInput.value).trim();
   if (!name) return;
+  if (!vsModal.classList.contains('hidden')) closeVsModal(false);
+  setVsPending(false);
+  vsTargetName.value = '';
+  clearVsFeedback();
   const startedAt = Date.now();
   let outcome = 'OK';
   const isCurrent = viewRequests.start();
   actionMeasurement.supersedeVs();
   const measurement = searchMeasurement.start(entryPoint, isCurrent);
   let freshProfile = null;
+  let recentProfile = null;
   let revalidationFailed = false;
   primaryUserData = null;
   if (nameOverride) searchInput.value = name;
@@ -182,6 +196,12 @@ async function handleSearch(nameOverride = null, skipHistory = false, forceRefre
       const newUrl = new URL(window.location);
       newUrl.searchParams.set('n', name);
       window.history.pushState({ name }, '', newUrl);
+    }
+
+    const componentsReady = loadPublicResultComponents();
+    if (componentsReady) {
+      await componentsReady;
+      if (!isCurrent()) return;
     }
 
     const onFreshData = (fresh, update = {}) => {
@@ -203,7 +223,12 @@ async function handleSearch(nameOverride = null, skipHistory = false, forceRefre
     const result = await pageUseCases.loadPlayerProfile(name, currentRankings, onFreshData,
       { scope: 'public', forceRefresh, onQueryState: measurement.queryState,
         onPlayerReady: player => {
-          if (isCurrent() && !primaryUserData && !freshProfile) view.renderPlayerPreview(player);
+          if (isCurrent() && !primaryUserData && !freshProfile && !recentProfile) view.renderPlayerPreview(player);
+        },
+        onRecentProfileReady: profile => {
+          if (!isCurrent() || primaryUserData || freshProfile) return;
+          recentProfile = profile;
+          view.renderProfile(profile);
         }
       });
     if (!isCurrent()) return;
@@ -251,95 +276,96 @@ function syncFavoriteButton(name) {
 }
 
 function handleCompareClick() {
-  if (!primaryUserData) {
-    alert('먼저 기준이 될 유저를 검색해 주세요!');
-    return;
-  }
-  if (isComparing) return;
+  if (!primaryUserData || isComparing) return;
   openVsModal();
 }
 
-async function executeVsMode() {
-  if (!primaryUserData || isSearching || isComparing) return;
-  const targetName = vsTargetName.value.trim();
-  if (!targetName) return;
-  if (primaryUserData.player.nickname.toLowerCase() === targetName.toLowerCase()) {
-    alert('자기 자신과는 비교할 수 없습니다.');
-    return;
+function clearVsFeedback() {
+  if (vsFeedback) { vsFeedback.textContent = ''; vsFeedback.hidden = true; }
+  vsTargetName.removeAttribute('aria-invalid');
+}
+
+function showVsError(error) {
+  const detail = typeof error === 'string' ? { title: error, message: '' } : resolvePublicSearchError(error);
+  if (vsFeedback) {
+    vsFeedback.setAttribute('role', 'alert');
+    vsFeedback.textContent = `${detail.title} ${detail.message}`.trim();
+    vsFeedback.hidden = false;
   }
-  closeVsModal();
-  const primary = primaryUserData;
-  searchMeasurement.supersede();
-  const isCurrent = viewRequests.start();
-  const measurement = actionMeasurement.startVs('modal', isCurrent);
-  view.invalidatePendingMatches();
-  isComparing = true;
-  view.setSearchPending(true);
-  updateSwrUI(swrStatus, 'hide');
-  try {
-    loading.classList.remove('hidden');
-    loadingText.textContent = `${primaryUserData.player.nickname} vs ${targetName} 비교 중...`;
-    const targetData = await pageUseCases.loadPlayerProfile(targetName, currentRankings, null, { scope: 'public' });
-    if (!isCurrent()) return;
-    if (primary.player.ouid && primary.player.ouid === targetData.player.ouid) {
-      measurement.samePlayer();
-      alert('자기 자신과는 비교할 수 없습니다.');
-      return;
-    }
-    view.renderVs(primary, targetData);
-    measurement.success(targetData.querySource);
-  } catch (error) {
-    if (!isCurrent()) return;
-    measurement.fail(error);
-    handleSearchError(error);
-  } finally {
-    if (isCurrent()) {
-      isComparing = false;
-      view.setSearchPending(false);
-      view.finishLoading();
-    }
+  vsTargetName.setAttribute('aria-invalid', 'true');
+}
+
+function setVsPending(pending) {
+  vsTargetName.disabled = pending;
+  startVsBtn.disabled = pending;
+  startVsBtn.textContent = pending ? '비교 중…' : '비교 시작';
+  vsModal.setAttribute('aria-busy', String(pending));
+  if (pending && vsFeedback) {
+    vsFeedback.setAttribute('role', 'status');
+    vsFeedback.textContent = `${vsTargetName.value.trim()}님의 전적을 불러오는 중입니다. 닫기로 취소할 수 있습니다.`;
+    vsFeedback.hidden = false;
   }
 }
 
+async function executeVsMode() {
+  return compareWithPlayer(vsTargetName.value.trim(), 'modal');
+}
+
 async function runFavoriteVsCompare(targetName) {
-  if (!primaryUserData || isSearching || isComparing) {
-    alert('먼저 기준이 될 유저를 검색해 주세요!');
+  if (!primaryUserData || isSearching || isComparing || !targetName) return;
+  vsTargetName.value = targetName;
+  openVsModal();
+  return compareWithPlayer(targetName, 'favorite_chip');
+}
+
+async function compareWithPlayer(targetName, source) {
+  if (!primaryUserData || isSearching || isComparing) return;
+  clearVsFeedback();
+  if (!targetName) {
+    showVsError('비교할 닉네임을 입력해 주세요.');
+    vsTargetName.focus();
     return;
   }
-  if (!targetName) return;
   if (primaryUserData.player.nickname.toLowerCase() === targetName.toLowerCase()) {
-    alert('자기 자신과는 비교할 수 없습니다.');
+    showVsError('자기 자신과는 비교할 수 없습니다. 다른 닉네임을 입력해 주세요.');
+    vsTargetName.focus();
     return;
   }
   const primary = primaryUserData;
   searchMeasurement.supersede();
   const isCurrent = viewRequests.start();
-  const measurement = actionMeasurement.startVs('favorite_chip', isCurrent);
-  view.invalidatePendingMatches();
+  const measurement = actionMeasurement.startVs(source, isCurrent);
+  view.invalidatePendingMatches({ restoreControls: true });
   isComparing = true;
   view.setSearchPending(true);
+  setVsPending(true);
   updateSwrUI(swrStatus, 'hide');
+  let focusTarget = false;
   try {
-    loading.classList.remove('hidden');
-    loadingText.textContent = `${primaryUserData.player.nickname} vs ${targetName} 비교 중...`;
     const targetData = await pageUseCases.loadPlayerProfile(targetName, currentRankings, null, { scope: 'public' });
     if (!isCurrent()) return;
     if (primary.player.ouid && primary.player.ouid === targetData.player.ouid) {
       measurement.samePlayer();
-      alert('자기 자신과는 비교할 수 없습니다.');
+      showVsError('자기 자신과는 비교할 수 없습니다. 다른 닉네임을 입력해 주세요.');
+      focusTarget = true;
       return;
     }
+    closeVsModal(false);
     view.renderVs(primary, targetData);
     measurement.success(targetData.querySource);
   } catch (error) {
     if (!isCurrent()) return;
     measurement.fail(error);
-    handleSearchError(error);
+    if (vsModal.classList.contains('hidden')) openVsModal();
+    showVsError(error);
+    focusTarget = true;
   } finally {
     if (isCurrent()) {
       isComparing = false;
+      setVsPending(false);
       view.setSearchPending(false);
       view.finishLoading();
+      if (focusTarget) vsTargetName.focus();
     }
   }
 }
@@ -347,26 +373,23 @@ async function runFavoriteVsCompare(targetName) {
 let vsReturnFocus = null;
 function openVsModal() {
   vsReturnFocus = document.activeElement || compareBtn;
-  vsTargetName.value = '';
+  clearVsFeedback();
   vsModal.classList.remove('hidden');
   requestAnimationFrame(() => { if (!vsModal.classList.contains('hidden')) vsTargetName.focus(); });
 }
 
-function closeVsModal() {
+function closeVsModal(cancelPending = true) {
+  if (cancelPending && isComparing) {
+    viewRequests.invalidate();
+    actionMeasurement.cancelVs();
+    isComparing = false;
+    setVsPending(false);
+    view.setSearchPending(false);
+    view.finishLoading();
+  }
+  if (cancelPending) setVsPending(false);
   vsModal.classList.add('hidden');
   (vsReturnFocus || compareBtn)?.focus?.({ preventScroll: true });
-}
-
-function handleSearchError(error) {
-  const playerNotFoundMessage = resolvePlayerNotFoundMessage(error);
-  if (playerNotFoundMessage) {
-    alert(playerNotFoundMessage);
-    console.error('[SA Home] Search Error:', error);
-    return;
-  }
-  if (error.message === 'TEST_KEY_LIMITATION') alert('현재 테스트 API 키를 사용 중입니다.\n\n[제약 사항]\n테스트 키는 본인 계정만 조회가 가능합니다.');
-  else alert('전적을 불러오는 중 오류가 발생했습니다.');
-  console.error('[SA Home] Search Error:', error);
 }
 
 function resetToDefaultState() {
@@ -381,6 +404,9 @@ function resetToDefaultState() {
   updateSwrUI(swrStatus, 'hide');
   view.setSearchPending(false);
   view.reset();
+  closeVsModal();
+  vsTargetName.value = '';
+  clearVsFeedback();
 }
 
 function resetSearchState(pushHistory = true) {
@@ -409,6 +435,7 @@ favoriteBtn?.addEventListener('click', () => {
   renderSearchCollections();
   actionMeasurement.favoriteChanged('result_button', wasFavorite, isFavoriteSearch(FAVORITES_STORAGE_KEY, nickname));
 });
+vsTargetName.addEventListener('input', () => { if (!isComparing) clearVsFeedback(); });
 startVsBtn.addEventListener('click', () => executeVsMode());
 vsTargetName.addEventListener('keypress', (e) => {
   if (e.key === 'Enter') executeVsMode();
@@ -432,6 +459,13 @@ window.addEventListener('keydown', (event) => {
     }
   }
 });
+
+const warmResultComponents = () => { loadPublicResultComponents()?.catch(() => {}); };
+searchInput.addEventListener('focus', warmResultComponents);
+searchInput.addEventListener('pointerenter', warmResultComponents);
+searchBtn.addEventListener('pointerenter', warmResultComponents);
+recentSearchesContainer?.addEventListener('pointerenter', warmResultComponents);
+favoriteSearchesContainer?.addEventListener('pointerenter', warmResultComponents);
 
 renderSearchCollections();
 initPublicSearchHistory({ handleSearch, resetSearchState });

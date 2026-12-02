@@ -64,6 +64,8 @@
         .home-preview-scene>span:last-child { margin-left:auto; color:var(--home-muted); }
         .home-preview-scene strong { display:block; font-size:.78rem; font-weight:650; }
         .home-preview-scene small { display:block; margin-top:3px; color:var(--home-muted); font-size:.7rem; line-height:1.6; }
+        .home-preview-player { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 14px; margin:-6px 0 16px; color:var(--home-muted); font-size:.75rem; line-height:1.6; }
+        .home-preview-player strong { color:var(--home-ink); font-weight:650; }
         .home-preview-caption { margin:11px 0 0; color:var(--home-muted); font-size:.7rem; }
         .home-replay-panel { display:grid; grid-template-columns:.85fr 1.15fr; align-items:center; gap:26px; min-width:0; margin-top:26px; padding:22px 26px; border:1px solid var(--home-line); border-radius:18px; background:var(--home-card); }
         .home-replay-copy .eyebrow { margin-bottom:6px; }
@@ -225,15 +227,14 @@
                     <span class="home-brand-name">TRACKING <b><span>SA</span></b></span>
                     <span class="home-brand-game">SUDDEN ATTACK</span>
                 </div>
-                <h1 id="home-title">기록 너머의,<br><em>플레이를 읽다.</em></h1>
-                <p>서든어택 전적 검색과 리플레이 분석.<br>궁금한 선수의 기록부터 내 경기에서 놓친 장면까지.</p>
+                <h1 id="home-title">서든어택 전적 검색</h1>
+                <p>최근 경기·승률·킬뎃을 닉네임으로 확인하세요.</p>
                 <section class="search-panel" aria-labelledby="homeSearchTitle">
-                    <h2 id="homeSearchTitle">서든어택 전적 검색</h2>
+                    <h2 id="homeSearchTitle">닉네임 검색</h2>
                     <form class="hero-search" action="/stats/sudden-attack/" method="get">
                         <input name="n" maxlength="24" autocomplete="off" aria-label="서든어택 캐릭터명" placeholder="닉네임을 입력하세요" required>
                         <button type="submit">전적 검색 <span aria-hidden="true">↗</span></button>
                     </form>
-                    <p class="home-tool-note">닉네임으로 최근 경기와 선수 기록을 확인하세요.</p>
                     <div class="recent-wrap" data-has-items="false">
                         <div class="recent-head"><span>최근 검색</span><span>이 브라우저 기준</span></div>
                         <div class="recent-searches" id="homeRecentSearches"><span class="recent-empty">검색 기록이 없습니다</span></div>
@@ -241,8 +242,9 @@
                 </section>
             </div>
             <aside class="home-preview" aria-labelledby="homePreviewTitle">
-                <div class="home-preview-heading"><span>••• &nbsp; REPLAY LAB</span><span>가상 경기 예시</span></div>
-                <div class="home-preview-score"><div><small>경기 흐름 재생</small><h2 id="homePreviewTitle">라운드마다 달라지는 순간.</h2></div><strong><span>A팀 <b>1</b></span><i>:</i><span><b>5</b> B팀</span></strong></div>
+                <div class="home-preview-heading"><span>리플레이 분석 예시</span><span>가상 경기 예시</span></div>
+                <div class="home-preview-score"><div><h2 id="homePreviewTitle">랭크전 · 6라운드</h2></div><strong><span>A팀 <b>1</b></span><i>:</i><span><b>5</b> B팀</span></strong></div>
+                <p class="home-preview-player"><strong>체험 플레이어</strong><span>6킬 · 6데스</span></p>
                 <div class="home-preview-axis-title"><span>A팀 기준 경기 승리 추정치 (%)</span><span>50 = 균형</span></div>
                 <div class="home-preview-plot"><div class="home-preview-axis" aria-hidden="true"><span>100</span><span>50</span><span>0</span></div>
                     <svg data-home-preview-chart data-home-preview-metric="match-estimate" viewBox="0 0 1000 240" preserveAspectRatio="none" role="img" aria-label="가상 랭크전의 경기 승리 추정치. 전후반과 조기 종료를 반영합니다. 50 위는 A팀 우세, 아래는 B팀 우세입니다. 동등 전력 가정이며 실측 승률이 아닙니다.">
@@ -253,12 +255,12 @@
                         <!-- HOME_REPLAY_PREVIEW_END --></svg>
                 </div>
                 <div class="home-preview-legend"><span>1R</span><span><b>A팀 우세 ↑</b> · <b>B팀 우세 ↓</b></span><span>6R</span></div>
-                <button class="home-preview-scene" type="button" data-home-replay-sample><span aria-hidden="true">↗</span><span><strong>이번 경기 핵심 장면</strong><small>샘플로 재생과 전후 흐름을 확인하세요.</small></span><span aria-hidden="true">→</span></button>
+                <button class="home-preview-scene" type="button" data-home-replay-sample><span aria-hidden="true">↗</span><span><strong>샘플 경기 분석 열기</strong><small>1R · 8초 첫 킬 → 18초 사망</small></span><span aria-hidden="true">→</span></button>
                 <p class="home-preview-caption">가상 경기 · 내 전적이 아닙니다. 동등 전력 가정 · 실측 승률 아님.</p>
             </aside>
         </section>
         <section class="home-replay-panel" aria-labelledby="homeReplayTitle" data-home-replay-entry>
-            <div class="home-replay-copy"><span class="eyebrow">LOCAL REPLAY</span><h2 id="homeReplayTitle">내 경기, 한 번 더.</h2><p>공식 병영수첩에서 받은 JSON으로<br>내 리플레이를 분석하세요.</p></div>
+            <div class="home-replay-copy"><h2 id="homeReplayTitle">리플레이 분석</h2><p>병영수첩 JSON으로<br>라운드별 교전·생존 기록을 확인하세요.</p></div>
             <div class="home-replay-controls">
                 <label class="home-replay-drop" data-home-replay-drop>
                     <input type="file" data-home-replay-files accept=".json,application/json" multiple aria-label="리플레이 JSON 파일 선택" aria-describedby="homeReplayFileHelp">
@@ -285,32 +287,32 @@
         </aside>
 
         <a class="home-mygun-link" href="/guides/mygun2/" aria-labelledby="homeMygunTitle" aria-describedby="homeMygunDescription">
-            <div><span class="eyebrow">WEAPON ARCHIVE</span><h2 id="homeMygunTitle">마이건2 도감</h2><p id="homeMygunDescription">어떤 총기가 어떤 기능일까?<br>총기 사진·발동 조건·세트 효과를 찾아보세요.</p></div>
+            <div><h2 id="homeMygunTitle">마이건2 도감</h2><p id="homeMygunDescription">총기 사진과 발동 조건, 세트 효과를 비교하세요.</p></div>
             <img src="/guides/mygun2/images/eon-04.webp" width="310" height="150" alt="이온 AWP 대표 외형" loading="lazy" decoding="async">
             <span class="home-mygun-cta">도감 열기 →</span>
         </a>
 
         <section class="section" aria-labelledby="feature-title">
-            <div class="section-head"><div><span class="section-kicker">더 살펴보기</span><h2 id="feature-title">기록을 이해하는 도구</h2></div></div>
+            <div class="section-head"><div><h2 id="feature-title">사용 가이드와 디스코드 봇</h2></div></div>
             <div class="feature-grid">
                 <a class="feature-card" href="/stats/sudden-attack/"><h3>전적 지표 살펴보기</h3><p>최근 31일 활동과 매치 유형별 최근 최대 20경기의 승률·킬뎃을 확인합니다.</p></a>
                 <article class="home-discord-card" aria-labelledby="home-discord-title">
                     <div class="home-discord-heading">
                         <span class="home-discord-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.211.375-.445.864-.608 1.248a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.248.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.994 3.03.078.078 0 0 0 .084-.028 14.2 14.2 0 0 0 1.226-1.994.076.076 0 0 0-.042-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.099.246.197.373.291a.077.077 0 0 1-.007.128c-.598.351-1.22.65-1.873.892a.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03ZM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419s.955-2.419 2.157-2.419c1.211 0 2.176 1.095 2.157 2.419 0 1.334-.955 2.419-2.157 2.419Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419s.955-2.419 2.157-2.419c1.211 0 2.176 1.095 2.157 2.419 0 1.334-.946 2.419-2.157 2.419Z"/></svg></span>
-                        <span>TRACKING SA BOT</span><span class="home-discord-free">무료</span>
+                        <span>디스코드 봇</span><span class="home-discord-free">무료</span>
                     </div>
-                    <h3 id="home-discord-title">우리 서버에도 TrackingSA</h3>
-                    <p>채팅창에서 전적 검색부터<br>JSON 리플레이의 선수 기록 요약까지.</p>
+                    <h3 id="home-discord-title">서버에서 전적 검색</h3>
+                    <p>서버 채팅에서 전적 검색·리플레이 기록 요약.</p>
                     <ul class="home-discord-commands" aria-label="사용 가능한 봇 명령어"><li>/전적</li><li>/리플레이</li><li>/도움말</li></ul>
                     <a class="home-discord-invite" href="https://discord.com/oauth2/authorize?client_id=1478495458900054300&amp;scope=bot%20applications.commands&amp;permissions=52224&amp;integration_type=0" target="_blank" rel="noopener noreferrer" aria-label="디스코드 서버에 봇 초대하기 (새 탭)">서버에 봇 초대하기 <span aria-hidden="true">↗</span></a>
                     <small class="home-discord-note">서버 관리 권한 필요 · 초대 후 /도움말로 시작</small>
                 </article>
-                <a class="feature-card" href="/guides/"><h3>분석 사용 가이드</h3><p>리플레이 파일 받기와 전적 지표·VS 비교의 해석 방법을 살펴봅니다.</p></a>
+                <a class="feature-card" href="/guides/"><h3>분석 사용 가이드</h3><p>리플레이 JSON 받기·전적 지표·VS 비교 사용법.</p></a>
             </div>
         </section>
 
         <section id="soop-live" class="section" aria-labelledby="live-title" style="scroll-margin-top: 100px;">
-            <div class="section-head"><div><span class="section-kicker">SOOP LIVE</span><h2 id="live-title">지금 서든 방송</h2></div><p>SOOP에서 현재 방송 중인 서든어택 스트리머의 썸네일, 방송 제목과 현재 시청자 수를 확인하고 바로 시청할 수 있습니다.</p></div>
+            <div class="section-head"><div><h2 id="live-title">지금 서든 방송</h2></div><p>SOOP에서 방송 중인 서든어택 스트리머입니다.</p></div>
             <div class="live-shell" data-soop-live-root>
                 <div class="live-toolbar"><div class="live-status"><i class="live-dot"></i>서든어택 LIVE</div><small data-soop-live-meta>라이브 방송 확인 중</small></div>
                 <div class="live-grid" data-soop-live-grid>
@@ -324,7 +326,7 @@
 
         <section class="section content-grid">
             <article id="content-guides" class="hub-card">
-                <span class="section-kicker">가이드와 커뮤니티</span><h3>서든어택 콘텐츠</h3>
+                <h3>가이드와 커뮤니티</h3>
                 <div class="hub-list">
                     <a href="/guides/">전체 가이드 보기 <span>주제별 안내 모음 →</span></a>
                     <a href="/guides/form-signal-report/">승률·킬뎃 비교 <span>계산·실제 조회 사례 →</span></a>
@@ -334,7 +336,7 @@
                     <a href="/board/">자유게시판 <span>커뮤니티 →</span></a>
                 </div>
             </article>
-            <article class="hub-card trust-card"><span class="section-kicker">공식 데이터</span><h3>근거가 보이는 전적 서비스</h3><p>Tracking SA는 NEXON Open API를 이용한 공개 전적과 SOOP 공식 API를 통한 서든어택 라이브 방송 정보를 제공합니다. 각 데이터의 출처와 갱신 범위를 구분해 안내합니다.</p><div class="trust-links"><a href="/service-methodology/">서비스 기준</a><a href="/editorial-policy/">편집 원칙</a><a href="/about/">서비스 소개</a><a href="/contact/">문의</a></div></article>
+            <article class="hub-card trust-card"><h3>데이터 출처</h3><p>전적: NEXON Open API<br>라이브 방송: SOOP 공식 API</p><div class="trust-links"><a href="/service-methodology/">서비스 기준</a><a href="/editorial-policy/">편집 원칙</a><a href="/about/">서비스 소개</a><a href="/contact/">문의</a></div></article>
         </section>
     </main>
     <main id="homeReplayWorkspace" hidden aria-label="리플레이 분석 작업 화면">

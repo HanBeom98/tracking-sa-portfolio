@@ -2,6 +2,7 @@ import { escapeHtml } from '../../../../shared/html.js';
 import { createPublicSearchLoading } from './public-search-loading.js';
 import { createPublicMatchHistory } from './public-match-history.js';
 import { createPublicResultTabs } from './public-result-tabs.js';
+import { bindPublicFormTrend } from './public-form-trend.js';
 import { getSeasonView, renderSeasonToggle, renderFormInsight, buildPublicPlayerCardData, getVsComparisonData } from './public-search-presenters.js';
 
 export { runMatchCategoryTransition } from './public-match-history.js';
@@ -20,6 +21,7 @@ export function createPublicSearchView({
   syncFavoriteButton,
   onProfileRendered = null,
   onShareProfileChange = null,
+  onExitVs = null,
   onSeasonChange
 }) {
   const {
@@ -50,6 +52,10 @@ export function createPublicSearchView({
   const searchError = document.getElementById('searchError');
   const searchErrorTitle = document.getElementById('searchErrorTitle');
   const searchErrorMessage = document.getElementById('searchErrorMessage');
+  const vsSection = document.getElementById('vsResults');
+  const resultNavigation = document.getElementById('resultNavigation');
+  const resultContent = document.getElementById('resultContent');
+  const sharePanel = document.getElementById('shareCardPanel');
   const loadingState = createPublicSearchLoading({ loading, loadingProgress, loadingProgressBar, loadingHint });
   const { finishLoading } = loadingState;
   const matchHistory = createPublicMatchHistory({
@@ -65,8 +71,19 @@ export function createPublicSearchView({
   });
   let renderedProfile = null;
   let renderedPlayerCard = null;
+  let comparisonReturnState = null;
+
+  function clearComparison() {
+    comparisonReturnState = null;
+    resultsShell.classList.remove('sa-results-vs');
+    if (vsSection) { vsSection.hidden = true; vsSection.innerHTML = ''; }
+    if (resultContent) resultContent.hidden = false;
+  }
 
   function resetResultTabs() {
+    clearComparison();
+    homeShell?.classList.remove('results-refined');
+    resultsShell.classList.remove('sa-results-refined');
     resultTabs?.reset();
     renderedProfile = null;
     renderedPlayerCard = null;
@@ -110,6 +127,8 @@ export function createPublicSearchView({
     compareBtn.disabled = pending;
     favoriteBtn.disabled = pending;
     if (resetBtn) resetBtn.disabled = pending;
+    const exitButton = vsSection?.querySelector('[data-exit-vs]');
+    if (exitButton) exitButton.disabled = pending;
   }
 
   function showLoading(name) {
@@ -150,7 +169,10 @@ export function createPublicSearchView({
   }
 
   function renderProfile(profile) {
+    clearComparison();
     invalidatePendingMatches();
+    homeShell?.classList.add('results-refined');
+    resultsShell.classList.add('sa-results-refined');
     searchError?.classList.add('hidden');
     const activeSeasonMode = getActiveSeasonMode();
     const activeCategory = getActiveMatchCategory();
@@ -166,7 +188,11 @@ export function createPublicSearchView({
     resetBtn?.classList.remove('hidden');
     updateSearchGuide();
     renderResultsMeta(profile, seasonLabel, view);
-    onShareProfileChange?.(profile, profileView);
+    onShareProfileChange?.(profile.comparisonPending ? null : profile, profile.comparisonPending ? null : profileView);
+    if (profile.comparisonPending) {
+      loadingState.reset();
+      loading.classList.add('hidden');
+    }
 
     // Keep the existing activity cache/date while switching the same profile's analysis window.
     const reuseCard = resultTabs && renderedProfile === profile && renderedPlayerCard?.isConnected;
@@ -211,18 +237,29 @@ export function createPublicSearchView({
     statsSection.classList.remove('hidden');
 
     matchHistory.render(profile, activeCategory, view, seasonLabel);
-    resultTabs?.render({ card: renderedPlayerCard, data: playerCardData, stats: statsComp });
+    bindPublicFormTrend(formInsightSection);
+    resultTabs?.render({ card: renderedPlayerCard, data: playerCardData, stats: statsComp, comparisonPending: profile.comparisonPending });
     try { onProfileRendered?.(profile, statsComp?.querySelector('[data-measurement-summary]')); }
     catch { /* Measurement must not affect result rendering. */ }
   }
 
   function renderVs(primary, target) {
-    invalidatePendingMatches();
-    resetResultTabs();
+    invalidatePendingMatches({ restoreControls: true });
+    if (!comparisonReturnState) {
+      comparisonReturnState = {
+        meta: resultsMeta?.innerHTML || '',
+        profileHidden: profileSection.classList.contains('hidden'),
+        navigationHidden: resultNavigation?.hidden,
+        contentHidden: resultContent?.hidden,
+        shareHidden: sharePanel?.classList.contains('hidden'),
+        scrollY: window.scrollY || 0,
+      };
+    }
     const { primaryView, targetView, comparisonLabel } = getVsComparisonData(primary, target, getActiveSeasonMode(), 'public');
 
     homeShell?.classList.add('results-active');
     resultsShell.classList.remove('hidden');
+    resultsShell.classList.add('sa-results-vs');
     refreshBtn.classList.remove('hidden');
     compareBtn.classList.remove('hidden');
     resetBtn?.classList.remove('hidden');
@@ -234,20 +271,27 @@ export function createPublicSearchView({
       `;
       resultsMeta.classList.remove('hidden');
     }
-    onShareProfileChange?.(null, null);
-    formInsightSection?.classList.add('hidden');
-    if (formInsightSection) formInsightSection.innerHTML = '';
-    profileSection.innerHTML = `
+    profileSection.classList.add('hidden');
+    if (resultNavigation) resultNavigation.hidden = true;
+    if (resultContent) resultContent.hidden = true;
+    sharePanel?.classList.add('hidden');
+    vsSection.hidden = false;
+    vsSection.innerHTML = `
+      <div class="sa-vs-actions">
+        <p>선택한 구간의 전적을 먼저 비교하세요.</p>
+        <button type="button" class="sub-btn" data-exit-vs>비교 종료 · 전적으로 돌아가기</button>
+      </div>
+      <sa-stats-summary id="vsStats"></sa-stats-summary>
+      <details class="sa-vs-profiles"><summary>두 선수의 공식 프로필 보기</summary>
       <div class="vs-header-banner">VS MODE: ${escapeHtml(primary.player.nickname)} vs ${escapeHtml(target.player.nickname)}</div>
       <div class="vs-container">
         <sa-player-card id="primaryCard"></sa-player-card>
         <sa-player-card id="targetCard"></sa-player-card>
-      </div>
+      </div></details>
     `;
-    profileSection.querySelector('#primaryCard').player = buildPublicPlayerCardData(primary, primaryView);
-    profileSection.querySelector('#targetCard').player = buildPublicPlayerCardData(target, targetView);
-    statsSection.innerHTML = '<sa-stats-summary id="vsStats"></sa-stats-summary>';
-    statsSection.querySelector('#vsStats').vsModeData = {
+    vsSection.querySelector('#primaryCard').player = buildPublicPlayerCardData(primary, primaryView);
+    vsSection.querySelector('#targetCard').player = buildPublicPlayerCardData(target, targetView);
+    vsSection.querySelector('#vsStats').vsModeData = {
       primary: primaryView.stats,
       target: targetView.stats,
       comparisonLabel,
@@ -255,8 +299,24 @@ export function createPublicSearchView({
       targetName: target.player.nickname,
       context: 'public'
     };
-    statsSection.classList.remove('hidden');
-    historySection.classList.add('hidden');
+    const exitButton = vsSection.querySelector('[data-exit-vs]');
+    exitButton.addEventListener('click', () => onExitVs ? onExitVs() : restoreProfile());
+    exitButton.focus?.({ preventScroll: true });
+    vsSection.scrollIntoView?.({ block: 'start', behavior: 'instant' });
+  }
+
+  function restoreProfile() {
+    if (!comparisonReturnState) return false;
+    const state = comparisonReturnState;
+    clearComparison();
+    if (resultsMeta) resultsMeta.innerHTML = state.meta;
+    profileSection.classList.toggle('hidden', state.profileHidden);
+    if (resultNavigation) resultNavigation.hidden = state.navigationHidden;
+    if (resultContent) resultContent.hidden = state.contentHidden;
+    sharePanel?.classList.toggle('hidden', state.shareHidden);
+    compareBtn.focus?.({ preventScroll: true });
+    window.scrollTo?.({ top: state.scrollY, behavior: 'instant' });
+    return true;
   }
 
   function reset() {
@@ -300,6 +360,7 @@ export function createPublicSearchView({
     renderProfile,
     renderPlayerPreview,
     renderVs,
+    restoreProfile,
     reset,
     setSearchPending,
     showLoading,

@@ -223,6 +223,71 @@ async function mockZeroMatchNetwork(page) {
 const recordedProductEvents = page => page.evaluate(() => (window.__measurementCommands || [])
   .filter(row => row[0] === 'event').map(row => ({ name: row[1], ...row[2] })));
 
+for (const width of [390, 1280]) for (const theme of ['light', 'dark']) {
+  test(`recent 20 matches render before previous details at ${width}px ${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.addInitScript(theme => localStorage.setItem('theme', theme), theme);
+    await mockMeasurementSdk(page);
+    const source = createDrawDetail();
+    const rows = Array.from({ length: 40 }, (_, index) => ({
+      match_id: `local-stage-${index}`, match_type: '랭크전 솔로', match_result: '3', kill: 16, death: 13, assist: 6,
+      date_match: new Date(Date.now() - 86400000 - index * 1000).toISOString()
+    }));
+    let release, detailRequests = 0;
+    const older = new Promise(resolve => { release = resolve; });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.route('**/api/sa-proxy?**', async route => {
+      const query = new URL(route.request().url()).searchParams, endpoint = query.get('path');
+      let body = {};
+      if (endpoint.endsWith('/match-detail')) {
+        detailRequests++;
+        const row = rows.find(row => row.match_id === query.get('match_id'));
+        if (Number(row.match_id.split('-').at(-1)) >= 20) await older;
+        body = { ...source, ...row };
+      } else if (endpoint.endsWith('/id')) body = { ouid: 'local-stage-subject' };
+      else if (endpoint.endsWith('/user/basic')) body = { user_name: 'Subject', character_name: 'Subject' };
+      else if (endpoint.endsWith('/match')) body = { match: query.get('match_type') === '랭크전 솔로' ? rows : [] };
+      await route.fulfill({ contentType: 'application/json', body: JSON.stringify(body) });
+    });
+    try {
+      await page.goto('/stats/sudden-attack/?n=Subject&measurement_scope=verification');
+      await expect(page.locator('[data-comparison-pending]')).toBeVisible();
+      await expect(page.locator('sa-match-list .match-item')).toHaveCount(20);
+      await expect(page.locator('#statsSummary .quick-kpi')).toHaveCount(4);
+      await expect(page.locator('[data-mode="previous"]')).toBeDisabled();
+      await expect(page.locator('[data-category="solo"]')).toBeDisabled();
+      await expect(page.locator('[data-result-tab="activity"]')).toBeDisabled();
+      await expect(page.locator('#loading')).toBeHidden();
+      await expect(page.locator('.sa-form-chart')).toHaveCount(0);
+      expect(await page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('sa_cache_v2_')))).toEqual([]);
+      await expect.poll(async () => (await recordedProductEvents(page)).filter(event => event.name === 'sa_search_first_result').length).toBe(1);
+      expect((await recordedProductEvents(page)).some(event => event.name === 'sa_search_finish')).toBe(false);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await page.locator('[data-comparison-pending]').screenshot({ path: test.info().outputPath(`recent-first-${width}-${theme}.png`) });
+    } finally { release(); }
+    await expect(page.locator('[data-comparison-pending]')).toHaveCount(0);
+    await expect(page.locator('[data-mode="previous"]')).toBeEnabled();
+    await expect(page.locator('[data-category="solo"]')).toBeEnabled();
+    await expect(page.locator('[data-result-tab="activity"]')).toBeEnabled();
+    await expect(page.locator('.sa-form-chart')).toHaveCount(1);
+    const points = page.locator('.sa-form-trend [data-trend-index]');
+    await expect(points).toHaveCount(8);
+    await points.first().click();
+    await expect(page.locator('.sa-trend-readout')).toContainText('최신순 36~40번째 경기');
+    await points.first().press('End');
+    await expect(points.last()).toBeFocused();
+    await expect(page.locator('.sa-trend-readout')).toContainText('최근 5경기');
+    await expect.poll(async () => (await recordedProductEvents(page)).filter(event => event.name === 'sa_search_finish').length).toBe(1);
+    expect((await recordedProductEvents(page)).filter(event => event.name === 'sa_search_first_result')).toHaveLength(1);
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('sa_cache_v2_public:subject')).data);
+    expect(stored.seasonViews.previous.matches).toHaveLength(20);
+    expect(stored.comparisonPending).toBeUndefined();
+    expect(detailRequests).toBe(40);
+    expect(errors).toEqual([]);
+  });
+}
+
 test('public search reuses match details across category and activity views', async ({ page }) => {
   const source = createDrawDetail();
   const rows = Array.from({ length: 40 }, (_, index) => ({
@@ -230,14 +295,17 @@ test('public search reuses match details across category and activity views', as
     date_match: new Date(Date.now() - 86400000 - index * 1000).toISOString()
   }));
   let detailRequests = 0;
+  let releasePreviousDetails;
+  const previousDetailsReady = new Promise(resolve => { releasePreviousDetails = resolve; });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await page.route('**/api/sa-proxy?**', route => {
+  await page.route('**/api/sa-proxy?**', async route => {
     const query = new URL(route.request().url()).searchParams, endpoint = query.get('path');
     let body = {};
     if (endpoint.endsWith('/match-detail')) {
-      detailRequests++;
       const row = rows.find(row => row.match_id === query.get('match_id'));
+      if (rows.indexOf(row) >= 20) await previousDetailsReady;
+      detailRequests++;
       body = { ...source, ...row };
     } else if (endpoint.endsWith('/id')) body = { ouid: 'local-cache-subject' };
     else if (endpoint.endsWith('/user/basic')) body = { user_name: 'Subject', character_name: 'Subject' };
@@ -247,6 +315,10 @@ test('public search reuses match details across category and activity views', as
   await page.goto('/stats/sudden-attack/?n=Subject');
   await expect(page.locator('#statsSummary .quick-kpi')).toHaveCount(4);
   await expect(page.locator('sa-match-list .match-item')).toHaveCount(20);
+  await expect(page.locator('[data-mode="previous"]')).toBeDisabled();
+  expect(detailRequests).toBe(20);
+  releasePreviousDetails();
+  await expect(page.locator('[data-mode="previous"]')).toBeEnabled();
   expect(detailRequests).toBe(40);
   await page.locator('[data-category="solo"]').click();
   await expect(page.locator('[data-category="solo"]')).toHaveAttribute('aria-selected', 'true');
@@ -496,7 +568,7 @@ test('modal and favorite-chip comparisons record current cached results without 
   await page.locator('#compareBtn').click(); await page.locator('#vsTargetName').fill('private-comparison-player');
   await page.locator('#startVsBtn').click();
   await expect.poll(async () => (await recordedProductEvents(page)).filter(e => e.name === 'sa_vs_finish').length).toBe(1);
-  await expect(page.locator('#playerProfile')).toContainText('VS MODE');
+  await expect(page.locator('#vsResults')).toContainText('VS MODE');
   await revealSearchTools(page); await page.locator('#favoriteSearches .chip-compare').click();
   await expect.poll(async () => (await recordedProductEvents(page)).filter(e => e.name === 'sa_vs_finish').length).toBe(2);
   const events = await recordedProductEvents(page);
@@ -705,11 +777,13 @@ for (const [width, theme] of [[320, 'light'], [390, 'dark']]) {
     await input.fill(measurementFixtureName);
     await search.click();
     const meta = page.locator('#resultsMeta');
-    await expect(meta.getByRole('heading')).toHaveText(measurementFixtureName);
+    await expect(page.locator('#playerProfile h2.nickname')).toHaveText(measurementFixtureName);
+    await expect(page.locator('#playerProfile h2.nickname')).toBeVisible();
+    await expect(meta).toBeHidden();
     await expect(meta).toContainText('Tracking SA 집계');
     await expect(meta.locator('.sa-result-metrics dd')).toHaveText(['62.5%', '56%', '8경기']);
     await expect(page.locator('#loading')).toBeHidden();
-    const resultBox = await meta.boundingBox();
+    const resultBox = await page.locator('#playerProfile h2.nickname').boundingBox();
     expect(resultBox.y + resultBox.height).toBeLessThan(460);
     expect(Math.abs((await input.boundingBox()).y - (await search.boundingBox()).y)).toBeLessThan(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
@@ -734,10 +808,11 @@ test('public result groups profile and KPIs, keeps sharing expandable and restor
       const profile = document.querySelector('#playerProfile').getBoundingClientRect();
       const navigation = document.querySelector('#resultNavigation').getBoundingClientRect();
       const kpi = document.querySelector('#statsSummary .quick-kpi').getBoundingClientRect();
-      return { profileBeforeTabs: profile.bottom <= navigation.top,
+      const share = document.querySelector('.sa-share-toggle').getBoundingClientRect();
+      return { sharingBeforeProfile: share.bottom <= profile.top, profileBeforeTabs: profile.bottom <= navigation.top,
         tabsBeforeKpis: navigation.bottom <= kpi.top,
         fitsViewport: document.documentElement.scrollWidth <= innerWidth + 1 };
-    })).toEqual({ profileBeforeTabs: true, tabsBeforeKpis: true, fitsViewport: true });
+    })).toEqual({ sharingBeforeProfile: true, profileBeforeTabs: true, tabsBeforeKpis: true, fitsViewport: true });
     await openShareCard(page); await expect(page.locator('#shareCardPreview')).toBeVisible();
     await page.locator('#shareCardPanel summary').click();
     await revealSearchTools(page); await page.locator('#favoriteBtn').click();
@@ -1061,7 +1136,7 @@ test("desktop and mobile primary navigation reach guides without horizontal over
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await page.locator('#primary-navigation a[href="/guides/"]').click();
     await expect(page).toHaveURL(/\/guides\/$/);
-    await expect(page.getByRole('heading', { name: '필요한 정보로, 바로.', level: 1, exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '서든어택 이용 가이드', level: 1, exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
 });
@@ -1180,6 +1255,38 @@ test("full browser storage keeps recent and favorite controls usable in the curr
   expect(errors).toEqual([]);
 });
 
+test('public search defers result elements until intent and waits for their shared import before rendering', async ({page, context}) => {
+  await seedMeasurementProfile(context);
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  let imports = 0;
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('**/stats/sudden-attack/ui/components/register-common.js*', async route => {
+    imports++;
+    await gate;
+    await route.continue();
+  });
+  try {
+    await page.goto('/stats/sudden-attack/');
+    await page.waitForLoadState('networkidle');
+    expect(imports).toBe(0);
+    expect(await page.evaluate(() => Boolean(customElements.get('sa-player-card')))).toBe(false);
+    await page.locator('#characterName').focus();
+    await expect.poll(() => imports).toBe(1);
+    await page.locator('#characterName').fill(measurementFixtureName);
+    await page.locator('#searchBtn').click();
+    await expect(page.locator('#loading')).toBeVisible();
+    await expect(page.locator('#playerProfile h2.nickname')).toHaveCount(0);
+    release();
+    await expect(page.locator('#playerProfile h2.nickname')).toHaveText(measurementFixtureName);
+    await expect(page.locator('#statsSummary .quick-kpi').first()).toBeVisible();
+    await expect(page.locator('#matchHistory sa-match-list')).toBeAttached();
+    expect(imports).toBe(1);
+    expect(errors).toEqual([]);
+  } finally { release(); }
+});
+
 for (const width of [390, 1280]) {
   test(`public loads shared components only and league keeps ranking, charts and balancing at ${width}px`, async ({ page, context }) => {
     const errors = [], requested = [];
@@ -1286,8 +1393,10 @@ for (const width of [320, 390, 1280]) for (const theme of ['light', 'dark']) {
         playstyleIcon: '◆', playstyleTitle: '균형 잡힌 플레이', playstyleDescription: '로컬 분석 표본',
         bestPartner: { nickname: '함께한 동료', total: 3, winRate: 66.7 },
         nemesis: { nickname: '까다로운 상대', total: 3, rivalWinRate: 66.7 } };
-      const current = { label: '최근 20경기', stats: { ...stats, totalMatchesCount: 20, winRate: 20 }, matches: [match('current')] };
-      const previous = { label: '이전 20경기', stats: { ...stats, totalMatchesCount: 20, winRate: 60 }, matches: [match('previous')] };
+      const current = { label: '최근 20경기', stats: { ...stats, totalMatchesCount: 20, winRate: 20 },
+        matches: Array.from({length:20},(_,i)=>({...match(`current-${i}`),matchResult:i<4?'WIN':'LOSE'})) };
+      const previous = { label: '이전 20경기', stats: { ...stats, totalMatchesCount: 20, winRate: 60 },
+        matches: Array.from({length:20},(_,i)=>({...match(`previous-${i}`),matchResult:i<12?'WIN':'LOSE'})) };
       const party = { label, stats, matches: [match('party')] };
       const profile = { player: { nickname: name, ouid: 'fixture-ouid', clanName: '예시클랜',
         ranking: 1833, totalExp: 123456789, partyTier: 'LEGEND', partyScore: 3650,
@@ -1321,6 +1430,9 @@ for (const width of [320, 390, 1280]) for (const theme of ['light', 'dark']) {
     await expect(page.locator('#resultsMeta .is-strong')).toHaveText(names.name);
     // Result navigation preserves all public metrics and lazily owns one activity cache.
     const officialMetrics = page.locator('#playerProfile .official-metrics-grid');
+    await expect(officialMetrics).toBeHidden();
+    await page.locator('.sa-official-disclosure > summary').click();
+    await expect(officialMetrics).toBeVisible();
     const officialText = await officialMetrics.innerText();
     await expect(page.locator('#playerProfile .nickname')).toHaveText(names.name);
     await expect(page.locator('#playerProfile .rank-pill-value')).toHaveText(['LEGEND', 'GOLD I']);
@@ -1334,23 +1446,27 @@ for (const width of [320, 390, 1280]) for (const theme of ['light', 'dark']) {
       const official = box('#playerProfile .official-metrics-grid');
       const kpis = [...document.querySelectorAll('#statsSummary .quick-kpi')].map(el => el.getBoundingClientRect());
       return { identityBeforeFacts: identity.bottom <= facts.top, factsBeforeOfficial: facts.bottom < official.top,
-        mapBelowNumbers: kpis.slice(0, 3).every(box => box.bottom <= kpis[3].top),
-        mapFillsRow: Math.abs(kpis[3].width - document.querySelector('#statsSummary .quick-kpi-grid').clientWidth) < 2 };
+        mapSharesRow: Math.abs(kpis[2].top - kpis[3].top) < 2,
+        mapFitsGrid: kpis[3].right <= document.querySelector('#statsSummary .quick-kpi-grid').getBoundingClientRect().right + 1 };
     });
-    expect(profileLayout).toEqual({ identityBeforeFacts: true, factsBeforeOfficial: true, mapBelowNumbers: true, mapFillsRow: true });
+    expect(profileLayout).toEqual({ identityBeforeFacts: true, factsBeforeOfficial: true, mapSharesRow: true, mapFitsGrid: true });
+    await page.locator('.sa-official-disclosure > summary').click();
+    await expect(officialMetrics).toBeHidden();
     await expect(page.locator('#resultNavigation')).toBeVisible();
     await expect(page.locator('#statsSummary .quick-kpi-grid')).toBeVisible();
     await expect(page.locator('#statsSummary .public-compact-analysis')).toBeHidden();
     expect(await page.evaluate(() => window.publicViewFixture.activityCalls)).toBe(0);
     const form = page.locator('#formInsightSection');
-    await expect(form.locator('figure')).toHaveAccessibleName('이전 구간과 최근 구간의 승률 및 킬뎃 비교');
+    await expect(form.locator('figure')).toHaveAccessibleName('경쟁 모드 최근 40경기 승률과 킬뎃 추이');
     await expect(form.locator('h3')).toHaveText('승률 하락 · 킬뎃 유지');
-    await expect(form.locator('figcaption')).toContainText('이전 20경기 → 최근 20경기');
-    await expect(form.locator('.sa-form-comparison-heading strong')).toHaveText(['-40.0%p', '0.0%p']);
-    await expect(form.locator('.sa-form-bar-row strong')).toHaveText(['60.0%', '20.0%', '50.0%', '50.0%']);
-    const ratios = await form.locator('.sa-form-bar-track').evaluateAll(tracks => tracks.map(track =>
-      track.firstElementChild.getBoundingClientRect().width / track.getBoundingClientRect().width));
-    for (const [i, ratio] of ratios.entries()) expect(ratio).toBeCloseTo([.6, .2, .5, .5][i], 2);
+    await expect(form.locator('.sa-trend-periods span')).toHaveText(['이전 20경기','최근 20경기']);
+    await expect(form.locator('.sa-trend-summary strong')).toHaveText(['-40.0%p', '0.0%p']);
+    const points = form.locator('[data-trend-index]');
+    await expect(points).toHaveCount(8);
+    await points.first().click();
+    await expect(form.locator('.sa-trend-readout')).toHaveText('최신순 36~40번째 경기 · 승률 0.0% · 킬뎃 50.0%');
+    await points.first().press('End');
+    await expect(form.locator('.sa-trend-readout')).toHaveText('최근 5경기 · 승률 80.0% · 킬뎃 50.0%');
     await expect(form.locator('details')).not.toHaveAttribute('open', '');
     await form.locator('summary').click();
     await expect(form.locator('.sa-form-insight-comparison')).toBeVisible();
@@ -1386,7 +1502,9 @@ for (const width of [320, 390, 1280]) for (const theme of ['light', 'dark']) {
     await page.locator('#statsSummary [data-mode="current"]').click();
     await page.locator('#resultActivityTab').click();
     await expect(page.locator('#playerActivity .activity-date-input')).toHaveValue(selectedDate);
+    await page.locator('.sa-official-disclosure > summary').click();
     expect(await officialMetrics.innerText()).toBe(officialText);
+    await page.locator('.sa-official-disclosure > summary').click();
     expect(await page.evaluate(() => [window.publicViewFixture.activityCalls, window.publicViewFixture.dayCalls])).toEqual([1, 1]);
     await page.locator('#resultOverviewTab').click();
     await page.locator('#matchHistory [data-category="party"]').click();
@@ -1418,7 +1536,8 @@ for (const width of [320, 390, 1280]) for (const theme of ['light', 'dark']) {
     await expect(page.locator('#resultsMeta')).toContainText('VS 비교');
     await expect(page.locator('#resultNavigation')).toBeHidden();
     await expect(page.locator('#playerActivity')).toBeHidden();
-    await expect(page.locator('#playerProfile sa-player-card')).toHaveCount(2);
+    await expect(page.locator('#vsResults sa-player-card')).toHaveCount(2);
+    await expect(page.locator('#playerProfile sa-player-card')).toHaveCount(1);
     await page.evaluate(() => window.publicViewFixture.view.reset());
     await expect(page.locator('#resultsShell')).toBeHidden();
     // Re-enter the all-category view and exercise the actual season toggle binding.
@@ -1428,13 +1547,14 @@ for (const width of [320, 390, 1280]) for (const theme of ['light', 'dark']) {
     await page.evaluate(() => window.publicViewFixture.completeCategory());
     await page.locator('#statsSummary [data-mode="previous"]').click();
     await expect(page.locator('#matchHistory h2')).toHaveText('이전 20경기 매치 기록');
-    await expect(page.locator('#matchHistory .match-container')).toHaveCount(1);
-    await expect(page.locator('#matchHistory .map')).toHaveText('로컬 테스트 맵 previous');
+    await expect(page.locator('#matchHistory .match-container')).toHaveCount(20);
+    await expect(page.locator('#matchHistory .map').first()).toHaveText('로컬 테스트 맵 previous-0');
     await page.evaluate(() => {
       const s = window.publicViewFixture; s.profile.seasonViews.previous.stats.totalMatchesCount = 6;
+      s.profile.seasonViews.previous.matches = s.profile.seasonViews.previous.matches.slice(0,6);
       s.view.renderProfile(s.profile);
     });
-    await expect(form.locator('figure')).toHaveCount(0);
+    await expect(form.locator('.sa-form-trend')).toHaveCount(1);
     await expect(form).toContainText('비교 표본 부족');
     expect(errors).toEqual([]);
   });
@@ -1475,6 +1595,7 @@ test('stats and league names stay literal in cards and retain original click and
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/stats/sudden-attack/');
+  await page.locator('#characterName').focus();
   const result = await page.evaluate(async () => {
     await customElements.whenDefined('sa-player-card');
     if (!customElements.get('sa-crew-ranking')) await import('/stats/sudden-attack/ui/components/register-league.js');
@@ -1569,6 +1690,7 @@ test("split stats modules render zero-match public, league and VS cards through 
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto("/stats/sudden-attack/");
+  await page.locator('#characterName').focus();
   await page.evaluate(async () => {
     await customElements.whenDefined("sa-stats-summary");
     await import('/stats/sudden-attack/ui/components/register-league.js');
@@ -1606,6 +1728,7 @@ test("split stats modules render zero-match public, league and VS cards through 
 
 test('VS displays decimal advantages cleanly on either side while keeping draws and integer league scores', async ({ page }) => {
   await page.goto('/stats/sudden-attack/');
+  await page.locator('#characterName').focus();
   await page.evaluate(async () => {
     await customElements.whenDefined('sa-stats-summary');
     await import('/stats/sudden-attack/ui/components/register-league.js');

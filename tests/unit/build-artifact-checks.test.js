@@ -73,6 +73,18 @@ test("missing JS/CSS, runtime and UI mirrors fail instead of silently skipping",
   for (const file of ["public/fixture.js", "public/runtime-config.js", "public/ui/fixture.js"]) assert.ok(errors.includes(file));
 });
 
+test("PWA icon URLs accept cache versions but still require the target file", (t) => {
+  const { root, write, remove } = fixture(t);
+  for (const prefix of ["", "public/"]) {
+    write(`${prefix}manifest.webmanifest`, JSON.stringify({ icons: [{ src: "/icon-192.png?v=cyan-trend-1#app" }] }));
+  }
+  assert.deepEqual(checkBuildArtifacts(root).errors, []);
+  remove("public/icon-192.png");
+  const errors = checkBuildArtifacts(root).errors.join("\n");
+  assert.match(errors, /Missing or empty artifact: public\/icon-192\.png/);
+  assert.doesNotMatch(errors, /\.png\?v=/);
+});
+
 test("missing or empty source roots and missing explicitly mapped sources fail", (t) => {
   const { root, remove, write } = fixture(t);
   remove("src/domains"); remove("src/shared/assets/fixture.js");

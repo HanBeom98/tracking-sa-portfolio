@@ -1,5 +1,5 @@
-import { formatMetric } from './share-card-model.js?v=905485ac7b61';
-import { getShareProfilePlacement } from './share-profile-image.js?v=ac4ab0bf4cde';
+import { formatMetric } from './share-card-model.js?v=813fb3524e2c';
+import { getShareProfilePlacement } from './share-profile-image.js?v=00771aec0f78';
 
 const CARD_WIDTH = 1080;
 const CARD_HEIGHT = 675;
@@ -233,8 +233,10 @@ export function drawShareCard(canvas, model, assets = {}) {
 
   context.fillStyle = '#707986';
   context.font = '700 15px "Arial", "Noto Sans KR", sans-serif';
+  context.fillText(model.scopeLabel || `전체 최근 ${model.matchCount || 0}경기`, contentX, 584, 670);
+  context.fillText(model.metricNote || '', contentX, 608, 670);
   context.textAlign = 'right';
-  context.fillText(`${model.date} · 최근 ${model.matchCount || 0}경기`, 1038, 636);
+  context.fillText(`${model.date} · ${model.imageScopeNote || '기본 전적 카드'}`, 1038, 636, 670);
   context.textAlign = 'left';
   return canvas;
 }

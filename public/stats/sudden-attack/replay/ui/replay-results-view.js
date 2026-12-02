@@ -1,7 +1,7 @@
 import { getKeyMoments } from '../domain/replay-analyzer.js?v=5f9d9c6fc575';
 import { renderReplayCoachingPanel } from './replay-coaching-panel.js?v=d66857c5d0ed';
 import { renderReplayPlayback } from './replay-playback.js?v=66338ab313fe';
-import { getMapImagePath } from '../../ui/components/map-image-path.js?v=b1f7af6b1b6f';
+import { getMapImagePath } from '../../ui/components/map-image-path.js?v=f88b1a9ccbbe';
 import { resolvePlaybackMomentTarget } from '../domain/replay-playback.js?v=bc9d6a4e5b8c';
 
 // Markup only: loading, result lifecycle, focus and playback mounting stay in main.

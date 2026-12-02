@@ -26,8 +26,16 @@ export function createPublicMatchHistory({
   let loadingMoreMatches = false;
   let viewVersion = 0;
 
-  function invalidatePendingMatches() {
+  function invalidatePendingMatches({ restoreControls = false } = {}) {
     viewVersion += 1;
+    if (restoreControls && pendingMatchCategory) historySection.querySelectorAll('.match-category-btn').forEach(button => {
+      button.disabled = false;
+      button.classList.remove('loading');
+    });
+    if (restoreControls && loadingMoreMatches) {
+      const button = historySection.querySelector('.match-history-more-btn');
+      if (button) { button.disabled = false; button.textContent = '이전 경기 20개 더보기'; }
+    }
     pendingMatchCategory = null;
     loadingMoreMatches = false;
   }
@@ -55,7 +63,7 @@ export function createPublicMatchHistory({
             ? getSeasonView(profile, 'current')?.matches?.length
             : profile?.matchCategoryViews?.[key]?.matches?.length);
           const count = Number.isFinite(cachedCount) ? `<span>${cachedCount}</span>` : '';
-          return `<button type="button" class="match-category-btn ${isActive ? 'active' : ''}" data-category="${key}" role="tab" aria-selected="${isActive}" ${pendingMatchCategory ? 'disabled' : ''}>${label}${count}</button>`;
+          return `<button type="button" class="match-category-btn ${isActive ? 'active' : ''}" data-category="${key}" role="tab" aria-selected="${isActive}" ${pendingMatchCategory || profile?.comparisonPending ? 'disabled' : ''}>${label}${count}</button>`;
         }).join('')}
       </div>
     `;
@@ -153,7 +161,7 @@ export function createPublicMatchHistory({
       <p class="match-history-scope">경기 유형별 최근 최대 1,000경기 범위에서 조회합니다.</p>
       <p class="match-query-notice" role="status" aria-live="polite"></p>
       <sa-match-list></sa-match-list>
-      ${matchHistory.hasMore ? '<div class="match-history-more"><button type="button" class="match-history-more-btn">이전 경기 20개 더보기</button></div>' : '<div class="match-history-more"><span>조회 가능한 이전 경기 기록을 모두 표시했습니다.</span></div>'}
+      ${matchHistory.hasMore ? `<div class="match-history-more"><button type="button" class="match-history-more-btn" ${profile?.comparisonPending ? 'disabled' : ''}>이전 경기 20개 더보기</button></div>` : '<div class="match-history-more"><span>조회 가능한 이전 경기 기록을 모두 표시했습니다.</span></div>'}
     `;
     const matchList = historySection.querySelector('sa-match-list');
     matchList.remotePagination = true;

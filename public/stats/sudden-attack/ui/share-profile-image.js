@@ -1,4 +1,4 @@
-import { finiteNumber } from './share-card-model.js?v=905485ac7b61';
+import { finiteNumber } from './share-card-model.js?v=813fb3524e2c';
 
 export const SHARE_PROFILE_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 const SHARE_PROFILE_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);

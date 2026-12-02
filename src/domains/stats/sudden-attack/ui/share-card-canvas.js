@@ -233,8 +233,10 @@ export function drawShareCard(canvas, model, assets = {}) {
 
   context.fillStyle = '#707986';
   context.font = '700 15px "Arial", "Noto Sans KR", sans-serif';
+  context.fillText(model.scopeLabel || `전체 최근 ${model.matchCount || 0}경기`, contentX, 584, 670);
+  context.fillText(model.metricNote || '', contentX, 608, 670);
   context.textAlign = 'right';
-  context.fillText(`${model.date} · 최근 ${model.matchCount || 0}경기`, 1038, 636);
+  context.fillText(`${model.date} · ${model.imageScopeNote || '기본 전적 카드'}`, 1038, 636, 670);
   context.textAlign = 'left';
   return canvas;
 }

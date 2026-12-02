@@ -18,6 +18,8 @@
     "test:rules": "node --test --experimental-test-isolation=none tests/unit/firestore-rules-guards.test.js",
     "test:emulator": "node tests/emulator/run-tests.mjs",
     "test:e2e:ci": "playwright test --config tests/e2e/playwright.ci.config.js",
+    "test:e2e:extended": "playwright test --config tests/e2e/playwright.extended.config.js",
+    "docs:screenshots": "node scripts/capture-readme.mjs",
     "test:e2e:auth:local": "node tests/emulator/run-tests.mjs --browser",
     "test:e2e:coaching:local": "node tests/emulator/run-tests.mjs --coaching",
     "test:unit": "node --test --experimental-test-isolation=none tests/unit/*.test.js",

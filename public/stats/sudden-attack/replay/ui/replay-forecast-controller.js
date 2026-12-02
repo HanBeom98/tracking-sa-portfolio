@@ -1,6 +1,6 @@
 import { getReplayPlayers } from '../domain/replay-analyzer.js?v=5f9d9c6fc575';
 import { buildTeamStrengthForecast, getReplayForecastWindow, loadTeamStrengthProfiles, resolveReplayCategory } from '../domain/team-strength-forecast.js?v=1be1e97759b3';
-import { renderReplayForecast } from './replay-results-view.js?v=e2693ca45851';
+import { renderReplayForecast } from './replay-results-view.js?v=edf2060c6e6a';
 
 // Optional forecast work owns its cache and revision, independently of basic
 // analysis and playback. Invalidating never launches a replacement request.

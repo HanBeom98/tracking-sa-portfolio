@@ -56,7 +56,7 @@ export const PUBLIC_MATCH_LIST_STYLES = String.raw`
   .public-match-row .type-tag { display: block; font-size: 11px; color: var(--sa-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .public-match-combat { display: grid; gap: 4px; min-width: 0; text-align: right; }
   .public-match-row .kda { font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--sa-text-strong); white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
-  .public-match-kd { color: var(--sa-text-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .public-match-kd { color: var(--match-kd-color, var(--sa-text-muted)); font-size: 11px; font-variant-numeric: tabular-nums; }
   .public-match-metric { font-size: 14px; font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
   .public-match-date { display: grid; gap: 4px; font-size: 11px; color: var(--sa-text-muted); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .public-match-row .expand-arrow { margin: 0; text-align: center; font-size: 10px; }

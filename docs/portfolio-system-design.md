@@ -2,7 +2,7 @@
 
 [프로젝트 소개](../README.md) · [API 명세](portfolio-api.md) · [문제 해결 사례](portfolio-case-studies.md)
 
-2026.12.01 확인한 원본 커밋 `c5f14db`의 구현을 기준으로 작성했습니다. 그림은 실제 코드의 주요 경로를 요약한 것이며 운영 DB 데이터나 트래픽을 추출한 결과는 아닙니다. 컬렉션 필드는 대표 항목을 표시합니다.
+2026.12.03 확인한 원본 커밋 `c2aeae747`의 구현을 기준으로 작성했습니다. 그림은 실제 코드의 주요 경로를 요약한 것이며 운영 DB 데이터나 트래픽을 추출한 결과는 아닙니다. 컬렉션 필드는 대표 항목을 표시합니다.
 
 ## 1. 아키텍처
 
@@ -70,6 +70,9 @@ Firestore의 컬렉션·문서 구조입니다. 실선은 게시글 아래의 �
 검증 코드: [Firestore 규칙 검사](../tests/unit/firestore-rules-guards.test.js), [가입 판단](../tests/unit/crew-application-decisions.test.js), [Emulator 저장소 흐름](../tests/emulator/crew-repository-workflows.test.mjs), [동시 정산](../tests/emulator/crew-settlement-concurrency.test.mjs).
 
 ## 3. 전적 검색 유저 플로우
+
+검색 화면은 기본 프로필, 최근 20경기, 이전 구간을 한 번에 기다리지 않도록 나눴습니다. 빈 화면에서 결과 컴포넌트를 모두 등록하지 않고 검색 의도 시 준비합니다. 비교 중에는 원래 결과 DOM을 숨겨 두고 종료할 때 구간·탭·활동·펼친 경기를 복원합니다. 아래 그림은 주요 데이터 경로이며 세부 상태 전환은 [결과 화면](public-search-result-workspace.md)과 [검색 회귀 검사](../tests/e2e/public-search-flow.spec.js)에 정리했습니다.
+
 
 ![전적 검색과 비교 공유 흐름](images/portfolio-search-flow.png)
 

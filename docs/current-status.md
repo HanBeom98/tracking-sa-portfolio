@@ -1,19 +1,23 @@
-# 현재 기능과 운영 준비 상태
+# 원본 서비스 기능과 공개판 상태
 
-공개판 코드 기준: 2026-12-01 원본 `c5f14db`. 과거 운영 기록은 해당 날짜의 확인 범위입니다. [문서 목차](README.md) · [개발·검증](development.md) · [이번 유지보수 결과](maintenance-2026-11-07.md).
+2026-12-03 원본 서비스 기준입니다. 공개판의 별도 실행 결과는 [공개판 검증](portfolio-verification.md)을 따릅니다. [문서 목차](README.md) · [개발·검증](development.md) · [과거 점검](archive/README.md).
 
-코드·기능 설명은 `4209ed928049015e842d3a315e042d4ef46f0772` 기준이다. 해당 커밋의 [검사·배포 실행](https://github.com/HanBeom98/tracking-sa/actions/runs/42357052186)이 성공했고, 11월 7일 실제 Cloudflare 운영 커밋과 [build.txt](https://trackingsa.com/build.txt)를 대조했다. 이 문서는 외부 계정의 심사·사용량을 실시간 조회하는 대시보드는 아니다.
+## 최근 운영 반영과 확인 범위
 
-## 2026-12-01 공개판에 반영한 변경
+직전 운영 확인 버전은 `df3fe81c1110abae0f800047a41110dba0092682`다. [검증·배포 실행](https://github.com/HanBeom98/tracking-sa/actions/runs/46921657429)이 성공했고 공개 `build.txt`의 같은 커밋을 확인했다. 이후 배포는 [현재 빌드 정보](https://trackingsa.com/build.txt)와 해당 실행을 대조한다.
 
-| 변경 | 현재 코드 |
-| --- | --- |
-| 크루 경기 판정 | 양 팀 각각 크루원 1명 이상·합계 3명 이상 |
-| 검색 동선 | 확인된 기본 프로필 선표시, 통계·완료 이벤트는 전체 결과 준비 후 처리 |
-| 조회 재사용 | 같은 OUID의 멤버 문서 재사용, 경기 상세 5분·최대 200개 항목 캐시·진행 중 요청 공유 |
-| 오류 분류 | 닉네임 ID 조회 실패와 후속 HTTP 오류 구분, 잘못된 OUID 응답 차단 |
+- 공유 집계 범위·출처 안내, VS 비교표 우선 배치, 비교 종료 후 구간·유형·탭·활동·펼친 경기 DOM 복원, 실패·취소 후 입력 유지가 반영됐다.
+- 홈·검색의 중복 홍보 문구와 장식을 정리했고, 경기 성과를 나타내는 킬뎃 색상 강조는 공개 요약·상세·모바일 기록에 유지한다.
+- 공개 결과 모듈은 검색 의도 시 준비하고 검색은 준비 완료를 기다린다. 취소된 검색의 늦은 응답은 현재 결과를 바꾸지 않는다.
+- 기본 CI 브라우저는 워커 2개다. Node/Python·빌드는 기존 실행기에서, 브라우저만 잠금 버전에 맞춘 준비 이미지에서 실행한다. 모든 검증·배포 게이트는 유지한다.
+- 직전 성공 실행에서 단위 1,395개·기본 브라우저 252개 및 Python·권한·인증 작업이 통과했다. 준비 35초·전체 CI 7분 54초는 당시 관측이며 고정 성능이나 사용량 절감률 보장이 아니다.
 
-[공개판 기준과 차이](portfolio-snapshot.md) · [실행 검증](portfolio-verification.md) · [갱신 기록](release-readiness-2026-12-01.md). 이 갱신으로 운영 서비스에 배포하거나 외부 계정의 심사·판매 상태를 다시 확인한 것은 아닙니다.
+세부 계약은 [결과 화면](public-search-result-workspace.md), [프로필 선표시](public-search-first-profile.md), [브라우저 검사](../tests/e2e/README.md)를 따른다. 12월 1일의 작업 트리·실험 보존 계획은 [당시 기록](archive/release-readiness-2026-12-01.md)에 남겼으며 현재 미배포 상태로 안내하지 않는다.
+
+## 외부 운영 상태의 확인 날짜
+
+공개 기능은 현재 소스와 직전 배포를 기준으로 설명한다. 토스·애드센스 심사, 실제 결제·유료 AI 활성화, 외부 사용량은 이번 정비에서 다시 조회하지 않았다. 결제·심사 관련 내용은 기존 2026-11-07 기록과 운영자 전달 범위를 유지한다.
+12월 1일 이용 측정 기준과 후속 점검은 [측정 보고서](product-measurement-reports.md), 이전 코드·검증은 [11월 7일 기록](archive/maintenance-2026-11-07.md)을 따른다.
 
 ## 공개 제공
 
@@ -21,11 +25,11 @@
 | --- | --- | --- |
 | 웹·API | Cloudflare Pages/Functions, 같은 출처 `/api`; Firebase 인증·저장·별도 서버 함수 | [개발·검증](development.md), [Vercel 이전 기록](vercel-retirement.md) |
 | 전적 검색·VS | 프로필·최근/이전 경기·유형별 기록·활동·공유. 공개 VS는 선택 구간의 K/D·승률·경기당 킬 비교 | [목록 조회·캐시](match-list-queries.md), [VS 지표·구간](vs-comparison.md) |
-| 리그 | 크루 랭킹·팀 밸런서·MMR/HSR·시즌 기록. 임시 게임 닉네임의 이력·복귀 처리 유지 | [stats 소스 안내](../src/domains/stats/README.md), [유지보수 범위](maintenance-2026-11-07.md) |
+| 리그 | 크루 랭킹·팀 밸런서·MMR/HSR·시즌 기록. 임시 게임 닉네임의 이력·복귀 처리 유지 | [stats 소스 안내](../src/domains/stats/README.md), [유지보수 범위](archive/maintenance-2026-11-07.md) |
 | 한 경기 리플레이 | 공식 JSON의 규칙 기반 분석·핵심 장면·경기 흐름 재생·선수 사건 필터·이미지 공유·PNG·인쇄/PDF | [상황 분석](replay-context-analysis.md), [재생 기준](replay-playback.md), [보고서](replay-print-report.md) |
 | 여러 경기 비교 | JSON 2~5개에서 같은 선수 ID의 검증 기록 비교, 기준/이후 그룹의 라운드 가중 지표 | [발전 기록](replay-development-checklist.md) |
 | 홈·시작 화면 | 전적 검색과 JSON 첨부 구분, 홈에서 고른 파일로 같은 문서에서 분석·비교, 가상 샘플·파일 선택 완료 안내 | [홈 연결](home-replay-entry.md), [빠른 시작](replay-fast-start.md), [화면 상태](replay-workspace.md) |
-| 마이건2 도감 | 총기명·기능 검색/필터, 총기 이미지·성능 참고값·레벨·세트 보상 이미지·시리즈 비교 | [도감 구성·출처·유지보수](mygun2-catalogue.md) |
+| 마이건2 도감 | 총기명·기능 검색/필터, 총기 이미지·성능 참고값·레벨·세트 보상 이미지·시리즈 비교. 11월 19일 이온 2개 추가로 현재 이미지 151개 | [도감 구성·출처·유지보수](mygun2-catalogue.md) |
 | 공지·게시판·사이트 관리 | 공지·게시판, 관리자 전용 공지/리그 신청 조회·처리·운영 도구 진입 | [관리자 대시보드](admin-dashboard.md) |
 | SOOP·Discord | 홈 방송 목록, 새 전적·리플레이 요약·도움말 봇 | [Discord 현재 명세](discord-bot-renewal.md) |
 
@@ -75,6 +79,6 @@
 
 main push는 [Site Deploy](../.github/workflows/site-deploy.yml)가 [공통 검증](../.github/workflows/validate.yml)을 호출하고, 전체 검증 성공 후 정적 사이트·Pages Functions를 배포한다. Cloudflare의 main Git 직접 자동 배포는 비활성 상태를 확인했다. 자동 push에서 Firebase 규칙/인덱스·Storage 배포나 게시판 데이터 정리를 실행하지 않는다. 수동 실행 범위는 [개발·검증](development.md#현재-ci와-검사-한계)을 따른다.
 
-11월 7일 코드 변경 최종 스냅샷은 로컬 단위 1,260개·Python 44개, 원격 기본 브라우저 200개와 인증/권한 작업 통과다. [해당 실행](https://github.com/HanBeom98/tracking-sa/actions/runs/42357052186)의 결과이며, 이후 변경이나 모든 입력의 정상 동작을 보장하는 고정 수치가 아니다. 별도 workerd 검사는 외부 통신을 모의한 로컬 검사다. 개선별 근거와 확인 한계는 [유지보수 결과](maintenance-2026-11-07.md)에 정리했다.
+최신 검증 근거는 위의 날짜·커밋·성공 실행으로 관리한다. 과거 건수·성능은 해당 기록의 조건에서만 해석한다. 추가 로컬 회귀와 운영 smoke는 기본 CI와 별도이며 이번 문서 정비 자체를 운영 시나리오 실행으로 취급하지 않는다.
 
 최신 운영 버전은 [build.txt](https://trackingsa.com/build.txt)와 해당 배포 실행을 대조한다. 문서 정리 자체를 토스·애드센스 승인, 실결제·유료 AI 활성화, 성능 측정으로 취급하지 않는다.

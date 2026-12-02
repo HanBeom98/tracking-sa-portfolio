@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createReplaySamples} from '../../src/domains/stats/sudden-attack/replay/domain/replay-samples.js';
 import {buildReplayPlayback} from '../../src/domains/stats/sudden-attack/replay/domain/replay-playback.js';
 import {getReplayAdvantagePaths} from '../../src/domains/stats/sudden-attack/replay/ui/replay-playback.js';
+import {analyzeReplay} from '../../src/domains/stats/sudden-attack/replay/domain/replay-analyzer.js';
 
 test('home preview is the same verified fictional match as the working single sample',async()=>{
   const raw=JSON.parse(await createReplaySamples()[0].text());
@@ -21,6 +22,12 @@ test('home preview is the same verified fictional match as the working single sa
   assert.match(home,/A팀 기준 경기 승리 추정치 \(%\)/);
   assert.match(home,/동등 전력 가정 · 실측 승률 아님/);
   assert.deepEqual([raw.replay_info.replayMatchSummaryInfo.teamAWinCnt,raw.replay_info.replayMatchSummaryInfo.teamBWinCnt],[1,5]);
+  const analysis=analyzeReplay(raw,raw.replay_info.replayCharacterSummaryInfo[0].nexonSN);
+  assert.ok(home.includes(`랭크전 · ${analysis.rounds.length}라운드`));
+  assert.ok(home.includes(`<strong>${analysis.player.nickName}</strong><span>${analysis.player.kill}킬 · ${analysis.player.death}데스</span>`));
+  const firstRound=analysis.rounds[0];
+  assert.equal(firstRound.context.opening.selectedKill,true);
+  assert.ok(home.includes(`${firstRound.round}R · ${firstRound.context.opening.timeSeconds}초 첫 킬 → ${firstRound.death.timeSeconds}초 사망`));
   assert.deepEqual(model,before);
   assert.ok(preview.every(path=>!/(NaN|Infinity)/.test(path)));
 });

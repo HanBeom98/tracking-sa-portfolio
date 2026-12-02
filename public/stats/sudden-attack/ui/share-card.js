@@ -1,10 +1,10 @@
-import { createShareCardModel, formatMetric } from './share-card-model.js?v=905485ac7b61';
-import { createShareCardBlob, withDeadline } from './share-card-canvas.js?v=6c66283f1c91';
-import { createShareProfileImageController } from './share-profile-image.js?v=ac4ab0bf4cde';
+import { createShareCardModel, formatMetric } from './share-card-model.js?v=813fb3524e2c';
+import { createShareCardBlob, withDeadline } from './share-card-canvas.js?v=93292b16408a';
+import { createShareProfileImageController } from './share-profile-image.js?v=00771aec0f78';
 
-export { createShareCardModel } from './share-card-model.js?v=905485ac7b61';
-export { drawShareCard, createShareCardBlob } from './share-card-canvas.js?v=6c66283f1c91';
-export { SHARE_PROFILE_IMAGE_MAX_BYTES, getShareProfileImageError, getShareProfilePlacement } from './share-profile-image.js?v=ac4ab0bf4cde';
+export { createShareCardModel } from './share-card-model.js?v=813fb3524e2c';
+export { drawShareCard, createShareCardBlob } from './share-card-canvas.js?v=93292b16408a';
+export { SHARE_PROFILE_IMAGE_MAX_BYTES, getShareProfileImageError, getShareProfilePlacement } from './share-profile-image.js?v=00771aec0f78';
 
 function revealCard(element) {
   if (!element) return;
@@ -105,6 +105,8 @@ export function createShareCardController({
     setText(panel, '[data-share-clan]', model.clanName || (model.isCrew ? 'interval' : '공개 전적'));
     setText(panel, '[data-share-solo-tier]', model.soloTier || 'UNRANK');
     setText(panel, '[data-share-party-tier]', model.partyTier || 'UNRANK');
+    setText(panel, '[data-share-scope]', model.scopeLabel);
+    setText(panel, '[data-share-metric-note]', model.metricNote);
     const rankImage = panel.querySelector('[data-share-rank-image]');
     if (rankImage) {
       rankImage.src = model.rankImage || '';

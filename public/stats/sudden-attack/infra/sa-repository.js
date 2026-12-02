@@ -278,17 +278,36 @@ export class SaRepository {
       };
 
       let details;
-      if (sharedHistory) {
+      const publishRecent = scope === 'public' && sortedMatches.length > 20
+        && typeof options.onRecentMatchesReady === 'function';
+      if (sharedHistory || publishRecent) {
         // All detail requests can finish while the existing membership lookup
         // is pending; do not block each concurrency worker on that lookup.
+        const historyReady = sharedHistory || Promise.resolve(scoreHistory);
+        const recentDetails = new Array(20);
+        let recentCompleted = 0;
+        let recentDelivery = Promise.resolve();
         const [rawDetails, history] = await Promise.all([
-          mapWithConcurrency(sortedMatches, MATCH_DETAIL_CONCURRENCY, async m => {
-            try { return await this.apiClient.getMatchDetail(m.match_id); }
-            catch { return null; }
+          mapWithConcurrency(sortedMatches, MATCH_DETAIL_CONCURRENCY, async (m, index) => {
+            let detail = null;
+            try { detail = await this.apiClient.getMatchDetail(m.match_id); }
+            catch { /* Preserve the existing per-match summary fallback. */ }
+            if (publishRecent && index < 20) {
+              recentDetails[index] = detail;
+              if (++recentCompleted === 20) {
+                // Never hold a detail worker while delivering the early view.
+                recentDelivery = historyReady.then(history => {
+                  scoreHistory = history;
+                  return options.onRecentMatchesReady(recentDetails.map((raw, index) => createRecord(sortedMatches[index], raw)));
+                }).catch(() => {}); // Optional observers cannot fail the full query.
+              }
+            }
+            return detail;
           }),
-          sharedHistory
+          historyReady
         ]);
         scoreHistory = history;
+        await recentDelivery;
         details = rawDetails.map((detail, index) => createRecord(sortedMatches[index], detail));
       } else {
         // Preserve the existing league and independent-call lookup order.

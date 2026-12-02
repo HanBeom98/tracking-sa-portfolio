@@ -1,7 +1,7 @@
-import { getVsComparisonData } from './ui/runtime/public-search-presenters.js?v=6d52849561d9';
+import { getVsComparisonData } from './ui/runtime/public-search-presenters.js?v=ca433d329061';
 import { escapeHtml } from '../../shared/html.js?v=d181848c5b3c';
 
-import { createSaApplication } from './application/sa-app-composition.js?v=11b699d3373b';
+import { createSaApplication } from './application/sa-app-composition.js?v=a6cb9df74af4';
 import { getCurrentUser, requireAuth, subscribeAuthState } from '../../auth/infra/auth-gateway.js?v=512ed5fcfa8b';
 import { resolvePlayerNotFoundMessage } from './application/search-error-messages.js?v=f144a1023de0';
 import { BalancerManager } from './ui/balancer-manager.js?v=851f432755cb';
@@ -10,7 +10,7 @@ import { initSaPageRuntime } from './ui/runtime/sa-page-runtime.js?v=fdb03aab399
 import { createViewRequestTracker } from './ui/runtime/view-request-tracker.js?v=aaecae213a30';
 import { updateSwrUI, saveSearch, renderRecentSearches, renderFavoriteSearches, toggleFavoriteSearch, isFavoriteSearch, renderFavoriteSearchButton, clearRecentSearches, removeFavoriteSearch } from './ui/utils/ui-helpers.js?v=aa6fb8c07fa4';
 
-import './ui/components/register-league.js?v=9ea36365f257';
+import './ui/components/register-league.js?v=20461ede0b01';
 
 const { crewRepo, repository, service, pageUseCases } = createSaApplication();
 

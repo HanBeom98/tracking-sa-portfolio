@@ -85,7 +85,7 @@ function showDetail(id, scroll = true) {
     const panel = $('#mg-detail');
     if (!item) { panel.hidden = true; return; }
     panel.hidden = false;
-    panel.innerHTML = `<div class="mg-detail-top"><div><p class="mg-eyebrow">${item.english.toUpperCase()} · SERIES GUIDE</p><h2 id="mg-detail-title" tabindex="-1">${item.name} 마이건2</h2><p>${escape(item.tagline)}</p></div><button type="button" class="mg-button" data-detail-close>상세 닫기</button></div>
+    panel.innerHTML = `<div class="mg-detail-top"><div><p class="mg-eyebrow">${item.english.toUpperCase()}</p><h2 id="mg-detail-title" tabindex="-1">${item.name} 마이건2</h2><p>${escape(item.tagline)}</p></div><button type="button" class="mg-button" data-detail-close>상세 닫기</button></div>
       <dl class="mg-facts"><div><dt>핵심 적용 레벨</dt><dd>Lv.${item.minLevel}${item.id === 'evil' ? '부터 특수모션' : '부터'}</dd></div><div><dt>발동 조건</dt><dd>${escape(item.trigger)}</dd></div><div><dt>유지·재사용</dt><dd>${escape(item.persistence)}</dd></div></dl>
       <p><strong>${escape(item.effect)}</strong></p><p>${escape(item.triggerDetail)}</p><p class="mg-note">${escape(item.note)}</p>
       <details open><summary>총기 이미지 · ${item.guns.length}개</summary><p>총기를 누르면 큰 이미지와 기본 성능 참고값·마이건2 기능을 확인할 수 있어요.</p><div class="mg-guns">${item.guns.map((gun,index) => `<button class="mg-gun" type="button" data-gun="${index}" data-series="${id}" aria-label="${escape(gun.name)} 스펙·기능 보기">${image(gun)}<span>${escape(gun.name)}</span><small>스펙·기능 보기 ↗</small></button>`).join('')}</div></details>

@@ -1,59 +1,64 @@
 Add-Type -AssemblyName System.Drawing
 
+# Raster counterparts of favicon.svg. Outputs stay in the repository root.
+$iconRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot ".."))
+
 function New-TrackingSaIcon {
     param(
         [Parameter(Mandatory = $true)][int]$Size,
         [Parameter(Mandatory = $true)][string]$OutputPath,
-        [double]$Scale = 1.0
+        [switch]$Maskable
     )
 
     $bitmap = New-Object System.Drawing.Bitmap($Size, $Size)
     $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
     $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
-    $graphics.Clear([System.Drawing.ColorTranslator]::FromHtml("#0052cc"))
-
-    $unit = $Size / 100.0
-    $offset = (1.0 - $Scale) * $Size / 2.0
+    $background = [System.Drawing.ColorTranslator]::FromHtml("#101a28")
+    $brush = New-Object System.Drawing.SolidBrush($background)
+    $pen = New-Object System.Drawing.Pen([System.Drawing.ColorTranslator]::FromHtml("#49d2ed"), [single](3 * $Size / 32.0))
+    $shape = New-Object System.Drawing.Drawing2D.GraphicsPath
     $transform = New-Object System.Drawing.Drawing2D.Matrix
-    $transform.Translate([single]$offset, [single]$offset)
-    $transform.Scale([single]$Scale, [single]$Scale)
-    $graphics.Transform = $transform
-
-    $white = [System.Drawing.Color]::White
-    $blue = [System.Drawing.ColorTranslator]::FromHtml("#0052cc")
-    $ringPen = New-Object System.Drawing.Pen($white, [single](4 * $unit))
-    $trendPen = New-Object System.Drawing.Pen($white, [single](8 * $unit))
-    $trendPen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
-    $trendPen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
-    $trendPen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Round
-    $nodePen = New-Object System.Drawing.Pen($white, [single](6 * $unit))
-    $handlePen = New-Object System.Drawing.Pen($white, [single](6 * $unit))
-    $handlePen.StartCap = [System.Drawing.Drawing2D.LineCap]::Round
-    $handlePen.EndCap = [System.Drawing.Drawing2D.LineCap]::Round
-
-    $graphics.DrawEllipse($ringPen, [single](2 * $unit), [single](2 * $unit), [single](96 * $unit), [single](96 * $unit))
-    $points = [System.Drawing.PointF[]]@(
-        (New-Object System.Drawing.PointF([single](25 * $unit), [single](70 * $unit))),
-        (New-Object System.Drawing.PointF([single](40 * $unit), [single](55 * $unit))),
-        (New-Object System.Drawing.PointF([single](50 * $unit), [single](65 * $unit))),
-        (New-Object System.Drawing.PointF([single](75 * $unit), [single](35 * $unit)))
-    )
-    $graphics.DrawLines($trendPen, $points)
-    $graphics.FillEllipse((New-Object System.Drawing.SolidBrush($blue)), [single](58 * $unit), [single](23 * $unit), [single](24 * $unit), [single](24 * $unit))
-    $graphics.DrawEllipse($nodePen, [single](58 * $unit), [single](23 * $unit), [single](24 * $unit), [single](24 * $unit))
-    $graphics.DrawLine($handlePen, [single](79 * $unit), [single](44 * $unit), [single](90 * $unit), [single](55 * $unit))
-
-    $bitmap.Save($OutputPath, [System.Drawing.Imaging.ImageFormat]::Png)
-
-    $ringPen.Dispose()
-    $trendPen.Dispose()
-    $nodePen.Dispose()
-    $handlePen.Dispose()
-    $graphics.Dispose()
-    $bitmap.Dispose()
+    try {
+        $graphics.Clear([System.Drawing.Color]::Transparent)
+        $unit = $Size / 32.0
+        $corner = [single](16 * $unit)
+        $side = [single]$Size
+        $shape.AddArc(0, 0, $corner, $corner, 180, 90)
+        $shape.AddArc($side - $corner, 0, $corner, $corner, 270, 90)
+        $shape.AddArc($side - $corner, $side - $corner, $corner, $corner, 0, 90)
+        $shape.AddArc(0, $side - $corner, $corner, $corner, 90, 90)
+        $shape.CloseFigure()
+        if ($Maskable) {
+            # Full-bleed background; keep the mark inside the maskable safe area.
+            $graphics.Clear($background)
+            $scale = 0.72
+            $offset = [single]((1 - $scale) * $Size / 2)
+            $transform.Translate($offset, $offset)
+            $transform.Scale([single]$scale, [single]$scale)
+            $graphics.Transform = $transform
+        } else {
+            $graphics.FillPath($brush, $shape)
+        }
+        $points = [System.Drawing.PointF[]]@(
+            [System.Drawing.PointF]::new([single](6 * $unit), [single](21 * $unit)),
+            [System.Drawing.PointF]::new([single](12 * $unit), [single](11 * $unit)),
+            [System.Drawing.PointF]::new([single](17 * $unit), [single](19 * $unit)),
+            [System.Drawing.PointF]::new([single](26 * $unit), [single](7 * $unit))
+        )
+        $pen.LineJoin = [System.Drawing.Drawing2D.LineJoin]::Miter
+        $graphics.DrawLines($pen, $points)
+        $bitmap.Save($OutputPath, [System.Drawing.Imaging.ImageFormat]::Png)
+    } finally {
+        $transform.Dispose()
+        $shape.Dispose()
+        $pen.Dispose()
+        $brush.Dispose()
+        $graphics.Dispose()
+        $bitmap.Dispose()
+    }
 }
 
-New-TrackingSaIcon -Size 192 -OutputPath "icon-192.png"
-New-TrackingSaIcon -Size 512 -OutputPath "icon-512.png"
-New-TrackingSaIcon -Size 180 -OutputPath "apple-touch-icon.png"
-New-TrackingSaIcon -Size 512 -OutputPath "maskable-icon-512.png" -Scale 0.72
+New-TrackingSaIcon -Size 192 -OutputPath (Join-Path $iconRoot "icon-192.png")
+New-TrackingSaIcon -Size 512 -OutputPath (Join-Path $iconRoot "icon-512.png")
+New-TrackingSaIcon -Size 180 -OutputPath (Join-Path $iconRoot "apple-touch-icon.png")
+New-TrackingSaIcon -Size 512 -OutputPath (Join-Path $iconRoot "maskable-icon-512.png") -Maskable

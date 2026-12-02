@@ -2,7 +2,7 @@ import { buildSyntheticAbandonMatches, mergeMatchesWithSyntheticAbandons } from 
 import { normalizeTrendEntries } from './trend-view-builder.js';
 import { getPublicMatchCategory } from './public-match-categories.js';
 
-export async function loadPlayerProfileContext({ repository, crewRepository, characterName, currentRankings = [], scope = 'league', onPlayerReady = null }) {
+export async function loadPlayerProfileContext({ repository, crewRepository, characterName, currentRankings = [], scope = 'league', onPlayerReady = null, onRecentMatchesReady = null }) {
   const player = await repository.getPlayer(characterName);
   const isPublic = scope === 'public';
   if (isPublic) {
@@ -21,6 +21,17 @@ export async function loadPlayerProfileContext({ repository, crewRepository, cha
   // history, but keep the repository fallback for partial ranking snapshots.
   if (isPublic && !currentRankings.some(member => member.id === player.ouid)) {
     initialMatchOptions.publicMemberPromise = crewMemberDataPromise;
+  }
+  const rawStatsPromise = repository.apiClient.getRecentInfo(player.ouid);
+  if (isPublic && typeof onRecentMatchesReady === 'function') {
+    initialMatchOptions.onRecentMatchesReady = async recentMatches => {
+      const [member, rawStats] = await Promise.all([crewMemberDataPromise, rawStatsPromise]);
+      player.isCrew = Boolean(member);
+      return onRecentMatchesReady({
+        player, memberData: null, seasonStart: new Date(0), rawStats,
+        mergedMatches: recentMatches, archivedPreviousTrend: [], abandonSummary: { current: 0, previous: 0 }
+      });
+    };
   }
   const archivedTrendPromise = isPublic
     ? Promise.resolve([])
@@ -48,7 +59,7 @@ export async function loadPlayerProfileContext({ repository, crewRepository, cha
     archivedTrendPromise,
     seasonStartPromise,
     seasonHistoryPromise,
-    repository.apiClient.getRecentInfo(player.ouid),
+    rawStatsPromise,
     nicknameSyncPromise
   ]);
   if (isPublic) {

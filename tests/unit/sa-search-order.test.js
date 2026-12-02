@@ -25,7 +25,7 @@ function element() {
     },
     addEventListener: (name, fn) => listeners.set(name, fn),
     dispatch: (name, event = {}) => listeners.get(name)?.(event),
-    appendChild() {}, focus() {}, setAttribute() {},
+    appendChild() {}, focus() {}, setAttribute() {}, removeAttribute() {},
     querySelector(selector) {
       if (!children.has(selector)) children.set(selector, element());
       return children.get(selector);
@@ -40,7 +40,7 @@ const profile = (name, options = {}) => ({
 
 // Execute the real entry-point handlers with network and DOM adapters replaced.
 // This checks their wiring, including callback/catch/finally and browser history.
-async function pageHarness(page) {
+async function pageHarness(page, {loadComponents = () => null} = {}) {
   const browser = measurementBrowser(), productEvents = [];
   const client = createProductAnalytics({ getPageContext: () => ({ page_location: 'https://trackingsa.com/stats/sudden-attack/' }), now: browser.window.performance.now });
   client.setTransport((name, fields) => productEvents.push({ name, ...fields }));
@@ -78,6 +78,7 @@ async function pageHarness(page) {
     BalancerManager: class { updateRankings() {} },
     AdminManager: class { adminMenuBtn = node('adminMenuBtn'); updateRankings() {} },
     createShareCardController: (options) => { context.shareOptions = options; return { render() {} }; }, createShareCardModel() {},
+    loadPublicResultComponents: loadComponents,
     createPublicSearchView(options) {
       viewOptions = options;
       return {
@@ -108,13 +109,59 @@ async function pageHarness(page) {
   const runtime = ['public-search-history', 'sa-page-runtime'].map((name) =>
     readFileSync(`src/domains/stats/sudden-attack/ui/runtime/${name}.js`, 'utf8').replace(/^export /gm, '')
   ).join('\n');
-  runInNewContext(`${runtime}\n${executable}\n globalThis.api = {handleSearch, resetSearchState, executeVsMode, runFavoriteVsCompare, getProfile: () => primaryUserData, selectSeason: mode => { activeSeasonMode = mode; }};`, context);
+  runInNewContext(`${runtime}\n${executable}\n globalThis.api = {handleSearch, resetSearchState, executeVsMode, runFavoriteVsCompare, closeVsModal: typeof closeVsModal === 'function' ? closeVsModal : null, getProfile: () => primaryUserData, selectSeason: mode => { activeSeasonMode = mode; }};`, context);
   await new Promise(setImmediate);
   return { ...context.api, node, requests, events, alerts, errors, listeners, window,
     getViewOptions: () => viewOptions, resolveCategory: (value) => context.resolveCategory(value), rejectCategory: (error) => context.rejectCategory(error),
     productEvents, browser, recentSearch: (...args) => context.recentSearch(...args), favoriteSearch: (...args) => context.favoriteSearch(...args),
     removeFavorite: (...args) => context.removeFavorite(...args), getShareOptions: () => context.shareOptions };
 }
+
+test('reset while result components load cannot start an obsolete player lookup', async () => {
+  let release;
+  const pending = new Promise(resolve => { release = resolve; });
+  const h = await pageHarness('public', {loadComponents: () => pending});
+  const search = h.handleSearch('A');
+  assert.equal(h.requests.length, 0);
+  h.resetSearchState();
+  release();
+  await search;
+  assert.equal(h.requests.length, 0);
+  assert.equal(h.getProfile(), null);
+  assert.equal(h.node('characterName').disabled, false);
+});
+
+test('result component failure remains retryable without a player lookup or stale loading state', async () => {
+  let attempt = 0;
+  const h = await pageHarness('public', {loadComponents: () => ++attempt === 1 ? Promise.reject(new Error('component load failed')) : null});
+  await h.handleSearch('A');
+  assert.equal(h.requests.length, 0);
+  assert.equal(h.node('characterName').disabled, false);
+  const retry = h.handleSearch('A');
+  h.requests.at(-1).resolve(profile('A'));
+  await retry;
+  assert.equal(h.getProfile().player.nickname, 'A');
+});
+
+test('recent results cannot complete a search or replace a later search, reset or completed profile', async () => {
+  const h = await pageHarness('public');
+  const a = h.handleSearch('A'), b = h.handleSearch('B');
+  const finishes = h.productEvents.filter(event => event.name === 'sa_search_finish').length;
+  h.requests[0].options.onRecentProfileReady({ ...profile('A'), comparisonPending: true });
+  h.requests[1].options.onRecentProfileReady({ ...profile('B'), comparisonPending: true });
+  assert.equal(h.events.filter(([type]) => type === 'profile').length, 1);
+  assert.equal(h.getProfile(), null);
+  assert.equal(h.node('characterName').disabled, true);
+  assert.equal(h.productEvents.filter(event => event.name === 'sa_search_finish').length, finishes);
+  h.requests[1].resolve(profile('B')); await b;
+  const before = h.events.length;
+  h.requests[1].options.onRecentProfileReady({ ...profile('B'), comparisonPending: true });
+  assert.equal(h.events.length, before);
+  h.resetSearchState();
+  h.requests[1].options.onRecentProfileReady({ ...profile('B'), comparisonPending: true });
+  assert.equal(h.getProfile(), null);
+  h.requests[0].resolve(profile('A')); await a;
+});
 
 test('public identity preview cannot complete measurement or replace a later search or reset', async () => {
   const h = await pageHarness('public');
@@ -373,6 +420,21 @@ test('public entry point injects action measurement into the existing share cont
   const h = await pageHarness('public');
   h.getShareOptions().startMeasurement('link_button').finish('clipboard_link', 'success');
   assert.deepEqual(h.productEvents.map(e => e.name), ['sa_share_start', 'sa_share_finish']);
+});
+
+test('closing a pending public comparison records cancellation and ignores its late response', async () => {
+  const h = await pageHarness('public');
+  const search = h.handleSearch('A'); h.requests[0].resolve(profile('A')); await search;
+  const pending = h.runFavoriteVsCompare('B');
+  assert.equal(h.node('vsTargetName').disabled, true);
+  h.closeVsModal();
+  assert.equal(h.node('vsTargetName').value, 'B');
+  assert.equal(h.node('vsTargetName').disabled, false);
+  assert.equal(h.node('characterName').disabled, false);
+  h.requests[1].resolve(profile('B')); await pending;
+  assert.equal(h.getProfile().player.nickname, 'A');
+  assert.equal(h.events.filter(([type]) => type === 'vs').length, 0);
+  assert.deepEqual(h.productEvents.filter(e => e.name === 'sa_vs_finish').map(e => e.outcome), ['cancelled']);
 });
 
 test('a failed category query preserves the displayed previous window and category selection',async()=>{

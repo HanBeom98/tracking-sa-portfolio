@@ -1,3 +1,6 @@
+import { buildRecentMatchTrend } from '../../domain/recent-match-trend.js?v=51c204e01384';
+import { renderPublicFormTrend } from './public-form-trend.js?v=cab14e151c59';
+
 function parseDateSafe(value) {
   if (!value) return null;
   const date = new Date(value);
@@ -31,7 +34,7 @@ export function renderSeasonToggle(profile, activeSeasonMode) {
     <div class="season-toggle-bar">
       <div class="season-toggle-group" role="tablist" aria-label="기록 구간 비교">
         <button class="season-toggle-btn ${currentCls}" data-mode="current" type="button">${currentLabel}</button>
-        <button class="season-toggle-btn ${previousCls}" data-mode="previous" type="button">${previousLabel}</button>
+        <button class="season-toggle-btn ${previousCls}" data-mode="previous" type="button" ${profile?.comparisonPending ? 'disabled' : ''}>${previousLabel}</button>
       </div>
       <span class="season-period">${periodText}</span>
     </div>
@@ -73,6 +76,9 @@ function renderFormComparison(label, before, after, delta) {
 }
 
 export function renderFormInsight(profile) {
+  if (profile?.comparisonPending) {
+    return '<div class="sa-form-insight" data-comparison-pending role="status" aria-live="polite"><strong>최근 20경기 분석을 먼저 표시했어요.</strong><p>이전 20경기를 불러오는 중이에요. 준비되면 구간 비교를 추가합니다.</p></div>';
+  }
   const recent = getSeasonView(profile, 'current');
   // An absent previous window is not a second copy of the current window.
   const previous = profile?.seasonViews?.previous;
@@ -83,7 +89,9 @@ export function renderFormInsight(profile) {
 
   if (recentCount === 0) return '';
 
-  const hasBaseline = recentCount >= 7 && previousCount >= 7;
+  const trend = buildRecentMatchTrend(recent?.matches, previous?.matches);
+  const hasBaseline = recentCount >= 7 && previousCount >= 7
+    && (!trend.total || trend.currentCount >= 7 && trend.previousCount >= 7);
   const winRateDelta = Number((Number(recentStats.winRate || 0) - Number(previousStats.winRate || 0)).toFixed(1));
   // Match the narrative to the one-decimal percentage-point value shown below.
   const kdPercentDelta = Number((Number(recentStats.kdPercent || 0) - Number(previousStats.kdPercent || 0)).toFixed(1));
@@ -114,8 +122,9 @@ export function renderFormInsight(profile) {
     description = '한 지표의 변화만으로 전체 경기력을 판단하지 마세요. 선택한 경기 수와 매치 구성을 함께 확인하세요.';
   }
 
+  const trendHtml = renderPublicFormTrend(trend, { hasBaseline, winDelta: winRateDelta, kdDelta: kdPercentDelta });
   return `
-    <section class="sa-form-insight" aria-labelledby="formInsightTitle">
+    <section class="sa-form-insight${trendHtml ? ' has-trend' : ''}" aria-labelledby="formInsightTitle">
       <div class="sa-form-insight-head">
         <div>
           <p class="sa-form-insight-kicker">경쟁 모드 최근 흐름 평가</p>
@@ -123,7 +132,7 @@ export function renderFormInsight(profile) {
         </div>
         <span class="sa-form-insight-confidence">최근 표본 ${recentCount}경기 · 이전 ${previousCount}경기</span>
       </div>
-      ${hasBaseline ? `<figure class="sa-form-chart" aria-label="이전 구간과 최근 구간의 승률 및 킬뎃 비교">
+      ${trendHtml || (hasBaseline ? `<figure class="sa-form-chart" aria-label="이전 구간과 최근 구간의 승률 및 킬뎃 비교">
         <figcaption>이전 ${previousCount}경기 → 최근 ${recentCount}경기 <span>공통 눈금 0~100%</span></figcaption>
         <div class="sa-form-comparisons">
           ${renderFormComparison('승률', previousStats.winRate, recentStats.winRate, winRateDelta)}
@@ -133,12 +142,13 @@ export function renderFormInsight(profile) {
         <div><span>최신 구간</span><strong>${recentCount}경기</strong></div>
         <div><span>승률 차이</span><strong>${hasBaseline ? formatSigned(winRateDelta, 1, '%p') : '비교 표본 부족'}</strong></div>
         <div><span>킬뎃 차이</span><strong>${hasBaseline ? formatSigned(kdPercentDelta, 1, '%p') : '비교 표본 부족'}</strong></div>
-      </div>`}
+      </div>`)}
       <details class="sa-form-insight-details">
         <summary>평가 이유와 집계 기준</summary>
         <p class="sa-form-insight-comparison">경쟁 모드 최신 1~20번째 경기와 21~40번째 경기를 비교합니다.</p>
         <p class="sa-form-insight-description">${description}</p>
         <p class="sa-form-insight-note">솔랭·파랭·토너먼트·클랜전(퀵매치 포함)의 폭파미션 기록 기준입니다. 이전 구간이 20경기보다 적으면 보유한 경기만 비교하며, 7경기 미만이면 표본 부족으로 표시합니다.</p>
+        ${trendHtml ? '<p>추이는 오래된 경기부터 5경기씩 묶으며, 마지막 묶음은 5경기 미만일 수 있습니다. 승률은 승리 경기 수 ÷ 경기 수, 킬뎃은 묶음의 총 킬 ÷ (총 킬 + 총 데스)입니다. 지표를 확인할 수 없는 구간은 선을 연결하지 않습니다.</p>' : ''}
       </details>
     </section>
   `;

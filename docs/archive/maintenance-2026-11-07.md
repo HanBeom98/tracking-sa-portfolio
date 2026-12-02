@@ -1,6 +1,6 @@
 # 2026-11-07 유지보수 결과
 
-[현재 상태](current-status.md) · [개발·검증](development.md) · [문서 목차](README.md).
+[현재 상태](../current-status.md) · [개발·검증](../development.md) · [문서 목차](../README.md).
 
 점검은 `4a12c08a` 기준으로 시작했고, 기능 코드 정리의 마지막 확인 커밋은 [`4209ed92`](https://github.com/HanBeom98/tracking-sa/commit/4209ed928049015e842d3a315e042d4ef46f0772)다. 아래 1~8번은 검사·운영 배포 확인을 마쳤으며, 9번은 이를 반영한 문서 갱신이다. 실행 로그·개인 파일·자격증명은 저장소에 추가하지 않는다.
 
@@ -8,15 +8,15 @@
 
 | 완료 | 순서 | 변경 | 근거·계약 |
 | --- | --- | --- | --- |
-| [x] | 1 | 가이드 링크 검사의 본문/공통 메뉴 범위 구분. 중복 진입점은 허용하고 폐기 URL·목적지는 계속 검사 | [Python 검사](../tests/python/test_guide_consolidation.py) |
-| [x] | 2 | main push의 전체 검사 후 운영 배포, 최신 main SHA 확인, Cloudflare 직접 Git 자동 배포 해제 확인 | [Site Deploy](../.github/workflows/site-deploy.yml), [검증 작업](../.github/workflows/validate.yml) |
-| [x] | 3 | 같은 매치 목록의 날짜별 반복 요청 제거, 동일 요청 합치기·30초/32키 메모리 캐시 | [매치 조회·캐시](match-list-queries.md) |
-| [x] | 4 | 전체/부분 실패와 정상 빈 목록 구분, 불완전 집계 캐시 방지, 수동 재시도·이전 정상 화면 유지 | [오류·재시도 계약](match-list-queries.md#조회-결과와-재시도) |
-| [x] | 5 | 공개 VS 중복 K/D 제거, 표·레이더·카드의 선택 구간 일치, 빈 값·실제 0값·단위·표본 안내 | [VS 비교](vs-comparison.md) |
-| [x] | 6 | 경기 컴포넌트 데이터 setter를 `matchRecords`로 변경, native `matches(selector)` 보존 | [컴포넌트 계약](../src/domains/stats/README.md), [브라우저 검사](../tests/e2e/local-smoke.spec.js) |
-| [x] | 7 | 리플레이 파일/분석 세션·선택적 전력·PNG/PDF·로컬 미리보기의 상태 소유권과 해제 분리 | [상태·수명주기](replay-workspace.md) |
-| [x] | 8 | Discord 구형 경로를 원복용 어댑터로 분리, 호출하지 않는 재내보내기 5개 제거 | [봇 경계·원복](discord-bot-renewal.md#구형-경로-분리-2026-11-07), [서명 라우팅 검사](../tests/unit/discord-ingress-routing.test.js) |
-| [x] | 9 | 현재 상태·개발 안내·README·문서 목차를 실제 동작과 검증 시점에 맞춰 갱신 | [현재 상태](current-status.md), [개발·검증](development.md) |
+| [x] | 1 | 가이드 링크 검사의 본문/공통 메뉴 범위 구분. 중복 진입점은 허용하고 폐기 URL·목적지는 계속 검사 | [Python 검사](../../tests/python/test_guide_consolidation.py) |
+| [x] | 2 | main push의 전체 검사 후 운영 배포, 최신 main SHA 확인, Cloudflare 직접 Git 자동 배포 해제 확인 | [Site Deploy](../../.github/workflows/site-deploy.yml), [검증 작업](../../.github/workflows/validate.yml) |
+| [x] | 3 | 같은 매치 목록의 날짜별 반복 요청 제거, 동일 요청 합치기·30초/32키 메모리 캐시 | [매치 조회·캐시](../match-list-queries.md) |
+| [x] | 4 | 전체/부분 실패와 정상 빈 목록 구분, 불완전 집계 캐시 방지, 수동 재시도·이전 정상 화면 유지 | [오류·재시도 계약](../match-list-queries.md#조회-결과와-재시도) |
+| [x] | 5 | 공개 VS 중복 K/D 제거, 표·레이더·카드의 선택 구간 일치, 빈 값·실제 0값·단위·표본 안내 | [VS 비교](../vs-comparison.md) |
+| [x] | 6 | 경기 컴포넌트 데이터 setter를 `matchRecords`로 변경, native `matches(selector)` 보존 | [컴포넌트 계약](../../src/domains/stats/README.md), [브라우저 검사](../../tests/e2e/local-smoke.spec.js) |
+| [x] | 7 | 리플레이 파일/분석 세션·선택적 전력·PNG/PDF·로컬 미리보기의 상태 소유권과 해제 분리 | [상태·수명주기](../replay-workspace.md) |
+| [x] | 8 | Discord 구형 경로를 원복용 어댑터로 분리, 호출하지 않는 재내보내기 5개 제거 | [봇 경계·원복](../discord-bot-renewal.md#구형-경로-분리-2026-11-07), [서명 라우팅 검사](../../tests/unit/discord-ingress-routing.test.js) |
+| [x] | 9 | 현재 상태·개발 안내·README·문서 목차를 실제 동작과 검증 시점에 맞춰 갱신 | [현재 상태](../current-status.md), [개발·검증](../development.md) |
 
 ## 동작과 비용 경계
 
@@ -48,16 +48,16 @@
 
 | 완료 | 순서 | 변경 | 확인 |
 | --- | --- | --- | --- |
-| [x] | T1 | CSS 문자열 검사 5개·파일 3개를 실제 가독성 검사로 통합. 테마 전환 완료·반투명 배경 합성·슬롯 배경·필수 요소 존재 확인 보강 | [대비 검사](../tests/e2e/board-theme.spec.js) 28개 통과. 로컬 응답에만 주입한 흰 카드·잘못된 글자색·요소 누락 7개 모두 탐지 |
+| [x] | T1 | CSS 문자열 검사 5개·파일 3개를 실제 가독성 검사로 통합. 테마 전환 완료·반투명 배경 합성·슬롯 배경·필수 요소 존재 확인 보강 | [대비 검사](../../tests/e2e/board-theme.spec.js) 28개 통과. 로컬 응답에만 주입한 흰 카드·잘못된 글자색·요소 누락 7개 모두 탐지 |
 | [x] | T2 | 마이건2 진입/도감 배치 검사 통합, 리플레이 공통 동작과 PDF 인쇄 생명주기를 테마별 배치 검사에서 분리 | 관련 52→49개 모두 통과. PC/모바일·두 테마·모바일 메뉴·인쇄 배치·오류 복구 검사 유지 |
-| [x] | T3 | 게시판 이미지 삭제 재시도를 가상 시간으로 검증. 250ms/500ms 경계와 최대 세 번, 영구 오류·성공 객체의 재시도 제외 확인 | [이미지 정리 검사](../tests/unit/board-image-cleanup.test.js) 13개 통과. 해당 사례 754ms→4.4ms, 실제 재시도 동작 유지 |
+| [x] | T3 | 게시판 이미지 삭제 재시도를 가상 시간으로 검증. 250ms/500ms 경계와 최대 세 번, 영구 오류·성공 객체의 재시도 제외 확인 | [이미지 정리 검사](../../tests/unit/board-image-cleanup.test.js) 13개 통과. 해당 사례 754ms→4.4ms, 실제 재시도 동작 유지 |
 | [x] | T4 | 기본 브라우저 전체와 단위 전체, 변경 범위를 최종 확인 | 기본 브라우저 **201개 통과**(191.2초), 단위 **1,255개 통과**. 실패·건너뛰기 없음 |
-| [x] | T5 | Discord 서명 생성 4곳·거부 사례 정의 3곳을 공통 테스트 픽스처로 통합. 각 진입점 검증과 구형 모듈 차단은 유지 | [서명 픽스처](../tests/fixtures/discord-interaction.js), 관련 Discord 63개와 단위 전체 1,255개 통과. 다른 키·원본 본문·한글/공백 전달·원복 경로 검사 유지 |
+| [x] | T5 | Discord 서명 생성 4곳·거부 사례 정의 3곳을 공통 테스트 픽스처로 통합. 각 진입점 검증과 구형 모듈 차단은 유지 | [서명 픽스처](../../tests/fixtures/discord-interaction.js), 관련 Discord 63개와 단위 전체 1,255개 통과. 다른 키·원본 본문·한글/공백 전달·원복 경로 검사 유지 |
 
 단위와 기본 브라우저의 합계는 최초 1,460개에서 **1,456개**로 변경됐다(단위 1,260→1,255, 기본 브라우저 200→201). 권한·인증 에뮬레이터와 Python 등 별도 구성은 이 합계에 포함하지 않는다. 검사 개수보다 보호 범위를 유지하며 중복 실행을 줄이는 기준을 적용했다.
 
-T2의 같은 로컬 구성·단일 전후 측정은 49.3→44.7초(약 9.3% 감소)였다. 전체 CI 시간의 감소율이나 다른 환경의 보장값은 아니다. 원격 검증과 배포 상태는 이 변경을 포함하는 커밋의 [Site Deploy 실행](https://github.com/HanBeom98/tracking-sa/actions/workflows/site-deploy.yml)에서 확인한다. 상세 검사 소유 범위는 [브라우저 검사 안내](../tests/e2e/README.md#responsive-layout-and-shared-behavior)에 기록했다.
+T2의 같은 로컬 구성·단일 전후 측정은 49.3→44.7초(약 9.3% 감소)였다. 전체 CI 시간의 감소율이나 다른 환경의 보장값은 아니다. 원격 검증과 배포 상태는 이 변경을 포함하는 커밋의 [Site Deploy 실행](https://github.com/HanBeom98/tracking-sa/actions/workflows/site-deploy.yml)에서 확인한다. 상세 검사 소유 범위는 [브라우저 검사 안내](../../tests/e2e/README.md#responsive-layout-and-shared-behavior)에 기록했다.
 
 ## 별도로 확인할 일
 
-이번 유지보수 체크리스트는 완료했지만 외부 심사·실제 판매는 별도다. 토스·애드센스 계정의 최신 승인 결과, 실제 계약 요율·결제/환불 운영, 유료 AI 활성화는 각각 확인 근거와 실행 절차가 필요하다. 일반 사용자 성능·외부 API의 실시간 데이터 변동·모든 입력 조합을 이번 로컬/원격 검사만으로 보장하지 않는다. 기능 설명은 해당 명세에, 현재 제공 상태는 [현재 상태](current-status.md)에 계속 갱신한다.
+이번 유지보수 체크리스트는 완료했지만 외부 심사·실제 판매는 별도다. 토스·애드센스 계정의 최신 승인 결과, 실제 계약 요율·결제/환불 운영, 유료 AI 활성화는 각각 확인 근거와 실행 절차가 필요하다. 일반 사용자 성능·외부 API의 실시간 데이터 변동·모든 입력 조합을 이번 로컬/원격 검사만으로 보장하지 않는다. 기능 설명은 해당 명세에, 현재 제공 상태는 [현재 상태](../current-status.md)에 계속 갱신한다.

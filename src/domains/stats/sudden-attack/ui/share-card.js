@@ -105,6 +105,8 @@ export function createShareCardController({
     setText(panel, '[data-share-clan]', model.clanName || (model.isCrew ? 'interval' : '공개 전적'));
     setText(panel, '[data-share-solo-tier]', model.soloTier || 'UNRANK');
     setText(panel, '[data-share-party-tier]', model.partyTier || 'UNRANK');
+    setText(panel, '[data-share-scope]', model.scopeLabel);
+    setText(panel, '[data-share-metric-note]', model.metricNote);
     const rankImage = panel.querySelector('[data-share-rank-image]');
     if (rankImage) {
       rankImage.src = model.rankImage || '';

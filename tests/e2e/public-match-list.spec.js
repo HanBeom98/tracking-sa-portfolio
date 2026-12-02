@@ -142,6 +142,52 @@ for(const width of [320,390,1280]) for(const theme of ['light','dark']) {
   });
 }
 
+for (const width of [390, 1280]) for (const theme of ['light', 'dark']) {
+  test(`public KD highlights survive result styles at ${width}px ${theme}`, async ({page}, info) => {
+    await openList(page, {width, theme});
+    await page.addStyleTag({url:'/stats/sudden-attack/ui/result-refinement.css'});
+    await page.evaluate(() => {
+      const host = document.querySelector('sa-match-list');
+      const shell = document.createElement('section');
+      shell.id = 'resultsShell'; shell.className = 'sa-results-refined';
+      host.before(shell); shell.append(host);
+      for (const [index, percent] of [70, 60, 50, 49].entries()) {
+        const kill = percent === 49 ? 49 : percent * .3;
+        const death = (percent === 49 ? 100 : 30) - kill;
+        Object.assign(window.fixtureRows[index], {kdPercent:percent, kill, death});
+        Object.assign(window.fixtureRows[0].allPlayerStats[index], {kdPercent:percent, kill, death});
+      }
+      // An unavailable display must win over an otherwise highlightable value.
+      window.fixtureRows[4].kdPercent = 70;
+      host.matchRecords = window.fixtureRows;
+    });
+    const colors = theme === 'dark'
+      ? ['rgb(255, 0, 255)', 'rgb(255, 204, 0)', 'rgb(0, 210, 255)']
+      : ['rgb(176, 0, 181)', 'rgb(168, 106, 0)', 'rgb(0, 127, 167)'];
+    for (const [index, band] of ['kd-god', 'kd-pro', 'kd-high'].entries()) {
+      const kd = page.locator('.public-match-row .public-match-kd').nth(index);
+      await expect(kd).toBeVisible();
+      await expect(kd).toHaveClass(new RegExp(band));
+      await expect(kd).toHaveCSS('color', colors[index]);
+    }
+    await expect(page.locator('.public-match-kd').nth(3)).not.toHaveClass(/kd-god|kd-pro|kd-high/);
+    await expect(page.locator('.public-match-kd').nth(4)).toHaveText('KD —');
+    await expect(page.locator('.public-match-kd').nth(4)).not.toHaveClass(/kd-god|kd-pro|kd-high/);
+    await page.locator('.public-match-row').first().click();
+    await expect(page.locator('.public-score-subject-other strong').first()).toHaveCSS('color', colors[0]);
+    for (const [index, band] of ['kd-god', 'kd-pro', 'kd-high'].entries()) {
+      const row = page.locator('.score-player').nth(index);
+      const value = width === 390 ? row.locator('.public-score-more strong').first() : row.locator('.public-score-kd');
+      if (width === 390) await row.locator('.public-score-more summary').click();
+      await expect(value).toBeVisible();
+      await expect(value).toHaveClass(new RegExp(band));
+      await expect(value).toHaveCSS('color', colors[index]);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    await page.locator('main').screenshot({path:info.outputPath(`kd-restored-${width}-${theme}.png`)});
+  });
+}
+
 test('public row pagination and legacy league cards keep their original interactions',async({page})=>{
   await openList(page,{width:1280,theme:'dark',count:25});
   await page.locator('.match-list-more-btn').click();

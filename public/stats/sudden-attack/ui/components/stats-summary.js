@@ -1,4 +1,4 @@
-import { renderProfileStatsCard, renderRivalrySection, renderCrewAnalysis, renderVsStatsCard } from './stats-summary-renderers.js?v=e3fcd504d8c5';
+import { renderProfileStatsCard, renderRivalrySection, renderCrewAnalysis, renderVsStatsCard } from './stats-summary-renderers.js?v=ad5bb0ae14ea';
 import { createProfileStatsViewModel, getConfidenceMeta, getVsMetricRows, getVsSummary } from './stats-summary-vm.js?v=f73f0cb89b48';
 
 export class SaStatsSummary extends HTMLElement {

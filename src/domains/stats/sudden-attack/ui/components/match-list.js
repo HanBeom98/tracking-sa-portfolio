@@ -5,6 +5,7 @@ import { escapeHtml } from '../../../../shared/html.js';
  */
 import { getMapImagePath } from './map-image-path.js';
 import { PUBLIC_MATCH_LIST_STYLES } from './public-match-list-styles.js';
+import { getMatchKdClass, MATCH_KD_STYLES } from './match-kd.js';
 import { renderPublicScoreboard, bindPublicScoreboards, PUBLIC_MATCH_SCOREBOARD_STYLES } from './public-match-scoreboard.js';
 
 export class SaMatchList extends HTMLElement {
@@ -13,11 +14,7 @@ export class SaMatchList extends HTMLElement {
   }
 
   getKdClass(kdPercent) {
-    const val = parseInt(kdPercent);
-    if (val >= 67) return 'kd-god'; // 2.0 ratio
-    if (val >= 60) return 'kd-pro'; // 1.5 ratio
-    if (val >= 50) return 'kd-high'; // 1.0 ratio
-    return '';
+    return getMatchKdClass(kdPercent);
   }
 
   getResultLabel(result) {
@@ -60,7 +57,7 @@ export class SaMatchList extends HTMLElement {
             <span class="type-tag" title="${escapeHtml(match.matchTypeName)}">${escapeHtml(match.matchTypeName)}</span>
           </span>
         </span>
-        <span class="public-match-combat"><span class="kda"><span class="public-match-label">K / D / A: </span><span class="public-match-kda-value">${escapeHtml(match.killDisplay ?? match.kill ?? '—')} / ${escapeHtml(match.deathDisplay ?? match.death ?? '—')} / ${escapeHtml(match.assistDisplay ?? match.assist ?? '—')}</span></span><span class="public-match-kd">KD ${escapeHtml(kd)}</span></span>
+        <span class="public-match-combat"><span class="kda"><span class="public-match-label">K / D / A: </span><span class="public-match-kda-value">${escapeHtml(match.killDisplay ?? match.kill ?? '—')} / ${escapeHtml(match.deathDisplay ?? match.death ?? '—')} / ${escapeHtml(match.assistDisplay ?? match.assist ?? '—')}</span></span><span class="public-match-kd ${this.getKdClass(kd)}">KD ${escapeHtml(kd)}</span></span>
         <span class="public-match-metric"><span class="public-match-label">헤드샷: </span>${this.formatPublicMetric(match.headshot, '회')}</span>
         <span class="public-match-metric"><span class="public-match-label">딜량: </span>${this.formatPublicMetric(match.damage)}</span>
         <time class="public-match-date" ${validDate ? `datetime="${date.toISOString()}"` : ''} title="${fullDate}" aria-label="${fullDate}"><span>${dateLabel}</span><span>${timeLabel}</span></time>
@@ -387,9 +384,7 @@ export class SaMatchList extends HTMLElement {
         .mvp-row { background: rgba(255, 204, 0, 0.05); }
         .mvp-crown { color: var(--gold); margin-right: 5px; }
         
-        .kd-god { color: #ff00ff; font-weight: bold; text-shadow: 0 0 8px rgba(255,0,255,0.4); }
-        .kd-pro { color: var(--gold); font-weight: bold; }
-        .kd-high { color: var(--primary); }
+        ${MATCH_KD_STYLES}
 
         .match-list-more {
           display: flex;

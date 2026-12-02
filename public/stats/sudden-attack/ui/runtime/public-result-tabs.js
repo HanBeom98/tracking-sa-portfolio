@@ -9,7 +9,7 @@ export function createPublicResultTabs({ navigation, content, statsSection, hist
 
   function select(next, focus = false) {
     const active = buttons.find(button => button.dataset.resultTab === next);
-    if (!active) return;
+    if (!active || active.disabled) return;
     selected = next;
     for (const button of buttons) {
       const isSelected = button === active;
@@ -32,16 +32,18 @@ export function createPublicResultTabs({ navigation, content, statsSection, hist
     if (button && navigation.contains(button)) select(button.dataset.resultTab);
   });
   navigation.addEventListener('keydown', event => {
-    const index = buttons.indexOf(event.target);
+    const enabled = buttons.filter(button => !button.disabled);
+    const index = enabled.indexOf(event.target);
     if (index < 0 || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
-      : (index + (event.key === 'ArrowRight' ? 1 : buttons.length - 1)) % buttons.length;
-    select(buttons[next].dataset.resultTab, true);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? enabled.length - 1
+      : (index + (event.key === 'ArrowRight' ? 1 : enabled.length - 1)) % enabled.length;
+    select(enabled[next].dataset.resultTab, true);
   });
 
   return {
-    render({ card, data, stats }) {
+    render({ card, data, stats, comparisonPending = false }) {
+      for (const button of buttons) button.disabled = comparisonPending && button.dataset.resultTab === 'activity';
       if (card !== playerCard) card.mountActivityPanel(activitySection);
       playerCard = card;
       playerData = data;

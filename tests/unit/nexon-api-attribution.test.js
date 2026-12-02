@@ -11,8 +11,8 @@ test("NEXON Open API attribution is visible globally and beside result data", ()
 
   assert.match(footer, /본 서비스는[\s\S]*NEXON Open API[\s\S]*이용하여 데이터를 제공합니다/);
   assert.ok(footer.includes(TERMS_URL));
-  assert.match(home, /NEXON Open API를 이용한 공개 전적/);
-  assert.match(home, /SOOP 공식 API를 통한 서든어택 라이브 방송 정보/);
+  assert.match(home, /전적: NEXON Open API/);
+  assert.match(home, /라이브 방송: SOOP 공식 API/);
   assert.match(stats, /NEXON Open API 이용/);
   assert.match(stats, /서든어택 전적 데이터는[\s\S]*NEXON Open API[\s\S]*이용합니다/);
   assert.ok(stats.includes(TERMS_URL));

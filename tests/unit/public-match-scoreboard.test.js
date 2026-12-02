@@ -3,10 +3,31 @@ import assert from 'node:assert/strict';
 import { getPublicScoreGroups, renderPublicScoreboard } from '../../src/domains/stats/sudden-attack/ui/components/public-match-scoreboard.js';
 import { MatchRecord } from '../../src/domains/stats/sudden-attack/domain/match.js';
 import { createDrawDetail } from '../fixtures/sa-draw-match.js';
+import { getMatchKdClass } from '../../src/domains/stats/sudden-attack/ui/components/match-kd.js';
 
 function fixture() {
   return new MatchRecord(createDrawDetail(), '퀵매치 클랜전', 'Subject', {names: [], ouids: []}, {ouid: 'local-subject', kill: 16, death: 13, result: '3'});
 }
+
+test('KD highlights preserve band boundaries and leave missing or invalid values neutral', () => {
+  for (const [value, expected] of [[49.9, ''], [50, 'kd-high'], [59.9, 'kd-high'], [60, 'kd-pro'], [66.9, 'kd-pro'], [67, 'kd-god'], [70, 'kd-god'], [100, 'kd-god'], ['70%', 'kd-god']]) {
+    assert.equal(getMatchKdClass(value), expected, String(value));
+  }
+  for (const value of [null, undefined, '', ' ', '—', 'unknown', NaN, Infinity, -1, 101]) assert.equal(getMatchKdClass(value), '');
+});
+
+test('public desktop, mobile and subject KD values retain highlights without coloring unavailable displays', () => {
+  const match = fixture();
+  match.kdPercent = 70;
+  for (const [index, percent] of [70, 60, 50, 49].entries()) match.allPlayerStats[index].kdPercent = percent;
+  const html = renderPublicScoreboard(match);
+  for (const [percent, band] of [[70, 'kd-god'], [60, 'kd-pro'], [50, 'kd-high'], [49, '']]) {
+    assert.ok(html.includes(`<span class="public-score-kd ${band}" role="cell">${percent}%</span>`));
+    assert.ok(html.includes(`<strong class="${band}">${percent}%</strong>`));
+  }
+  match.kdDisplay = '—';
+  assert.match(renderPublicScoreboard(match), /<span>킬뎃<\/span><strong class="">—<\/strong>/);
+});
 
 test('public draw groups preserve all twelve players and use IDs, including zero, to identify sides', () => {
   const match = fixture(), groups = getPublicScoreGroups(match);

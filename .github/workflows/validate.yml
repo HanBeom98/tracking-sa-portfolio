@@ -41,6 +41,8 @@ jobs:
     needs: test
     # Playwright in the lockfile supports Ubuntu 24.04, not the rolling latest image.
     runs-on: ubuntu-24.04
+    env:
+      PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.58.2-noble
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
@@ -62,10 +64,15 @@ jobs:
         run: npm run check:build-artifacts
       - name: Run Python Tests
         run: npm run test:python
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Prepare preinstalled Chromium image
+        run: docker pull "$PLAYWRIGHT_IMAGE"
       - name: Run Local Browser Smoke Tests
-        run: npm run test:e2e:ci
+        run: |
+          docker run --rm --init --ipc=host \
+            --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp -e CI=true \
+            --volume "${GITHUB_WORKSPACE}:/work" --workdir /work \
+            "$PLAYWRIGHT_IMAGE" npm run test:e2e:ci
 
   rules:
     needs: test

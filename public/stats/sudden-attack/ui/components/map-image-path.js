@@ -21,6 +21,7 @@ export function getMapImagePath(mapName = '') {
     [['데저트'], 'desert.jpg'],
     [['드래곤로드'], 'dragon-road-simple.jpg'],
     [['마린베이스'], 'marine-base.jpg'],
+    [['산악기지'], 'mountain-base.jpg'],
     [['시티캣', '시티켓'], 'city-cat-simple.jpg'],
     [['올드타운'], 'old-town-simple.jpg'],
     [['지하철'], 'subway-simple.jpg'],

@@ -53,7 +53,7 @@
 
 소스 폴더에는 `index.html`, `catalog.js`, `catalogue-search.js`, `weapon-specs.js`, `weapon-detail.js`, `main.js`, `mygun2.css`, `images/`가 있다. `public/`는 빌드 산출물이며 직접 수정하지 않는다. 신규 가이드 경로는 기존 가이드 카탈로그 수집에 따라 검색·사이트맵에 포함된다.
 
-관련 검사: `node --test tests/unit/mygun2-catalogue.test.js tests/unit/mygun2-weapon-detail.test.js`, `npx playwright test --config tests/e2e/playwright.mygun2.config.js`. 브라우저 검사에서는 외부 서비스·API를 차단하고 검색/필터/빈 결과, 비교 선택 유지/상한, 레벨 예외/세트, 이미지 실패/상세, PC·모바일의 두 테마를 확인한다. 151개 이미지 항목 전부 기본 스펙이 연결되며, 예비탄약은 모두 무한으로 표시한다.
+관련 검사: `node --test tests/unit/mygun2-catalogue.test.js tests/unit/mygun2-weapon-detail.test.js`, `npm run test:e2e:ci -- mygun2.spec.js`. 브라우저 검사에서는 외부 서비스·API를 차단하고 검색/필터/빈 결과, 비교 선택 유지/상한, 레벨 예외/세트, 이미지 실패/상세, PC·모바일의 두 테마를 확인한다. 151개 이미지 항목 전부 기본 스펙이 연결되며, 예비탄약은 모두 무한으로 표시한다.
 
 ## 첫 버전 검증 상태
 

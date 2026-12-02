@@ -1,16 +1,18 @@
 # 프로젝트 문서 목차
 
-2026-12-01 공개판 갱신. [프로젝트 소개](../README.md)에서 기능을 살펴보고, 아래에서 작업 목적에 맞는 문서를 선택한다. 문서 파일명은 기존 코드·링크 호환을 위해 유지한다.
+2026-12-03 공개판 갱신. [프로젝트 소개](../README.md)에서 기능을 살펴보고, 아래에서 작업 목적에 맞는 문서를 선택한다. 문서 파일명은 기존 코드·링크 호환을 위해 유지한다.
+
+현재 구현과 달라진 과거 점검은 [보관 목차](archive/README.md)에서 구분합니다.
 
 ## 먼저 읽을 문서
 
-### 공개 포트폴리오 안내 · 2026.12.01
+### 공개 포트폴리오 안내 · 2026.12.03
 
 - [구조·데이터 모델·유저 플로우](portfolio-system-design.md): 원본 코드에 근거한 그림 4종
 - [핵심 API 명세](portfolio-api.md): 요청·응답·인증·캐시·실패 처리와 Firebase SDK 계약
 - [문제 해결 사례](portfolio-case-studies.md), [공개판 범위](portfolio-snapshot.md), [공개판 검증 기록](portfolio-verification.md)
 
-- [12월 1일 공개판 갱신](release-readiness-2026-12-01.md): 원본과의 차이 5건, 코드·문서·그림 반영 범위
+- [12월 1일 공개판 갱신](archive/release-readiness-2026-12-01.md): 원본과의 차이 5건, 코드·문서·그림 반영 범위
 - [프로필 선표시](public-search-first-profile.md), [멤버 문서 재사용](public-search-live-check-2026-11-25.md): 기존 비교의 조건과 한계
 
 ### 운영·개발 문서
@@ -18,7 +20,7 @@
 | 목적 | 문서 | 역할 |
 | --- | --- | --- |
 | 지금 제공하는 기능과 준비 상태 | [현재 상태](current-status.md) | 공개 기능·TEST·실제 판매 경계, 확인 시점 |
-| 이번 유지보수 완료 범위 | [2026-11-07 결과](maintenance-2026-11-07.md) | 9개 항목·확인 커밋·검사 범위와 후속 운영 확인 |
+| 이전 유지보수 기록 | [2026-11-07 결과](archive/maintenance-2026-11-07.md) | 9개 항목·확인 커밋·검사 범위와 후속 운영 확인 |
 | 설치·검사·배포 | [개발·검증](development.md) | 개발 환경·원본/산출물·명령별 검사 범위 |
 | 비용 원칙 | [무료 티어 운영](free-operation-policy.md) | 서비스 변경·외부 호출·사용량 확인 기준 |
 | 상품 제공·환불 | [판매 조건 확정안](replay-coaching-sales-conditions.md) | 현재 판매 예정 구성·제공 기한·환불 기준 |
@@ -80,7 +82,9 @@
 | 문서 | 범위 |
 | --- | --- |
 | [VS 비교 지표·구간](vs-comparison.md) | 중복 K/D 제거·선택 구간·표본·빈 값·리그 비교 범위 |
-| [공개 전적 결과 구성](public-search-result-workspace.md) | 기존 지표 보존·결과 탭·활동 지연 조회와 캐시·선택 날짜 유지. 구현·로컬 검증 상태 |
+| [공개 전적 결과 구성](public-search-result-workspace.md) | 지표·킬뎃 강조 보존, 결과 지연 로딩, 공유 범위와 VS 상태 복원 |
+| [기본 프로필 선표시](public-search-first-profile.md) | 최근 20경기 선표시·이전 구간 로딩과 통제된 로컬 측정 |
+| [2026-11-25 운영 점검](public-search-live-check-2026-11-25.md) | 당시 관측과 멤버 문서 재사용 개선의 근거 |
 | [매치 목록 조회·캐시](match-list-queries.md) | 공급자 조회 범위·공통 캐시·활동 달력·더 보기·리그 보존 범위 |
 | [이벤트 명세](product-measurement.md) | 측정 정의와 수집 범위 |
 | [이벤트 전송 기반](product-analytics-runtime.md) | 공통 전송과 공개 검색·행동 연결 |
@@ -98,15 +102,16 @@
 | --- | --- |
 | 모바일 흐름 | [점검](mobile-flow-audit.md) → [구현](mobile-flow-improvements.md) → [배포 확인](mobile-flow-release.md), [포트폴리오 사례 초안](case-study-mobile-sharing.md) |
 | 첫 화면 성능 | [스크립트 지연](home-first-render.md), [홈 CSS 전달](home-css-delivery.md) |
-| 리팩토링 | [2026-11-07 유지보수 결과](maintenance-2026-11-07.md), [2026-10-25 코드 점검·후속 기록](code-audit-2026-10-25.md) |
+| 리팩토링 | [2026-11-07 유지보수 결과](archive/maintenance-2026-11-07.md), [2026-10-25 코드 점검·후속 기록](archive/code-audit-2026-10-25.md) |
 | 호스팅 이전 | [Vercel 의존성 정리](vercel-retirement.md) |
 | 콘텐츠·공지 | [콘텐츠 가치 로드맵](adsense-value-roadmap.md), [공지 초안](adsense-notice-drafts.md), [2026-07-19 업데이트 공지](notices/2026-07-19-sudden-attack-update.md) |
-| 종료된 후원 | [과거 후원 설계](voluntary-support.md). 사이트 기능은 종료했으며 재도입 지침이 아님 |
+| 종료된 후원 | [과거 후원 설계](archive/voluntary-support.md). 사이트 기능은 종료했으며 재도입 지침이 아님 |
 | 정리 전 소개 | [2026-10-28 README 보관본](archive/readme-before-docs-cleanup-2026-10-28.md). 섞여 있던 구현·측정 이력을 보존 |
 
 ## 폴더별 안내와 관리 규칙
 
 - [브라우저 검사](../tests/e2e/README.md), [Emulator 검사](../tests/emulator/README.md), [stats 도메인](../src/domains/stats/README.md), [저장소 작업 지침](../AGENTS.md).
+- [README 이미지 촬영·관리](images/README.md)는 최신 샘플 화면과 과거 캡처의 범위를 구분한다.
 - 새로운 문서는 이 목차에 등록한다. 현재 명세는 해당 기능 문서에 갱신하고, 날짜별 실험·검증은 근거와 제한을 함께 남긴다.
 - README에는 현재 소개·진입점만 둔다. 상세 테스트 로그·한도 조정 이력을 계속 덧붙이지 않는다.
 - 경로를 바꾸거나 보관본을 만들 때는 상대 링크와 이미지 경로를 확인한다. 종료된 기능의 문서를 삭제해 설계 이력을 잃거나 현재 기능으로 다시 안내하지 않는다.

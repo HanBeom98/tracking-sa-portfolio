@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   createShareCardModel,
   createShareCardController,
+  drawShareCard,
   getShareProfilePlacement,
   getShareProfileImageError,
   SHARE_PROFILE_IMAGE_MAX_BYTES,
@@ -44,7 +45,34 @@ test('share card model uses existing profile data without persistence', () => {
   assert.equal(model.winRate, 60);
   assert.equal(model.kdPercent, 61.7);
   assert.equal(model.headshotRate, 37.5);
+  assert.equal(model.scopeLabel, '기본 전적 카드 · 전체 최근 3경기');
+  assert.match(model.metricNote, /승률: 경기 집계 · K\/D: 공식 최근 · 헤드샷: 경기 집계/);
   assert.equal(new URL(model.url).searchParams.get('n'), 'tracking');
+});
+
+test('share source labels follow the same missing/zero official K/D rules as the metric', () => {
+  for (const value of [undefined, null, '', ' ', NaN]) {
+    const model = createShareCardModel({}, { stats: { officialRecentKd: value, kdPercent: 54 } });
+    assert.equal(model.kdPercent, 54);
+    assert.match(model.metricNote, /K\/D: 경기 집계/);
+  }
+  const model = createShareCardModel({}, { stats: { officialRecentKd: 0, kdPercent: 54 } });
+  assert.equal(model.kdPercent, 0);
+  assert.match(model.metricNote, /K\/D: 공식 최근/);
+});
+
+test('exported share PNG includes the fixed window, per-metric sources and filter limitation', () => {
+  const text = [];
+  const context = new Proxy({}, { get: (_target, key) => key === 'fillText'
+    ? value => text.push(value)
+    : key === 'measureText' ? () => ({ width: 40 })
+    : ['createLinearGradient', 'createRadialGradient'].includes(key) ? () => ({ addColorStop() {} }) : () => {} });
+  const canvas = { getContext: () => context };
+  const model = createShareCardModel({ player: { nickname: 'Fixture' } }, { matches: [{}], stats: { winRate: 100 } });
+  drawShareCard(canvas, model);
+  assert.ok(text.includes(model.scopeLabel));
+  assert.ok(text.includes(model.metricNote));
+  assert.ok(text.some(line => line.includes('이전 구간·매치 유형 필터 미반영')));
 });
 
 test('share card accepts only supported profile images up to 5MB', () => {

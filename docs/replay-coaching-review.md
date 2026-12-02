@@ -93,7 +93,7 @@ node scripts/replay-coaching-review-audit.mjs --replay <local.json> --report <ne
 
 ```text
 node --test --experimental-test-isolation=none tests/unit/replay-coaching-review-contract.test.js
-node node_modules/@playwright/test/cli.js test --config tests/e2e/playwright.review.config.js
+npm run test:e2e:extended -- replay-review.spec.js replay-review-api.spec.js replay-purchase.spec.js replay-merchant-test.spec.js
 ```
 
 요청 JSON의 strict 키/필수 필드/null 슬롯 형식은 [OpenAI 공식 Structured Outputs 문서](https://developers.openai.com/api/docs/guides/structured-outputs)를 확인했다. 형식 준수와 사실·선택 품질은 별개의 검사다. 이번 작업에서 모델/가격/계정 설정을 변경하지 않았다.
