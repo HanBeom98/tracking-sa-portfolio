@@ -26,7 +26,7 @@ Current profile cache policy:
 Current asset cache policy:
 - shared assets use a build version query string
 - page-local assets such as `ui/style.css` and `main.js` also use a build version query string
-- relative JS module imports are rewritten with the same version during build output
+- relative JS module imports receive content/dependency-based versions during the build; imports do not all share one global version
 
 This exists to prevent some users from seeing stale Sudden Attack UI components
 after deployment while others already see the latest layout.

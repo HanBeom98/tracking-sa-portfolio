@@ -35,3 +35,5 @@ README의 재생 이미지는 `runtime-replay-desktop.png`로 교체했습니다
 ## 이전 이미지 보존
 
 `sa-*.png`는 이전 README에서 사용한 스크린샷입니다. 당시 기록을 확인할 수 있도록 남겨 두었고, 현재 화면은 `current-*.png`로 볼 수 있습니다.
+
+보관된 `sa-home.png`·`sa-vs.png`·`sa-ranking.png`·`sa-discord-bot.png`는 옛 UI와 당시 닉네임/서버 화면을 포함한다. 현재 대표 화면이나 가상 데이터 캡처로 재사용하지 않으며, 새 포트폴리오 화면은 위의 가상 fixture로 촬영한다.

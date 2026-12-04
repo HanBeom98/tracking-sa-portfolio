@@ -30,7 +30,7 @@ For an isolated dependency directory, the identical `.mjs` test may be copied th
 
 `board-identity-privacy.test.mjs` verifies registered nickname requirements for posts, notices and comments, rejected author/email forgery, retained ownership and rate limits, and the legacy privacy migration. The migration tests use only the local demo REST endpoint with an emulator admin token. They verify audit-only mode, restricted private backups, orphan-comment discovery, idempotency and atomic rollback on concurrent edits.
 
-Authenticated browser flows use the same local demo project with Auth on port 9098 and production Firebase 8.10.1 browser bundles served locally. Install the optional browser SDK and run `npm run test:e2e:auth:local`; see `tests/e2e/README.md` for setup and coverage. CI runs all 11 flows after this suite.
+Authenticated browser flows use the same local demo project with Auth on port 9098 and production Firebase 8.10.1 browser bundles served locally. Install the optional browser SDK and run `npm run test:e2e:auth:local`; see `tests/e2e/README.md` for setup and coverage. CI runs the authenticated flows after this suite; use the selected spec and the dated CI result for the current scenario count.
 
 The board attachment suite also checks the shared access policy against actual rules: both site admin emails can publish notices and delete board images, three league-only moderators can manage crew records but cannot publish notices or delete board images, ordinary members stay blocked and existing admin profiles retain site privileges. The pre-R09 integration suite had 48 scenarios; six repository workflows bring the combined suite to 54.
 

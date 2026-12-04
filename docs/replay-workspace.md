@@ -1,5 +1,7 @@
 # 리플레이 화면 상태와 수명주기
 
+> 공개판 범위 · 2026-12-04 검수: 아래 본문은 기존 구현·단계별 검증 기록이다. 이 저장소의 앱 소스는 12월 3일 원본 `c2aeae747` 기준이며, 이후 운영의 지도 통합·재접속 다음 라운드 대기·전적검색 자동 선수 연결은 [통합 구조](replay-integration-design.md)에 별도로 기록했다. 문서 갱신은 해당 소스의 동기화를 뜻하지 않는다.
+
 `src/domains/stats/sudden-attack/replay/main.js`는 입력·분석·결과 렌더링·재생을 연결한다. 계산 규칙은 기존 domain 모듈에 유지한다. 홈의 `trySample`, `openReplayFiles`, `pauseReplayPlayback`도 같은 진입점을 사용한다.
 
 | 소유 모듈 | 상태와 책임 | 무효화·해제 시점 |

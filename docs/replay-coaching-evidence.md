@@ -1,5 +1,7 @@
 # AI 리플레이 해설용 근거 요약 v1
 
+> 이 문서는 근거 요약 v1을 처음 만들 때의 기록이다. 이후 [모의 응답](replay-coaching-preview.md), [사실 ID 선택](replay-coaching-facts.md), [전 라운드 복기 v2](replay-coaching-review.md)를 구현했다. 아래의 미구현 표현은 해당 초기 단계에 한하며, 무료 분석과 비활성 유료 경로를 구분한다.
+
 현재 단계는 **입력 데이터 준비**다. `analyzeReplay()`가 기존 분석과 함께 `coachingEvidence`를 메모리에 만든다. 생성형 AI 요청, API 키, 추가 네트워크 조회, 저장, 결제 및 사용량 차감은 구현하지 않았다. 화면의 기존 규칙 기반 해설도 유지한다.
 
 ## 데이터 계약

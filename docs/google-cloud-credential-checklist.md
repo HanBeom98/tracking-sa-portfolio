@@ -1,5 +1,7 @@
 # Google Cloud Credential Checklist
 
+> 2026-04-02 당시의 보안 점검 제안이다. 계정의 키·권한을 이번 문서 검수에서 다시 조회하거나 회전·삭제하지 않았다. 소스 경로의 후속 변경은 아래에 구분하며, 현재 배포 구조는 [개발·검증](development.md)을 따른다.
+
 작성일: 2026-04-02
 대상 프로젝트: `tracking-sa`
 
@@ -75,8 +77,7 @@
   - `.github/workflows/site-deploy.yml`
 - Python Firestore 초기화에서 서비스 계정 JSON 사용:
   - `src/shared/infra/db.py`
-- Cloudflare 함수에서 서비스 계정 JSON 사용:
-  - `functions/api/futures-predictions.js`
+- 당시 Cloudflare 확인 경로 `functions/api/futures-predictions.js`는 현재 저장소에서 제거됐다. 현재 사용 경로로 따라가거나 이 기능을 다시 배포하지 않는다. 실제 서버 인증·비밀값 사용처는 변경할 배포 워크플로와 `functions/`의 해당 진입점에서 다시 확인한다.
 - Firebase 웹 설정 사용:
   - `src/shared/assets/firebase-config.js`
 

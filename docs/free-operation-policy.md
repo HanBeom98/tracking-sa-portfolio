@@ -26,7 +26,7 @@ BigQuery는 별도 저장·조회 자원으로 비용 검토가 필요하다. �
 | Cloudflare Pages Functions API | functions/api/ 공용 API 핸들러. Vercel 전용 브리지·패키지 제거 | 기존 캐시·요청 병합 유지. 과도한 조회·자동 재시도·별도 분석 요청을 추가하지 않음 |
 | Firebase Auth·Firestore | 계정·게시판·리그·Discord 세션 | 무료 읽기/쓰기·보관 범위와 실제 사용량 확인. 분석 이벤트 이중 저장 금지 |
 | Firebase Storage | 게시판 첨부파일 등 | 보관량·다운로드·리전·할당량 확인. 현재 기능을 이유 없이 삭제하거나 요금제 하향하지 않음 |
-| Firebase Cloud Functions | cleanupBoardPostComments, discordMatchSession | 호출 외 배포/보관 등 비용 원인도 구분. 비용 요약만으로 함수 호출이 원인이라고 단정하지 않음 |
+| Firebase Cloud Functions | cleanupBoardPostComments, discordMatchSession, 격리된 replayPurchaseTest | 호출 외 배포/보관 등 비용 원인도 구분. 비용 요약만으로 함수 호출이 원인이라고 단정하지 않음 |
 | GA 측정 | 제품 이벤트 9종·탐색 7개 탭 | 기존 일반 버전 보고서 사용. BigQuery·360·수집 서버·예약 내보내기 추가 없음 |
 | 도메인·기타 상품 | 기존 도메인·외부 연동 | 기존 등록/갱신 비용과 신규 기능 비용 구분. 새 상품·자동 유료 전환을 추가하지 않음 |
 
