@@ -17,7 +17,7 @@ docs/development.md,이전 본문 검수 재사용 · 해시 일치,10,149,df078
 docs/diagrams/README.md,본문 재독 · 문체와 현재 동작 확인,3,43,37ee016ee4f70c9d0983cf089afad9de79b93391a4f80da6c8655b0fca2c2263,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
 docs/discord-bot-renewal.md,이전 본문 검수 재사용 · 해시 일치,11,120,6942e25b8c216606c9156f88ee35f4ca9d42d89903ccdb9c1708ad60b6e72e9a,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
 docs/documentation-audit-2026-12-04.md,이전 본문 검수 + 후속 동기화 차이 확인,6,135,4f6c8486d1c5335fb0bbba7e4293a4f901287a1924259b5f3d0d16fd3bf3cbd7,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
-docs/documentation-refresh-2026-12-05.md,본문 재독 · 문체와 현재 동작 확인,5,43,b9045b2491ce3f87dee3d21dfe8208b1023b09e5e7f828f27f7ef7d05614b72a,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/documentation-refresh-2026-12-05.md,본문 재독 · 문체와 현재 동작 확인,6,47,bcc34d01fb20be3eb108f6b77381a10e04ada222483fc5e4123072031ed7efd7,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
 docs/free-operation-policy.md,이전 본문 검수 재사용 · 해시 일치,5,50,a3b2f2dcb3ead5a014eb482187a0e146b18042a0b316fc6afa695744f0ee4422,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
 docs/google-cloud-credential-checklist.md,이전 본문 검수 재사용 · 해시 일치,13,88,8415591965b658f664c642b5c9141d9e481abb3741247a2bbbe573e7ff2e1b9d,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
 docs/home-brand-single-line.md,이전 본문 검수 + 후속 동기화 차이 확인,4,39,bc0db7ad7d01d2a88db5189b3d47a7291508cba92b34ace2b549ace44d793604,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
@@ -36,7 +36,7 @@ docs/portfolio-api.md,본문 재독 · 문체와 현재 동작 확인,13,194,fde
 docs/portfolio-case-studies.md,본문 재독 · 문체와 현재 동작 확인,16,101,05c4ed664b6c1d0e6427b54010a046f30e46968ec57a8d34930cd50b1f28d8cd,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
 docs/portfolio-snapshot.md,본문 재독 · 문체와 현재 동작 확인,6,50,e26f578232dd9b0485a30aa4a022d238d6aba878d842c5ae901598844dd893c2,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
 docs/portfolio-system-design.md,본문 재독 · 문체와 현재 동작 확인,8,131,52012b3d0b214de52ed45d1bfc2521cd3de18ce374ce7f5678d229cc1fec9187,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
-docs/portfolio-verification.md,본문 재독 · 문체와 현재 동작 확인,9,141,28096a3d3400d3bf3600f721e7ee4dd080489ba6d2ef1a6aa4b558e81fbdb724,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/portfolio-verification.md,본문 재독 · 문체와 현재 동작 확인,10,147,2fbfc5c1249d6419901fc6cc29c526b8f0b569225590cc132708e3517c3f2d6e,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
 docs/product-analytics-runtime.md,이전 본문 검수 + 후속 동기화 차이 확인,10,94,c6b0dbb1f0906cf70c61b849cffa82ac84e7602fa63cb95766c170a8f5e7bb1f,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
 docs/product-measurement-reports.md,이전 본문 검수 + 후속 동기화 차이 확인,9,109,84ff93c63a133463be10e0a71e8c8ddf59c232cfe3f24066da4a11481348c344,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
 docs/product-measurement-verification.md,이전 본문 검수 재사용 · 해시 일치,8,70,618e01f245dfe8f4445aa6e4b094f6d4038abf47de17f094df9b9c0d94301c6e,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a

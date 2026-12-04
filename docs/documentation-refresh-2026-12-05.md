@@ -41,3 +41,7 @@ README에서 이어지는 Markdown 86개(작업 지침 포함)를 추적했다. 
 ## 사용한 도구
 
 [Diagram Design](https://github.com/cathrynlavery/diagram-design)은 그림 구성과 HTML 검사·SVG/PNG 내보내기에 사용했다. 사용 버전은 `8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6`이다. [Humanizer](https://github.com/blader/humanizer)는 반복 설명과 과한 강조를 줄이는 검토 기준으로 사용했다. 사용 버전은 `a32f24407364c74c812b43c15926d638bee1e072`이다. 개인의 작업 범위와 판단을 구체적으로 적되, 구현하지 않은 기능이나 측정하지 않은 성과를 덧붙이지 않았다.
+
+## 후속 공개 반영
+
+문서 커밋 `2f4ab09`를 GitHub main에 반영했다. 실제 README·연결 문서의 그림과 화면 모음 표시를 확인했고, 공개판의 전체 CI도 성공했다. 제품 테스트 건수와 배포 차단 확인은 [공개판 검증](portfolio-verification.md#문서-반영-후-githubci-확인)에 따로 남겼다. 위의 문서 작업 당시 범위와 그 뒤의 원격 실행을 구분한다.
