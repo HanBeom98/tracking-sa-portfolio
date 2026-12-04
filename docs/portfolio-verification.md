@@ -30,7 +30,9 @@
 
 코드 동기화 커밋 `00a88d9`의 [첫 CI](https://github.com/HanBeom98/tracking-sa-portfolio/actions/runs/47381580075)는 단위·빌드·전체 기본 브라우저를 통과했고 권한 검사 88개 중 1개에서 실패했습니다. 기존 이용권 동시 확인 테스트가 서버 전용 거래를 브라우저 Firestore SDK로 실행하는 구성이었습니다. 경쟁 요청의 완료 사이에 읽은 문서로 `PAYMENT_ALREADY_APPLIED`가 발생했습니다.
 
-이 테스트의 주문/환불 관리자에는 기존 Functions 의존성의 Admin SDK를 주입하도록 맞췄습니다. 클라이언트 권한 검사는 기존 브라우저 SDK로 유지하고 중복 확인·교차 계정 거래 재사용 거부·환불 횟수·잔액 검증 조건도 유지했습니다. 고정 loopback Emulator 호스트와 demo 프로젝트만 사용하도록 검사하며 운영 코드·Rules·결제 활성화는 변경하지 않았습니다. 후속 원격 실행의 결과는 이 저장소 Actions에서 해당 커밋으로 확인합니다.
+이 테스트의 주문/환불 관리자에는 기존 Functions 의존성의 Admin SDK를 주입하도록 맞췄습니다. 클라이언트 권한 검사는 기존 브라우저 SDK로 유지하고 중복 확인·교차 계정 거래 재사용 거부·환불 횟수·잔액 검증 조건도 유지했습니다. 고정 loopback Emulator 호스트와 demo 프로젝트만 사용하도록 검사하며 운영 코드·Rules·결제 활성화는 변경하지 않았습니다.
+
+수정 커밋 `34869860af0c82046331500469e5f9a6c915bf14`의 [최종 CI](https://github.com/HanBeom98/tracking-sa-portfolio/actions/runs/47383303741)는 전체 성공입니다. Node 단위 1,414개·Python 45개·기본 브라우저 289개·Firestore/Storage 권한 88개·실제 로컬 SDK 인증/작성 브라우저 12개가 통과했습니다. 운영 배포 job과 외부 Threads 발행은 skipped 상태를 확인했습니다. 이 성공 기록 뒤에는 검증 결과 문서만 갱신하며 제품 검증 수를 추가로 합산하지 않습니다.
 
 ## 2026.12.04 문서·그림 대조
 
