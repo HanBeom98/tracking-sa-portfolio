@@ -4,11 +4,17 @@
 
 ## 구조와 데이터 이동
 
+![선택 경기·공식 다운로드·사용자 파일·자체 분석의 연결](images/tracking-sa-replay-boundary.png)
+
+[확대용 SVG](images/tracking-sa-replay-boundary.svg) · [수정 가능한 HTML](diagrams/tracking-sa-replay-boundary.html)
+
+### 실행 위치를 포함한 상세도
+
 ![전적 검색·공식 재생·파일 선택·기기 내 분석의 연결](images/portfolio-replay-integration.png)
 
 [확대용 SVG](images/portfolio-replay-integration.svg) · [전체 시스템·DB 관계](https://github.com/HanBeom98/tracking-sa-portfolio/blob/main/docs/portfolio-system-design.md) · [기존 API 명세](https://github.com/HanBeom98/tracking-sa-portfolio/blob/main/docs/portfolio-api.md)
 
-경기 상세에서 공식 재생을 열고, 같은 화면에서 JSON을 내려받아 자체 분석으로 이어지도록 연결했습니다. 공식 화면과 자체 분석은 데이터를 받는 경로와 보여주는 기록의 기준이 다릅니다.
+경기 상세에서 공식 재생을 열고, 같은 화면에서 JSON을 내려받아 자체 분석으로 이어지도록 연결했습니다. 공식 화면 옆에는 최종 경기 기록을, 파일 분석에는 자체 재생 시점의 기록을 표시합니다.
 
 | 단계 | 실행 위치·데이터 | 화면에서 하는 일 |
 | --- | --- | --- |

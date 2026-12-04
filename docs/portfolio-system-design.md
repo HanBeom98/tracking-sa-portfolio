@@ -8,6 +8,12 @@
 
 ## 1. 아키텍처
 
+![전적 API 중계·공식 재생·로컬 계산·Firebase의 주요 실행 경로](images/tracking-sa-system-overview.png)
+
+[개요 SVG](images/tracking-sa-system-overview.svg) · [HTML 원본](diagrams/tracking-sa-system-overview.html)
+
+### 구성 요소별 상세도
+
 ![TrackingSA 시스템 아키텍처](images/portfolio-architecture.png)
 
 [SVG 원본](images/portfolio-architecture.svg)
@@ -33,9 +39,9 @@
 
 Firestore의 컬렉션·문서 구조입니다. 실선은 게시글 아래의 하위 컬렉션, 점선은 코드에서 사용하는 논리 참조 또는 승인 흐름을 뜻합니다. 관계형 DB의 외래 키나 조인 제약은 아닙니다.
 
-**Firebase Auth UID는 사이트 계정, NEXON OUID는 게임 선수 식별자입니다.** 크루 가입 신청이 두 식별자를 함께 기록합니다. 모든 회원에게 게임 선수 문서가 자동으로 생기는 구조는 아닙니다.
+Firebase Auth UID는 사이트 계정, NEXON OUID는 게임 선수 식별자입니다. 크루 가입 신청이 두 식별자를 함께 기록합니다. 모든 회원에게 게임 선수 문서가 자동으로 생기는 구조는 아닙니다.
 
-리플레이 JSON의 선수 ID인 **`nexonSN`은 위 두 값과 구분**합니다. 여러 JSON 비교는 파일 안의 `nexonSN`을 사용하며, 이번 리플레이 연결을 위해 새 Firestore 컬렉션이나 UID/OUID와의 매핑 테이블을 추가하지 않았습니다.
+리플레이 JSON의 선수 ID인 `nexonSN`은 위 두 값과 구분합니다. 여러 JSON 비교는 파일 안의 `nexonSN`을 사용하며, 이번 리플레이 연결을 위해 새 Firestore 컬렉션이나 UID/OUID와의 매핑 테이블을 추가하지 않았습니다.
 
 | 문서 경로 | 주요 필드와 용도 | 읽기·쓰기 경계 |
 | --- | --- | --- |

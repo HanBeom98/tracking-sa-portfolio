@@ -32,6 +32,10 @@ README의 재생 이미지는 `runtime-replay-desktop.png`로 교체했습니다
 
 촬영 스크립트 [capture-replay-integration.mjs](../../scripts/capture-replay-integration.mjs)와 [가상 지도](../../scripts/fixtures/replay-docs-map.svg)를 공개판에 포함했습니다. `npm run build` 후 `node scripts/capture-replay-integration.mjs`를 실행합니다. [통합 구조도와 화면 설명](../replay-integration-design.md)
 
+## README 개요 그림 · 2026.12.05
+
+`tracking-sa-system-overview`와 `tracking-sa-replay-boundary`는 같은 이름의 PNG·SVG를 사용합니다. [HTML 원본과 재생성 안내](../diagrams/README.md)를 함께 보관합니다. 기존 상세 구조도·DB 관계·API 표를 대체하는 전체 명세가 아니라 기능 원본 `128207d41`의 주요 경로입니다.
+
 ## 이전 이미지 보존
 
 `sa-*.png`는 이전 README에서 사용한 스크린샷입니다. 당시 기록을 확인할 수 있도록 남겨 두었고, 현재 화면은 `current-*.png`로 볼 수 있습니다.

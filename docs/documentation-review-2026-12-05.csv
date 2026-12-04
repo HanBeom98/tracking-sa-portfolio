@@ -1,0 +1,87 @@
+﻿path,review_method,sections,lines,sha256,previous_full_review_commit
+AGENTS.md,작업 지침 · 문체 편집 제외,5,28,16c4609dcc7e810c4beba0ca464c0db5fca23c5499960b1e9f3a638ccae7ac73,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+README.md,본문 재독 · 문체와 현재 동작 확인,11,144,cd0735958f85d3faeddeb20ac0d326fef870daf4fd567696a354c4910f6e3708,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/README.md,본문 재독 · 문체와 현재 동작 확인,11,123,aad5a4589b4494b6a80d2f68486c011b8bb184dcf7b65ec784ccbeb1d43fa9d1,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/admin-dashboard.md,이전 본문 검수 재사용 · 해시 일치,6,50,338398fd83c2b795c0522934a35167dfec9918186c308caac65b35a734a13085,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/adsense-notice-drafts.md,이전 본문 검수 재사용 · 해시 일치,6,162,835c3441a6779b5bd0c719d67d5963616811e30395c300f9890b1d3fe101cc2e,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/adsense-value-roadmap.md,이전 본문 검수 재사용 · 해시 일치,7,49,150189a314e5a55beafd5589353fde532a1710bc951922d7153750db88971856,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/archive/README.md,이전 본문 검수 재사용 · 해시 일치,1,11,6998835dc1728be8cac12bf7a5134eb45dfb4e86b6ab7045873d18c49e2995e9,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/archive/code-audit-2026-10-25.md,이전 본문 검수 재사용 · 해시 일치,25,335,4f3d5acb8b9114bbe199321fa74268cd35bbfa966866811ecc4415c0fee5e5bf,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/archive/maintenance-2026-11-07.md,이전 본문 검수 재사용 · 해시 일치,6,63,595b88cd8cff0380eb8ec0ed20f4847a5bf74e2b6be8b57ed10be92fe8d87838,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/archive/readme-before-docs-cleanup-2026-10-28.md,이전 본문 검수 재사용 · 해시 일치,22,285,a0dc49d6f7b81af5af1320a0ddf961cd69e5abd2be2970d8f0e7e675a0b47614,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/archive/release-readiness-2026-12-01.md,이전 본문 검수 재사용 · 해시 일치,4,27,dc132b12181da132245a58bac5ba4091bb72b6623b661def48f2888b46c1e375,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/archive/voluntary-support.md,이전 본문 검수 재사용 · 해시 일치,4,27,7e0a5d1c458384fffaf29a43a2b18309f630b7ab960dc43970ff80c448bbe4ae,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/case-study-mobile-sharing.md,이전 본문 검수 재사용 · 해시 일치,11,109,19c7e34ea3fb96de0e389eda1c8eeb22da3669149270d2fdfbe47476afa657ce,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/current-status.md,본문 재독 · 문체와 현재 동작 확인,8,86,4cd5d4eae8015f168abfdc0f951f068fb6bd69a43beacc5d146e8456d5a64d76,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/development.md,이전 본문 검수 재사용 · 해시 일치,10,149,df078cab14f814e0007a595e023c52f82d08820b89bab0b35d6efe0be202fc6d,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/diagrams/README.md,본문 재독 · 문체와 현재 동작 확인,3,43,37ee016ee4f70c9d0983cf089afad9de79b93391a4f80da6c8655b0fca2c2263,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/discord-bot-renewal.md,이전 본문 검수 재사용 · 해시 일치,11,120,6942e25b8c216606c9156f88ee35f4ca9d42d89903ccdb9c1708ad60b6e72e9a,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/documentation-audit-2026-12-04.md,이전 본문 검수 + 후속 동기화 차이 확인,6,135,4f6c8486d1c5335fb0bbba7e4293a4f901287a1924259b5f3d0d16fd3bf3cbd7,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/documentation-refresh-2026-12-05.md,본문 재독 · 문체와 현재 동작 확인,5,43,b9045b2491ce3f87dee3d21dfe8208b1023b09e5e7f828f27f7ef7d05614b72a,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/free-operation-policy.md,이전 본문 검수 재사용 · 해시 일치,5,50,a3b2f2dcb3ead5a014eb482187a0e146b18042a0b316fc6afa695744f0ee4422,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/google-cloud-credential-checklist.md,이전 본문 검수 재사용 · 해시 일치,13,88,8415591965b658f664c642b5c9141d9e481abb3741247a2bbbe573e7ff2e1b9d,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/home-brand-single-line.md,이전 본문 검수 + 후속 동기화 차이 확인,4,39,bc0db7ad7d01d2a88db5189b3d47a7291508cba92b34ace2b549ace44d793604,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/home-css-delivery.md,이전 본문 검수 재사용 · 해시 일치,3,34,4d84ee012fefbb2570c7d23108ef3a6529d0a83ee403d61d2813b1913d85f6e7,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/home-first-render.md,이전 본문 검수 재사용 · 해시 일치,3,26,df33d83752fff62d7243a295fe25aa719af72e82c80042c6d0d2893272ceb117,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/home-replay-entry.md,이전 본문 검수 + 후속 동기화 차이 확인,5,57,b4ee438772247dfbb1a02aeace5181efb787821ee038ebed4d4aac52f3eb2c6c,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/images/README.md,본문 재독 · 문체와 현재 동작 확인,6,43,df9a6dd1beae2f7328184631fac174ec5948f87941da4b8d08d41982dc279361,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/match-list-queries.md,이전 본문 검수 재사용 · 해시 일치,8,64,077beb756b284a348394f4726261c312d154d19db86335e5a78eebb4bd7b601d,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/mobile-flow-audit.md,이전 본문 검수 재사용 · 해시 일치,8,68,c733a0d288ecac2ed775ba298617276c241ed66bf624fb83e3cb04dc8cd37981,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/mobile-flow-improvements.md,이전 본문 검수 재사용 · 해시 일치,5,46,cd913f36675e509167587c0c02ae720e94300fb2538ea425f8b38480215bfe8b,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/mobile-flow-release.md,이전 본문 검수 재사용 · 해시 일치,4,33,0ea38097b397bd244896f5287afe42a536e5aabe5276382b6c59560da6203c66,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/mygun2-catalogue.md,이전 본문 검수 재사용 · 해시 일치,7,63,5fa33b2884b414fc6f565fb94c489bbaa5253df61aeed0748bcc21970b10824d,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/mygun2-stats-audit-2026-11-06.md,이전 본문 검수 재사용 · 해시 일치,5,98,3af1f289305117c80f88334dca5b2b7cdd91b34afa673d6e3b1c99edff07662f,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/notices/2026-07-19-sudden-attack-update.md,이전 본문 검수 재사용 · 해시 일치,5,78,5892db17368f67eb3256d5a1f29edba90471b5cb5f98373789f8996d189bc61a,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/portfolio-api.md,본문 재독 · 문체와 현재 동작 확인,13,194,fded0593c156117cb1cad6d5e80088293cab190d668debe3bdddc3f42b8eb6de,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/portfolio-case-studies.md,본문 재독 · 문체와 현재 동작 확인,16,101,05c4ed664b6c1d0e6427b54010a046f30e46968ec57a8d34930cd50b1f28d8cd,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/portfolio-snapshot.md,본문 재독 · 문체와 현재 동작 확인,6,50,e26f578232dd9b0485a30aa4a022d238d6aba878d842c5ae901598844dd893c2,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/portfolio-system-design.md,본문 재독 · 문체와 현재 동작 확인,8,131,52012b3d0b214de52ed45d1bfc2521cd3de18ce374ce7f5678d229cc1fec9187,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/portfolio-verification.md,본문 재독 · 문체와 현재 동작 확인,9,141,28096a3d3400d3bf3600f721e7ee4dd080489ba6d2ef1a6aa4b558e81fbdb724,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/product-analytics-runtime.md,이전 본문 검수 + 후속 동기화 차이 확인,10,94,c6b0dbb1f0906cf70c61b849cffa82ac84e7602fa63cb95766c170a8f5e7bb1f,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/product-measurement-reports.md,이전 본문 검수 + 후속 동기화 차이 확인,9,109,84ff93c63a133463be10e0a71e8c8ddf59c232cfe3f24066da4a11481348c344,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/product-measurement-verification.md,이전 본문 검수 재사용 · 해시 일치,8,70,618e01f245dfe8f4445aa6e4b094f6d4038abf47de17f094df9b9c0d94301c6e,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/product-measurement.md,이전 본문 검수 + 후속 동기화 차이 확인,17,201,d8291cda7885f36e6f3dfae393a907119309c219451771e7422653556f30a7bf,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/public-search-first-profile.md,이전 본문 검수 재사용 · 해시 일치,5,48,b3fa6c81b00e6173c1b0fca2a2b5afe981b1c7813bffaff67b49cb81a1b928d3,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/public-search-live-check-2026-11-25.md,이전 본문 검수 재사용 · 해시 일치,4,45,4f7c7f95f6aaebb64545697ee66d57313efbd34a26d50508c164cdfe47984a74,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/public-search-result-workspace.md,이전 본문 검수 재사용 · 해시 일치,6,79,06d2084f3609cdb95eb31059af5685cc0b54fff9515a8b5283fb6e9996b60ef2,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-access.md,이전 본문 검수 재사용 · 해시 일치,7,77,b1c3f93af581c3814fb4545b26e3296280e2037072ac0865c7b8aadf5a9e8eef,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-api-setup.md,이전 본문 검수 재사용 · 해시 일치,5,40,13fa8370223b309d70fb855f225aec43c3259b5ec1f3c2d78ec3d4726d3f3882,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-budget.md,이전 본문 검수 재사용 · 해시 일치,6,83,38603612e84035c38334a7eb48a9ab62e32558e507dd511bc70100b680e8f48f,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-cost-plan.md,이전 본문 검수 재사용 · 해시 일치,7,123,1323be558ac3e00c945566fd20267294c7546008e5ba42f7c9aab1a67daf7c52,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-credits.md,이전 본문 검수 재사용 · 해시 일치,10,98,5e0421260a2a461b80ffb37714b89cd8fb0e2e6aad47cfe8b851e3577e490cc8,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-depth.md,이전 본문 검수 재사용 · 해시 일치,6,92,998cfc7f6250eece153f07563efa678b80cc934921e6f66b166d48f2bf1c8fdc,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-evidence.md,이전 본문 검수 재사용 · 해시 일치,5,74,f750a9c21b5bc0b4cae150cc764283ab0a005da9765d4a1e80638782f0c2078b,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-facts.md,이전 본문 검수 재사용 · 해시 일치,5,88,46b831d05b1c9fedec68ffd5141e64fe51cecaf135f9c371cded76bf5f89448b,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-local.md,이전 본문 검수 재사용 · 해시 일치,5,38,7b3570824d7fc029d29a250f936b2613e5db9f717428b3d2c58a02516b92ee66,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-paid-api.md,이전 본문 검수 재사용 · 해시 일치,5,39,33465c172ec8e5be09b5eb3ddbf709a283a59e1d0b08dd39f297b0ca36c9117c,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-pilot.md,이전 본문 검수 재사용 · 해시 일치,4,54,b36396b7ba452317f08d8aed05ca3386777bddd9dda2b83438cd489f558059c3,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-preview.md,이전 본문 검수 재사용 · 해시 일치,5,70,612a9612127c5411dac72f87903515222d490d5dd52a996d2bc729fb304b28cb,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-production-purchase.md,이전 본문 검수 재사용 · 해시 일치,7,47,6a637f5699961b358a49d3ee7d5dc63cfb4884d29fb05feff98d969b872983e7,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-provider.md,이전 본문 검수 재사용 · 해시 일치,6,70,d1dc6ce6aaeac1f71f280b8d398fc0f2bcd2ee583c900bfdd82ac661382dd444,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-purchase-acknowledgement.md,이전 본문 검수 재사용 · 해시 일치,5,46,fd46e0da1d30b0430263ec8a9d017c36f3908a9bae823b80b386d0727541f47c,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-purchase-history.md,이전 본문 검수 재사용 · 해시 일치,5,50,5a56f4cd1344cebc01d00acddd65409813ca31d4483d6946c0f14c977fcb13c7,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-quality.md,이전 본문 검수 재사용 · 해시 일치,6,66,6ff9b80be7f527cd08346012f034392ef2d15fb12535fae47f3e24c1b290b93b,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-refund-economics.md,이전 본문 검수 재사용 · 해시 일치,7,60,6eb03ccc7515612c88702b4a90e7164b26bc6c465a3308320b438fcdcd5bc44d,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-review.md,이전 본문 검수 재사용 · 해시 일치,10,132,9f781b1599fc0408c92925f8cd1e21d8ec275592987f6976f7bf0d40fdfe9035,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-sales-conditions.md,이전 본문 검수 재사용 · 해시 일치,9,84,d6d84ebf07881e86eaef5b249f9e87124f2b0b482a3e0dc1563512fe7c247de3,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-server.md,이전 본문 검수 재사용 · 해시 일치,7,79,1cb1e4d336855436782b3b87500e0527bdf4adb51eb159fc59eb9a172d177b42,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-settlement.md,이전 본문 검수 재사용 · 해시 일치,6,86,e61513fe85f5684d712e0e47a3c7b112b45e5cf9ba6e3a6aad952854fae0b911,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-tosspay.md,이전 본문 검수 재사용 · 해시 일치,23,253,fe165e2e17b52910b9e531cf7e3385f7c49fd2159b5529d081823fb0a12b8402,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-coaching-validity.md,이전 본문 검수 재사용 · 해시 일치,4,45,2eb8ed2554b4b202878299ae9e3926b80ba23d7f992daad98e7180e9d58ffc02,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-context-analysis.md,이전 본문 검수 재사용 · 해시 일치,4,49,705e604c8dfeee0e0a01f9a4eb7cb23b3299a28b10e025b297712504e38680b2,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-development-checklist.md,이전 본문 검수 재사용 · 해시 일치,9,103,c29a069ddb4f055f0fb20ea99aa787f7b15fd96274add990697d34d790a0193d,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-fast-start.md,이전 본문 검수 재사용 · 해시 일치,6,42,6fdc42bf611acb5c4e670c5fd621bec28ff1520674aae2ac5ab6f75380909f7d,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-integration-design.md,본문 재독 · 문체와 현재 동작 확인,9,80,4a668b1215d896c506d4ba6643ce16f0236b6f423d8bb061e95148b0eb4d73be,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-playback.md,본문 재독 · 문체와 현재 동작 확인,8,112,bfb9400eb59ef8a84242baccc504d1855d652720912b38de2a7be7c5b6ff9335,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-polishing.md,이전 본문 검수 + 후속 동기화 차이 확인,7,70,4d289c1621c5baeabce039a4e58aa5c8757575a0770f7ba4109c5801df554683,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-print-report.md,이전 본문 검수 재사용 · 해시 일치,5,43,11048bd5c89a038ead8befe9a5d5859212e84a8e86184a13ef6a852d78662455,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-product-example.md,이전 본문 검수 재사용 · 해시 일치,4,34,d96655560c32a481cadbdd06b9731daa358b7d8b1807d30b792f9d87ce77c528,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/replay-workspace.md,본문 재독 · 문체와 현재 동작 확인,1,21,535f87fc96522b039c42fb496de1eb2631910399f593db97c7869a523694d95c,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/security-follow-up-2026-07-22.md,이전 본문 검수 재사용 · 해시 일치,8,94,1ae1bef072e90301ba54e80d9926b23ad67ab828d0df062391a4a03792401e1f,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/tosspay-reapplication-checklist.md,이전 본문 검수 재사용 · 해시 일치,14,141,8db20700d5d6649c8ce408a89c1f498ac1745c09e809cfc95721a6d9fe833c08,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/vercel-retirement.md,이전 본문 검수 재사용 · 해시 일치,6,52,e16c812971c3d09744e198df6b74154cad968c5050f541f6711f60ab41982c6d,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+docs/vs-comparison.md,이전 본문 검수 재사용 · 해시 일치,5,33,faf57b0e31f81e270d622eb18446c34d670611cf3a3d62a7da942f43c0cc18ab,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+scripts/board-privacy-migration.md,이전 본문 검수 재사용 · 해시 일치,1,13,a22fe183b0f8461d568bcd6153f666d08a2a2c62a46322c3dd289abae4be65e7,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+src/domains/stats/README.md,본문 재독 · 문체와 현재 동작 확인,1,64,6b64da35d877ae221236a5b855028003fb5b72a4c8f8fdddc9275e0c1b64446e,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+tests/e2e/README.md,이전 본문 검수 재사용 · 해시 일치,6,94,59983c946709dd28ddd1ca95c6e6fc47cdbac38af178e1b38b798d516aef71cb,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
+tests/emulator/README.md,이전 본문 검수 재사용 · 해시 일치,1,39,d40fcb556e2788745f371168aa6a91c0a046511752dee033f7a4904cbc0d75a1,f1d4c31cb55c5d5e41cb26696c0dbfba4795a76a
