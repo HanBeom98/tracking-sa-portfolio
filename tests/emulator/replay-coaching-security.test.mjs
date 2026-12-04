@@ -3,10 +3,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { createRequire } from 'node:module';
 import { initializeTestEnvironment, assertFails } from '@firebase/rules-unit-testing';
 import { doc, getDoc, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
 
 const root = process.env.TRACKING_SA_RULES_ROOT || process.cwd();
+const require = createRequire(resolve(root, 'cloud-functions/package.json'));
+const { initializeApp, deleteApp } = require('firebase-admin/app');
+const { getFirestore } = require('firebase-admin/firestore');
 const { default: service } = await import(pathToFileURL(resolve(root, 'cloud-functions/replay-coaching-service.js')));
 const { default: quota } = await import(pathToFileURL(resolve(root, 'cloud-functions/replay-coaching-quota.js')));
 const { default: budget } = await import(pathToFileURL(resolve(root, 'cloud-functions/replay-coaching-preflight.js')));
@@ -22,10 +26,19 @@ const { openAIEnvelope, coachingResponse } = await import(pathToFileURL(resolve(
 const { analyzeReplay } = await import(pathToFileURL(resolve(root, 'src/domains/stats/sudden-attack/replay/domain/replay-analyzer.js')));
 const { contextFixture } = await import(pathToFileURL(resolve(root, 'tests/fixtures/replay-context.js')));
 const { testAccess, testAccessEnv } = await import(pathToFileURL(resolve(root, 'tests/helpers/coaching-test-access.js')));
-let env;
-before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-trackingsa-ownership',
-  firestore: { host: '127.0.0.1', port: 8085, rules: readFileSync(resolve(root, 'firestore.rules'), 'utf8') } }); });
-after(async () => { await env?.cleanup(); });
+let env, serverApp, serverDb;
+before(async () => {
+  if (process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8085') throw new Error('Use the fixed local Firestore emulator');
+  env = await initializeTestEnvironment({ projectId: 'demo-trackingsa-ownership',
+    firestore: { host: '127.0.0.1', port: 8085, rules: readFileSync(resolve(root, 'firestore.rules'), 'utf8') } });
+  serverApp = initializeApp({ projectId: 'demo-trackingsa-ownership' }, 'credit-idempotency-demo');
+  serverDb = getFirestore(serverApp);
+});
+after(async () => {
+  await serverDb?.terminate();
+  if (serverApp) await deleteApp(serverApp);
+  await env?.cleanup();
+});
 const evidence = analyzeReplay(contextFixture(), 'focus').coachingEvidence;
 const config = { REPLAY_COACHING_MODE: 'mock', REPLAY_COACHING_TEST_UIDS: 'tester,second',
   ...testAccessEnv(), REPLAY_COACHING_GLOBAL_MONTHLY: '1',
@@ -106,7 +119,10 @@ test('paid grant revocation after reservation cancels before provider dispatch i
 test('credit purchase and refund confirmations are idempotent in real Firestore, including reused payment references',async()=>{
   await env.withSecurityRulesDisabled(async ctx=>{
     const db=ctx.firestore(),f=await paidFixture(db,'credit_orders');
-    const manager=creditOrders.createCreditOrderManager({db,enabled:true,now:()=>Date.parse('2026-12-10T00:00:00Z'),
+    // This is a server transaction. Web-SDK reads can straddle a competing
+    // commit and fail before commit-time conflict detection can retry it.
+    // Keep rule assertions on browser clients and use the production SDK here.
+    const manager=creditOrders.createCreditOrderManager({db:serverDb,enabled:true,now:()=>Date.parse('2026-12-10T00:00:00Z'),
       product:{id:credits.PRODUCT,quantity:50,amountKRW:3300,termsVersion:'emulator_only',expiresAt:null},
       verifyPayment:async request=>({...request,status:'settled'}),verifyRefund:async request=>({...request,status:'settled'})});
     await manager.createOrder(f.uid,'purchase_a');

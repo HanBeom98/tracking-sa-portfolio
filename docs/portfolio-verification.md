@@ -26,6 +26,12 @@
 
 재현 명령은 `npm run test:unit`, `npm run test:python`, `npm run test:e2e:ci -- public-search-flow.spec.js public-match-list.spec.js`, `npm run test:e2e:extended -- replay-playback.spec.js`입니다. 빌드 뒤 `node scripts/capture-replay-integration.mjs`로 같은 가상 화면을 다시 촬영할 수 있습니다. 4173 포트를 쓰는 작업은 순서대로 실행합니다.
 
+### 첫 원격 CI에서 확인한 서버 검사 구성
+
+코드 동기화 커밋 `00a88d9`의 [첫 CI](https://github.com/HanBeom98/tracking-sa-portfolio/actions/runs/47381580075)는 단위·빌드·전체 기본 브라우저를 통과했고 권한 검사 88개 중 1개에서 실패했습니다. 기존 이용권 동시 확인 테스트가 서버 전용 거래를 브라우저 Firestore SDK로 실행하는 구성이었습니다. 경쟁 요청의 완료 사이에 읽은 문서로 `PAYMENT_ALREADY_APPLIED`가 발생했습니다.
+
+이 테스트의 주문/환불 관리자에는 기존 Functions 의존성의 Admin SDK를 주입하도록 맞췄습니다. 클라이언트 권한 검사는 기존 브라우저 SDK로 유지하고 중복 확인·교차 계정 거래 재사용 거부·환불 횟수·잔액 검증 조건도 유지했습니다. 고정 loopback Emulator 호스트와 demo 프로젝트만 사용하도록 검사하며 운영 코드·Rules·결제 활성화는 변경하지 않았습니다. 후속 원격 실행의 결과는 이 저장소 Actions에서 해당 커밋으로 확인합니다.
+
 ## 2026.12.04 문서·그림 대조
 
 공개 앱 코드는 12월 3일 스냅샷을 유지했습니다. 운영 원본 `128207d41`의 리플레이 연결은 별도 구조도와 로컬 화면으로 추가하고 기준을 표시했습니다.
