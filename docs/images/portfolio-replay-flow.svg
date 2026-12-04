@@ -57,7 +57,7 @@
 <rect x="820" y="585" width="720" height="260" rx="20" fill="#FFFFFF" stroke="#D7E0EB" stroke-width="2"/>
 <rect x="842" y="610" width="5" height="29" rx="2" fill="#245EDB" stroke="none" stroke-width="2"/>
 <text x="862" y="631.75" fill="#16283F" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="25" font-weight="700">JSON 2~5개  /  같은 선수 비교</text>
-<text x="844" y="682.01" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="23" font-weight="400">같은 OUID의 검증된 경기 기록으로 범위를 제한</text>
+<text x="844" y="682.01" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="23" font-weight="400">JSON의 nexonSN이 같은 선수의 검증 기록을 비교</text>
 <text x="844" y="720.01" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="23" font-weight="400">기준·이후 경기 선택 → 라운드 가중 지표 비교</text>
 <text x="844" y="758.01" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="23" font-weight="400">분석 파일을 교체하면 이전 비동기 결과의 반영 차단</text>
 <rect x="60" y="885" width="1480" height="95" rx="16" fill="#E7F3F2" stroke="none" stroke-width="2"/>

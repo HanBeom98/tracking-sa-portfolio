@@ -2,6 +2,7 @@
 from pathlib import Path
 from html import escape
 import math
+import sys
 from PIL import Image, ImageDraw, ImageFont
 
 OUT = Path(__file__).resolve().parents[1] / 'images'
@@ -20,7 +21,7 @@ def font(size, bold=False):
     raise RuntimeError('Install Malgun Gothic or set a Korean font path in render_diagrams.py')
 
 class Diagram:
-    def __init__(self, height, number, label, title, subtitle):
+    def __init__(self, height, number, label, title, subtitle, basis='코드 기준 c2aeae747  ·  2026.12.03'):
         self.width, self.height = 1600, height
         self.image = Image.new('RGB', (1600*SCALE, height*SCALE), BG)
         self.draw = ImageDraw.Draw(self.image)
@@ -29,7 +30,7 @@ class Diagram:
         self.text(60, 42, f'TRACKINGSA   /   {number}  {label}', 17, TEAL, True)
         self.text(60, 87, title, 43, INK, True)
         self.text(60, 157, subtitle, 21, MUTED)
-        self.text(60, height-45, 'TrackingSA  ·  코드 기준 c2aeae747  ·  2026.12.03', 16, MUTED)
+        self.text(60, height-45, f'TrackingSA  ·  {basis}', 16, MUTED)
 
     def rect(self, x,y,w,h,fill='#FFFFFF',stroke=None,r=20):
         coords=[round(v*SCALE) for v in (x,y,x+w,y+h)]
@@ -172,11 +173,45 @@ def flow(name,number,title,subtitle,steps,mode):
         d.arrow([(790,475),(790,525),(420,525),(420,585)],TEAL)
         d.arrow([(790,525),(1180,525),(1180,585)],BLUE)
         d.card(60,585,720,260,'JSON 1개  /  한 경기 복기',['공식 총계와 검증된 라운드 지표의 출처를 구분','장면·선수·시점 선택 → 재생 / PNG / 인쇄·PDF','검증할 수 없는 구간은 판단을 보류'],TEAL,body_size=23)
-        d.card(820,585,720,260,'JSON 2~5개  /  같은 선수 비교',['같은 OUID의 검증된 경기 기록으로 범위를 제한','기준·이후 경기 선택 → 라운드 가중 지표 비교','분석 파일을 교체하면 이전 비동기 결과의 반영 차단'],BLUE,body_size=23)
+        d.card(820,585,720,260,'JSON 2~5개  /  같은 선수 비교',['JSON의 nexonSN이 같은 선수의 검증 기록을 비교','기준·이후 경기 선택 → 라운드 가중 지표 비교','분석 파일을 교체하면 이전 비동기 결과의 반영 차단'],BLUE,body_size=23)
         d.note(60,885,1480,95,'기본 분석·재생·비교는 기기 안에서 처리','추가 경기 유형·전력 조회는 별도 API 경로입니다. 기본 규칙 분석을 생성형 AI 판단으로 표시하지 않습니다.')
     d.save(name)
 
+def replay_integration():
+    d=Diagram(1180,'05','REPLAY INTEGRATION','검색한 경기에서 재생과 JSON 분석으로',
+        '공식 화면과 기기 내 분석의 연결입니다. JSON 자동 수집·새 업로드 API는 사용하지 않습니다.',
+        basis='운영 코드 128207d41 · 2026.12.04 / 공개 코드 스냅샷 2026.12.03 이후 변경')
+    d.arrow([(440,355),(610,355)],BLUE)
+    d.text(464,313,'경기 번호',19,BLUE,True)
+    d.arrow([(1000,355),(1140,355)],TEAL)
+    d.text(1012,313,'직접 저장',19,TEAL,True)
+    d.arrow([(1340,470),(1340,620)],TEAL)
+    d.text(1357,530,'파일 선택',18,TEAL,True)
+    d.arrow([(1140,730),(1000,730)],BLUE)
+    d.text(1012,688,'검증 통과',18,BLUE,True)
+    d.arrow([(610,730),(440,730)],BLUE)
+    d.text(467,688,'같은 시점',19,BLUE,True)
+    d.card(60,250,380,220,'전적 검색 · 경기 선택',
+        ['기존 /api/sa-proxy로 조회','선수 OUID · 경기 상세 확인','선택한 경기 번호로 연결'],BLUE)
+    d.card(610,250,390,220,'공식 리플레이',
+        ['넥슨 /replayM/{matchId}/','사용자 브라우저의 iframe','옆의 경기 결과는 최종 기록'],BLUE)
+    d.card(1140,250,400,220,'사용자가 JSON 선택',
+        ['공식 화면에서 파일 다운로드','같은 화면의 받은 JSON 분석하기','파일은 사용자 기기에서 읽음'],TEAL)
+    d.card(1140,620,400,220,'경기 · 선수 확인',
+        ['경기 ID · 파일명 정밀도 검사','검색한 닉네임이 유일하면 선택','불일치·모호한 경우 확인 안내'],TEAL)
+    d.card(610,620,390,220,'기기 내 분석 · 일시정지',
+        ['기존 JSON 분석 엔진 사용','재생을 누르면 시간 진행','선택적 전력 조회는 별도 API'],BLUE)
+    d.card(60,620,380,220,'지도 · 그래프 · 사건',
+        ['방향 · 투척 참고선 · C4','현재 시점까지의 기록 표시','종료하면 원래 경기 목록 복원'],BLUE)
+    d.note(60,945,1480,130,'저장과 식별자의 경계',
+        '새 DB 컬렉션·JSON 업로드 API 없음. 재생 파일·상태는 브라우저 메모리에서 처리합니다. '
+        '사이트 계정 UID, 전적 API의 OUID, JSON의 nexonSN은 구분합니다.')
+    d.save('portfolio-replay-integration')
+
 if __name__=='__main__':
+    if '--integration-only' in sys.argv:
+        replay_integration()
+        raise SystemExit(0)
     architecture()
     schema()
     flow('portfolio-search-flow','03','전적 검색에서 비교·공유까지','검색 결과를 확인한 뒤 비교·공유·즐겨찾기를 선택할 수 있습니다.',[
@@ -191,3 +226,4 @@ if __name__=='__main__':
         ('분석 모드',['1개: 한 경기 분석','2~5개: 같은 선수 비교']),
         ('장면·변화 확인',['시점 재생·선수 필터','검증 지표·보류 사유']),
         ('결과 활용',['한 경기: PNG·PDF','여러 경기: 변화 비교'])], 'replay')
+    replay_integration()

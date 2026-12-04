@@ -11,4 +11,8 @@ python -m pip install Pillow
 python docs/diagrams/render_diagrams.py
 ```
 
-결과는 `docs/images/portfolio-{architecture,data-model,search-flow,replay-flow}.{png,svg}`에 저장됩니다. 코드 변경 시 문서의 기준 커밋·필드·TTL과 그림을 함께 검토합니다. 자동 줄바꿈 뒤 카드 밖으로 텍스트가 넘치면 생성기가 오류를 냅니다. 생성 후에는 화살표·줄바꿈·글꼴을 눈으로도 확인합니다.
+결과는 `docs/images/portfolio-{architecture,data-model,search-flow,replay-flow,replay-integration}.{png,svg}`에 저장됩니다. 앞의 네 장은 12월 3일 공개 코드 기준이고, `replay-integration`은 12월 4일 운영 후속 변경입니다. 각 그림 아래에 기준을 표시했습니다.
+
+새 통합 구조도만 만들려면 `python docs/diagrams/render_diagrams.py --integration-only`를 사용합니다. 여러 경기 비교의 선수 식별자는 JSON의 `nexonSN`이며 전적 API의 OUID와 구분합니다.
+
+코드 변경 시 문서의 기준 커밋·필드·TTL과 그림을 함께 검토합니다. 자동 줄바꿈 뒤 카드 밖으로 텍스트가 넘치면 생성기가 오류를 냅니다. 생성 후에는 화살표·줄바꿈·글꼴을 눈으로도 확인합니다.
