@@ -21,7 +21,7 @@ def font(size, bold=False):
     raise RuntimeError('Install Malgun Gothic or set a Korean font path in render_diagrams.py')
 
 class Diagram:
-    def __init__(self, height, number, label, title, subtitle, basis='코드 기준 c2aeae747  ·  2026.12.03'):
+    def __init__(self, height, number, label, title, subtitle, basis='코드 기준 128207d41  ·  공개 동기화 2026.12.05'):
         self.width, self.height = 1600, height
         self.image = Image.new('RGB', (1600*SCALE, height*SCALE), BG)
         self.draw = ImageDraw.Draw(self.image)
@@ -180,7 +180,7 @@ def flow(name,number,title,subtitle,steps,mode):
 def replay_integration():
     d=Diagram(1180,'05','REPLAY INTEGRATION','검색한 경기에서 재생과 JSON 분석으로',
         '공식 화면과 기기 내 분석의 연결입니다. JSON 자동 수집·새 업로드 API는 사용하지 않습니다.',
-        basis='운영 코드 128207d41 · 2026.12.04 / 공개 코드 스냅샷 2026.12.03 이후 변경')
+        basis='코드 기준 128207d41 · 운영 2026.12.04 / 공개 동기화 2026.12.05')
     d.arrow([(440,355),(610,355)],BLUE)
     d.text(464,313,'경기 번호',19,BLUE,True)
     d.arrow([(1000,355),(1140,355)],TEAL)

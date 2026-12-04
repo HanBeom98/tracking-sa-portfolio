@@ -25,6 +25,14 @@ src/domains/home/soop-live.js|public/home/soop-live.js
 src/domains/home/soop-broadcasts.js|public/home/soop-broadcasts.js
 src/domains/home/notice-ticker.js|public/home/notice-ticker.js
 src/domains/home/replay-entry.js|public/home/replay-entry.js
+src/domains/stats/sudden-attack/replay/ui/replay-app-loader.js|public/stats/sudden-attack/replay/ui/replay-app-loader.js
+src/domains/stats/sudden-attack/replay/domain/replay-entry-context.js|public/stats/sudden-attack/replay/domain/replay-entry-context.js
+src/domains/stats/sudden-attack/replay/domain/replay-spatial.js|public/stats/sudden-attack/replay/domain/replay-spatial.js
+src/domains/stats/sudden-attack/replay/ui/replay-map-dashboard.js|public/stats/sudden-attack/replay/ui/replay-map-dashboard.js
+src/domains/stats/sudden-attack/replay/ui/replay-map-dashboard.css|public/stats/sudden-attack/replay/ui/replay-map-dashboard.css
+src/domains/stats/sudden-attack/ui/runtime/public-replay-entry.js|public/stats/sudden-attack/ui/runtime/public-replay-entry.js
+src/domains/stats/sudden-attack/ui/runtime/public-replay-result.js|public/stats/sudden-attack/ui/runtime/public-replay-result.js
+src/domains/stats/sudden-attack/ui/result-replay.css|public/stats/sudden-attack/ui/result-replay.css
 src/domains/account/domain/nickname.js|public/account/domain/nickname.js
 src/domains/account/application/account-view-model.js|public/account/application/account-view-model.js
 src/domains/account/application/error-messages.js|public/account/application/error-messages.js

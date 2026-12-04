@@ -2438,6 +2438,15 @@ html:not(.dark-mode) .sa-home-search-card :is(#searchBtn, #refreshBtn):enabled {
     padding: 0 10px;
     font-size: .8rem;
   }
+  .sa-home-shell.results-active .sa-home-search-card:not(.is-search-docked) .search-btns button {
+    flex: 0 0 44px;
+    width: 44px;
+    min-width: 44px;
+    max-width: 44px;
+    padding: 0 4px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
   .sa-home-shell.results-active .sa-home-search-actions .sub-btn { min-height: 44px; padding-inline: 5px; }
   .is-search-docked .sa-compact-tools-toggle span { display: none; }
   .sa-home-search-card.is-search-docked .sa-search-tools { width: min(460px, calc(100vw - 24px)); padding: 12px; }

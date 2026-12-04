@@ -7,8 +7,8 @@ import { buildReplayPlayback,getPlaybackFrame,getPlaybackEventWindow,createRepla
 const states=(raw,id,values)=>{raw.replayCharacterInfo.find(p=>p.nexonSN===id).replayCharacterStateInfo=values.map(([timeStamp,state])=>({timeStamp,state}));};
 const summary=(raw,id)=>raw.replayRoundSummaryInfo.find(p=>p.nexonSN===id);
 const returning=()=>{
-  const raw={...makeRound([[50,'focus','enemy1'],[100,'enemy2','focus']]),replayBombInfo:[]};
-  summary(raw,'focus').reJoin=1;states(raw,'focus',[[0,1],[10,3],[30,1],[100,2]]);return raw;
+  const raw={...makeRound([[50,'mate','enemy1']]),replayBombInfo:[]};
+  summary(raw,'focus').reJoin=1;states(raw,'focus',[[0,1],[10,3],[30,1],[200,2]]);return raw;
 };
 const model=raw=>buildReplayPlayback(makeReplay([raw]));
 const bombRound=()=>{
@@ -20,12 +20,13 @@ const bombRound=()=>{
   return raw;
 };
 
-test('explicit late re-entry gates prefilled alive samples and preserves input',()=>{
-  const raw={...makeRound([[80,'enemy1','focus']]),replayBombInfo:[]},before=structuredClone(raw);
+test('explicit late re-entry gates prefilled samples into next-round waiting and preserves input',()=>{
+  const raw={...makeRound([]),replayBombInfo:[]},before=structuredClone(raw);
   summary(raw,'focus').reJoin=1;raw.replayEnterInfo=[{nexonSN:'focus',teamNo:0,timeStamp:31}];
-  states(raw,'focus',[[5,1],[30,1],[35,1],[80,1],[80,2]]);
+  states(raw,'focus',[[5,1],[30,1],[35,1],[200,2]]);
   const snapshot=structuredClone(raw),m=model(raw);assert.equal(m.verifiedRounds,1);
-  assert.deepEqual(getPlaybackFrame(m,3099).alive,[2,3]);assert.deepEqual(getPlaybackFrame(m,3100).alive,[3,3]);
+  assert.deepEqual(getPlaybackFrame(m,3099).alive,[2,3]);assert.deepEqual(getPlaybackFrame(m,3100).alive,[2,3]);
+  assert.deepEqual(getPlaybackFrame(m,3100).waitingIds,['focus']);assert.deepEqual(getPlaybackFrame(m,3100).pendingIds,[]);
   assert.equal(m.rounds[0].events[0].timeMs,3100);assert.equal(m.rounds[0].events[0].type,'join');
   assert.deepEqual(getPlaybackFrame(m,8000).alive,[2,3]);assert.deepEqual(raw,snapshot);
   assert.notDeepEqual(raw,before);assert.equal(analyzeRoundContext(raw,'focus').status,'partial');
@@ -33,11 +34,11 @@ test('explicit late re-entry gates prefilled alive samples and preserves input',
 
 test('prefilled re-entry still rejects prior combat, missing alive evidence and conflicting entry records',()=>{
   for(const edit of [r=>r.replayEnterInfo[0].timeStamp=90,r=>r.replayEnterInfo[0].teamNo=1,
-    r=>states(r,'focus',[[5,1],[30,1],[50,1],[80,2]]),r=>summary(r,'focus').reJoin=0,
+    r=>states(r,'focus',[[5,1],[30,1],[50,1],[200,2]]),r=>summary(r,'focus').reJoin=0,
     r=>r.replayEnterInfo.push({nexonSN:'focus',teamNo:0,timeStamp:40})]){
-    const raw={...makeRound([[80,'enemy1','focus']]),replayBombInfo:[]};
+    const raw={...makeRound([]),replayBombInfo:[]};
     summary(raw,'focus').reJoin=1;raw.replayEnterInfo=[{nexonSN:'focus',teamNo:0,timeStamp:31}];
-    states(raw,'focus',[[5,1],[30,1],[35,1],[80,2]]);edit(raw);assert.equal(model(raw).verifiedRounds,0);
+    states(raw,'focus',[[5,1],[30,1],[35,1],[200,2]]);edit(raw);assert.equal(model(raw).verifiedRounds,0);
   }
   const raw={...makeRound([[20,'focus','enemy1'],[80,'enemy2','focus']]),replayBombInfo:[]};
   summary(raw,'focus').reJoin=1;raw.replayEnterInfo=[{nexonSN:'focus',teamNo:0,timeStamp:31}];
@@ -45,9 +46,9 @@ test('prefilled re-entry still rejects prior combat, missing alive evidence and 
 });
 
 test('equal-time alive then dead samples require matching victim event; other simultaneous changes stay held',()=>{
-  const raw=returning();states(raw,'focus',[[0,1],[10,3],[30,1],[100,1],[100,2]]);
+  const raw={...makeRound([[100,'enemy1','focus']]),replayBombInfo:[]};states(raw,'focus',[[0,1],[100,1],[100,2]]);
   assert.equal(model(raw).verifiedRounds,1);
-  states(raw,'focus',[[0,1],[10,3],[30,1],[90,1],[90,2]]);assert.equal(model(raw).verifiedRounds,0);
+  states(raw,'focus',[[0,1],[90,1],[90,2]]);assert.equal(model(raw).verifiedRounds,0);
   states(raw,'focus',[[0,1],[10,1],[10,3],[30,1],[100,2]]);assert.equal(model(raw).verifiedRounds,0);
 });
 
@@ -75,23 +76,25 @@ test('unknown system attacks need all C4 identity, timing, bomb, winner and deat
   }
 });
 
-test('recorded live departures and returns change survivors only at their timestamps, without mutating raw input',()=>{
+test('live departure removes a survivor and reconnecting waits without reviving, including reverse seeks',()=>{
   const raw=returning(),before=structuredClone(raw),m=model(raw);
   assert.equal(m.verifiedRounds,1);assert.equal(m.rounds[0].participantTracking,'recorded');
   assert.deepEqual(getPlaybackFrame(m,999).alive,[3,3]);assert.deepEqual(getPlaybackFrame(m,1000).alive,[2,3]);
-  assert.ok(getPlaybackFrame(m,1000).leftIds.includes('focus'));assert.deepEqual(getPlaybackFrame(m,3000).alive,[3,3]);
-  assert.deepEqual(getPlaybackFrame(m,3000).leftIds,[]);assert.deepEqual(getPlaybackFrame(m,10000).alive,[2,2]);
+  assert.ok(getPlaybackFrame(m,1000).leftIds.includes('focus'));assert.deepEqual(getPlaybackFrame(m,3000).alive,[2,3]);
+  assert.deepEqual(getPlaybackFrame(m,3000).leftIds,[]);assert.deepEqual(getPlaybackFrame(m,3000).waitingIds,['focus']);
+  assert.deepEqual(getPlaybackFrame(m,10000).alive,[2,2]);
+  assert.deepEqual(getPlaybackFrame(m,999).waitingIds,[]);assert.deepEqual(getPlaybackFrame(m,3000).waitingIds,['focus']);
   assert.deepEqual(raw,before);assert.equal(analyzeRoundContext(raw,'focus').status,'partial');
 });
 
-test('leaving after death never removes a second living player; a returned life can later die again',()=>{
-  const raw={...makeRound([[10,'enemy1','focus'],[40,'enemy2','focus']]),replayBombInfo:[]};
+test('leaving after death and waiting-state samples never remove a second living player',()=>{
+  const raw={...makeRound([[10,'enemy1','focus']]),replayBombInfo:[]};
   summary(raw,'focus').reJoin=1;summary(raw,'focus').breakType=1;
   states(raw,'focus',[[0,1],[10,2],[20,3],[30,1],[40,2],[60,3]]);
   const m=model(raw);assert.equal(m.verifiedRounds,1);
   assert.deepEqual(getPlaybackFrame(m,1000).alive,[2,3]);assert.deepEqual(getPlaybackFrame(m,2000).alive,[2,3]);
-  assert.deepEqual(getPlaybackFrame(m,3000).alive,[3,3]);assert.deepEqual(getPlaybackFrame(m,4000).alive,[2,3]);
-  assert.deepEqual(getPlaybackFrame(m,6000).alive,[2,3]);assert.equal(getPlaybackFrame(m,6000).eventCount,5);
+  assert.deepEqual(getPlaybackFrame(m,3000).alive,[2,3]);assert.deepEqual(getPlaybackFrame(m,4000).alive,[2,3]);
+  assert.deepEqual(getPlaybackFrame(m,6000).alive,[2,3]);assert.equal(getPlaybackFrame(m,6000).eventCount,4);
 });
 
 test('a terminal departure flag with a full alive track does not invent an in-round departure timestamp',()=>{
@@ -100,11 +103,40 @@ test('a terminal departure flag with a full alive track does not invent an in-ro
   states(raw,'focus',[[0,1],[100,1]]);assert.equal(model(raw).verifiedRounds,0);
 });
 
-test('late initial presence needs a matching entry and is absent until the recorded alive entry',()=>{
-  const raw={...makeRound([[80,'enemy1','focus']]),replayBombInfo:[]};summary(raw,'focus').reJoin=1;
-  states(raw,'focus',[[30,1],[80,2]]);raw.replayEnterInfo=[{nexonSN:'focus',teamNo:0,timeStamp:30}];
+test('late initial presence needs a matching entry and waits through the current round',()=>{
+  const raw={...makeRound([]),replayBombInfo:[]};summary(raw,'focus').reJoin=1;
+  states(raw,'focus',[[30,1],[200,2]]);raw.replayEnterInfo=[{nexonSN:'focus',teamNo:0,timeStamp:30}];
   const m=model(raw);assert.equal(m.verifiedRounds,1);assert.deepEqual(getPlaybackFrame(m,0).alive,[2,3]);
-  assert.deepEqual(getPlaybackFrame(m,3000).alive,[3,3]);assert.equal(m.rounds[0].events[0].type,'join');
+  assert.deepEqual(getPlaybackFrame(m,3000).alive,[2,3]);assert.deepEqual(getPlaybackFrame(m,3000).waitingIds,['focus']);assert.equal(m.rounds[0].events[0].type,'join');
+  raw.replayEnterInfo=[];assert.equal(model(raw).verifiedRounds,0);
+});
+
+test('waiting resets only at the next round and never adds a reconnect death to K/D',()=>{
+  const raw=returning(),next={...makeRound([],{no:2}),replayBombInfo:[]};
+  const before=structuredClone(raw),m=buildReplayPlayback(makeReplay([raw,next]));
+  assert.deepEqual(getPlaybackFrame(m,19999).alive,[2,2]);
+  assert.deepEqual(getPlaybackFrame(m,19999).waitingIds,['focus']);
+  assert.deepEqual(getPlaybackFrame(m,20000).alive,[3,3]);
+  assert.deepEqual(getPlaybackFrame(m,20000).waitingIds,[]);
+  assert.deepEqual(getPlaybackFrame(m,3000).waitingIds,['focus']);
+  assert.equal(summary(raw,'focus').death,0);assert.deepEqual(raw,before);
+  assert.equal(m.rounds[0].events.filter(e=>e.type==='kill'&&e.victimId==='focus').length,0);
+});
+
+test('a second death after a reconnect cannot prove a second life in the same round',()=>{
+  const raw={...makeRound([[10,'enemy1','focus'],[40,'enemy2','focus']]),replayBombInfo:[]};
+  summary(raw,'focus').reJoin=1;states(raw,'focus',[[0,1],[10,2],[20,3],[30,1],[40,2]]);
+  assert.equal(model(raw).verifiedRounds,0);
+});
+
+test('even an early explicit reconnect waits, and a dead return sample needs its entry timestamp',()=>{
+  const early={...makeRound([]),replayBombInfo:[]};summary(early,'focus').reJoin=1;
+  early.replayEnterInfo=[{nexonSN:'focus',teamNo:0,timeStamp:1}];states(early,'focus',[[5,1],[200,2]]);
+  const m=model(early);assert.equal(m.verifiedRounds,1);assert.deepEqual(getPlaybackFrame(m,100).alive,[2,3]);
+  assert.deepEqual(getPlaybackFrame(m,100).waitingIds,['focus']);
+  const raw=returning();states(raw,'focus',[[0,1],[10,3],[30,2]]);
+  raw.replayEnterInfo=[{nexonSN:'focus',teamNo:0,timeStamp:30}];
+  const returned=model(raw);assert.equal(returned.verifiedRounds,1);assert.deepEqual(getPlaybackFrame(returned,3000).waitingIds,['focus']);
   raw.replayEnterInfo=[];assert.equal(model(raw).verifiedRounds,0);
 });
 

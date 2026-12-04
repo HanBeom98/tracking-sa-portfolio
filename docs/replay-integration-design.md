@@ -1,6 +1,6 @@
 # 전적 검색 안의 리플레이 연결
 
-2026.12.04 운영 원본 `128207d41` 기준입니다. 공개 저장소의 앱 코드는 2026.12.03 스냅샷이므로, 이 문서의 통합 흐름과 캡처는 그 이후 운영 변경을 설명합니다.
+기능 기준은 2026.12.04 운영 원본 `128207d41`이며, 2026.12.05에 공개 코드에도 동기화했습니다. 아래 흐름은 이 저장소에서 실행할 수 있고, 캡처도 공개판의 로컬 빌드로 다시 만들었습니다.
 
 ## 구조와 데이터 이동
 
@@ -34,7 +34,7 @@ UID·OUID·nexonSN을 같은 값이나 DB 외래 키로 취급하지 않습니�
 
 이번 UI 통합으로 회원·게시판·크루의 저장 구조나 `/api/sa-proxy` 계약은 바뀌지 않았습니다. 리플레이 파일과 재생 상태는 브라우저 메모리에서 처리하며, 새로고침 후에는 파일을 다시 선택해야 합니다.
 
-근거: [JSON 선수 읽기](../src/domains/stats/sudden-attack/replay/domain/replay-analyzer.js), [여러 경기 비교](../src/domains/stats/sudden-attack/replay/domain/replay-comparison.js), [Firestore 규칙](../firestore.rules), [전적 프록시](../functions/api/sa-proxy.js). 통합 진입 코드는 운영 원본의 `ui/runtime/public-replay-entry.js`에 있으며 공개 스냅샷 이후 변경입니다.
+근거: [JSON 선수 읽기](../src/domains/stats/sudden-attack/replay/domain/replay-analyzer.js), [여러 경기 비교](../src/domains/stats/sudden-attack/replay/domain/replay-comparison.js), [Firestore 규칙](../firestore.rules), [전적 프록시](../functions/api/sa-proxy.js). 통합 진입점은 [public-replay-entry.js](../src/domains/stats/sudden-attack/ui/runtime/public-replay-entry.js), 경기·선수 검증은 [replay-entry-context.js](../src/domains/stats/sudden-attack/replay/domain/replay-entry-context.js), 지도 연결은 [replay-map-dashboard.js](../src/domains/stats/sudden-attack/replay/ui/replay-map-dashboard.js)에 있습니다.
 
 ## 화면과 예외 처리
 
@@ -49,7 +49,7 @@ UID·OUID·nexonSN을 같은 값이나 DB 외래 키로 취급하지 않습니�
 
 ## 화면 캡처
 
-최신 운영 원본과 같은 빌드를 로컬에서 실행했습니다. 선수 10명·3라운드·JSON·지도는 모두 문서용 가상 데이터입니다. 실제 경기 위치나 이용자의 플레이를 보여주는 이미지는 아닙니다.
+2026.12.05에 동기화한 공개판 빌드를 로컬에서 실행했습니다. 선수 10명·3라운드·JSON·지도는 모두 문서용 가상 데이터입니다. 실제 경기 위치나 이용자의 플레이를 보여주는 이미지는 아닙니다.
 
 ### PC · 1280×720
 
@@ -71,4 +71,4 @@ UID·OUID·nexonSN을 같은 값이나 DB 외래 키로 취급하지 않습니�
 python docs/diagrams/render_diagrams.py --integration-only
 ```
 
-PC·모바일 캡처는 운영 원본의 `scripts/capture-replay-integration.mjs`와 가상 지도 fixture로 생성했습니다. 공개 스냅샷의 기존 화면 캡처 명령은 [화면 캡처 안내](images/README.md)를 따릅니다. 원본 스크립트의 통합 진입 동작은 12월 3일 공개 코드에는 포함되지 않습니다.
+PC·모바일 캡처는 이 저장소의 [capture-replay-integration.mjs](../scripts/capture-replay-integration.mjs)와 [가상 지도 fixture](../scripts/fixtures/replay-docs-map.svg)로 생성합니다. 먼저 `npm run build`를 실행하고, 다른 4173 서버를 종료한 뒤 `node scripts/capture-replay-integration.mjs`를 실행합니다. 기존 화면 촬영은 [캡처 안내](images/README.md)를 따릅니다.

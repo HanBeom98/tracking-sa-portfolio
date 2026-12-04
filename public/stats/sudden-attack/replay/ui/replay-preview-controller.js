@@ -1,5 +1,5 @@
 import { isLocalCoachingTest } from '../domain/replay-local-mode.js?v=761b6d62adab';
-import { resolvePlaybackReviewTarget } from '../domain/replay-playback.js?v=bc9d6a4e5b8c';
+import { resolvePlaybackReviewTarget } from '../domain/replay-playback.js?v=53e10d781d2a';
 
 // Explicit local opt-in only. The controller owns subscriptions, request history
 // and scene references for its page lifetime, never the production free path.

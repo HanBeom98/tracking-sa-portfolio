@@ -10,7 +10,7 @@ import { initSaPageRuntime } from './ui/runtime/sa-page-runtime.js?v=fdb03aab399
 import { createViewRequestTracker } from './ui/runtime/view-request-tracker.js?v=aaecae213a30';
 import { updateSwrUI, saveSearch, renderRecentSearches, renderFavoriteSearches, toggleFavoriteSearch, isFavoriteSearch, renderFavoriteSearchButton, clearRecentSearches, removeFavoriteSearch } from './ui/utils/ui-helpers.js?v=aa6fb8c07fa4';
 
-import './ui/components/register-league.js?v=20461ede0b01';
+import './ui/components/register-league.js?v=a97fe9d86d36';
 
 const { crewRepo, repository, service, pageUseCases } = createSaApplication();
 

@@ -165,6 +165,8 @@ export function createPublicMatchHistory({
     `;
     const matchList = historySection.querySelector('sa-match-list');
     matchList.remotePagination = true;
+    matchList.subjectNickname = profile?.player?.nickname || '';
+    matchList.replayDisabled = Boolean(profile?.comparisonPending);
     matchList.matchRecords = matchHistory.matches.map((match) => ({
       ...match,
       context: 'public'

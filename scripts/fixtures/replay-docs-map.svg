@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+  <defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#30465c" stroke-width="1"/></pattern></defs>
+  <rect width="1000" height="1000" fill="#0d1c2d"/>
+  <rect width="1000" height="1000" fill="url(#grid)"/>
+  <g fill="#193e4c" stroke="#78b9be" stroke-width="8" stroke-linejoin="round">
+    <path d="M100 140H370V250H630V140H900V390H750V590H900V860H630V720H370V860H100V610H240V390H100Z"/>
+    <rect x="340" y="360" width="320" height="280" fill="#0d1c2d"/>
+  </g>
+  <g fill="#76dae0" font-family="sans-serif" font-size="32" text-anchor="middle">
+    <text x="235" y="300">A</text><text x="770" y="770">B</text>
+  </g>
+  <text x="500" y="960" fill="#a0b3c8" font-family="sans-serif" font-size="22" text-anchor="middle">DOCUMENTATION FIXTURE · SYNTHETIC MAP</text>
+</svg>

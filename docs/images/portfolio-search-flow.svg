@@ -3,7 +3,7 @@
 <text x="60" y="56.79" fill="#087F79" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="17" font-weight="700">TRACKINGSA   /   03  USER FLOW</text>
 <text x="60" y="124.41" fill="#16283F" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="43" font-weight="700">전적 검색에서 비교·공유까지</text>
 <text x="60" y="175.27" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="21" font-weight="400">검색 결과를 확인한 뒤 비교·공유·즐겨찾기를 선택할 수 있습니다.</text>
-<text x="60" y="998.92" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="16" font-weight="400">TrackingSA  ·  코드 기준 c2aeae747  ·  2026.12.03</text>
+<text x="60" y="998.92" fill="#52657B" font-family="Malgun Gothic,Noto Sans CJK KR,sans-serif" font-size="16" font-weight="400">TrackingSA  ·  코드 기준 128207d41  ·  공개 동기화 2026.12.05</text>
 <polyline points="320,355 360,355" fill="none" stroke="#245EDB" stroke-width="3" stroke-linejoin="round"/>
 <polygon points="360,355 349.3560609266486,360.5413501064978 349.3560609266486,349.4586498935022" fill="#245EDB"/>
 <polyline points="620,355 660,355" fill="none" stroke="#245EDB" stroke-width="3" stroke-linejoin="round"/>

@@ -8,10 +8,10 @@
 
 ## 먼저 읽을 문서
 
-### 공개 포트폴리오 안내 · 2026.12.03
+### 공개 포트폴리오 안내 · 2026.12.05
 
 - [구조·데이터 모델·유저 플로우](portfolio-system-design.md): 원본 코드에 근거한 그림 4종
-- [리플레이 통합 구조·화면](replay-integration-design.md): 12월 4일 운영 후속 변경, 공식 iframe·기기 내 분석·DB/API 경계, PC·모바일 가상 화면
+- [리플레이 통합 구조·화면](replay-integration-design.md): 12월 5일 공개 코드에도 반영한 공식 iframe·기기 내 분석·DB/API 경계, PC·모바일 가상 화면
 - [핵심 API 명세](portfolio-api.md): 요청·응답·인증·캐시·실패 처리와 Firebase SDK 계약
 - [문제 해결 사례](portfolio-case-studies.md), [공개판 범위](portfolio-snapshot.md), [공개판 검증 기록](portfolio-verification.md)
 

@@ -1,0 +1,128 @@
+.public-match-replay-entry{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:12px 0;padding:16px;border:1px solid var(--sa-line-soft);border-radius:12px;background:var(--bg-card)}
+.public-match-replay-entry strong{display:block;color:var(--sa-text-strong);font-size:16px}
+.public-match-replay-entry p{margin:5px 0 0;color:var(--text-dim);font-size:14px;line-height:1.6}
+.public-match-replay-button,.search-replay-toolbar button,.search-replay-toolbar a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid var(--sa-line-strong);border-radius:10px;background:var(--bg-card);color:var(--sa-text-strong);font:inherit;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer}
+.public-match-replay-button{flex-shrink:0;border-color:var(--primary);background:var(--primary);color:#fff}
+.public-match-replay-button:disabled{opacity:.6;cursor:wait}
+.public-match-replay-button:focus-visible,.search-replay-toolbar button:focus-visible,.search-replay-toolbar a:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.search-replay-workspace{scroll-margin-top:calc(var(--header-h,70px) + 120px);min-width:0}
+.search-replay-workspace[hidden]{display:none}
+/* Short download/analysis views can clamp scrollY to zero. Keep their search
+   controls compact regardless of scroll, without moving the record-list slot. */
+.sa-home-shell:has(.sa-results-replay) #publicSearchSlot{height:62px!important}
+.sa-results-replay>.sa-results-attribution{display:none}
+.search-replay-toolbar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 0;border-bottom:1px solid var(--sa-line-soft)}
+.search-replay-toolbar h2{margin:0;color:var(--sa-text-strong);font-size:clamp(20px,3vw,28px);overflow-wrap:anywhere}
+.search-replay-toolbar p{margin:8px 0 0;color:var(--text-dim);font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.search-replay-actions{display:flex;flex-wrap:wrap;gap:8px;flex-shrink:0}
+.search-replay-status{color:var(--text-dim);font-size:14px;line-height:1.65}
+.search-replay-status[role=alert]{color:var(--red)}
+.search-replay-modes{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.search-replay-modes[hidden]{display:none}
+.search-replay-modes button{min-height:44px;padding:10px 16px;border:1px solid var(--sa-line-strong);border-radius:10px;background:var(--bg-card);color:var(--sa-text-strong);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.search-replay-modes button[aria-pressed=true]{border-color:var(--primary);background:var(--primary);color:#fff}
+.search-replay-modes button:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
+.search-replay-note{color:var(--text-dim);font-size:14px;line-height:1.7}
+.search-replay-note a{color:var(--primary);text-decoration:underline}
+/* replayM positions players using window.innerWidth. Its desktop layout instead
+   shrinks the map to the frame height, so keep the child in the mobile branch.
+   Hide the official results below the map/controls and render ours separately.
+   scrolling=no keeps the child's coordinate width equal to the map width. */
+/* The current official mobile layout is map + 883px, centered in its window.
+   Keeping a map + 1000px child avoids its internal scrollbar; crop the 58.5px
+   centering gap and stop after its 70px header, map and 40px round controls. */
+[data-search-replay-frame]{position:relative;container-type:inline-size;width:100%;max-width:960px;margin-inline:auto;overflow:clip;border:1px solid var(--sa-line-soft);border-radius:12px;background:#111}
+/* Keep a one-pixel guard against fractional rounding exposing the records. */
+[data-search-replay-frame]::before{content:"";display:block;padding-top:calc(100% + 109px)}
+[data-search-replay-frame] iframe{position:absolute;top:-58.5px;left:0;display:block;width:100%;height:calc(100cqw + 1000px);border:0;background:#111}
+/* Show just the 45px official file-controls row with 10px above and below.
+   Its bottom is 58.5px centering + 110px body padding + 20px margin from
+   the child's bottom. Keep the child size and session unchanged. */
+[data-search-replay-frame][data-download-open="true"]::before{padding-top:65px}
+[data-search-replay-frame][data-download-open="true"] iframe{top:auto;bottom:-178.5px}
+[data-search-replay-download][aria-expanded="true"]{border-color:var(--primary);color:var(--primary)}
+[data-search-replay-download-hint]{color:var(--sa-text-strong);font-weight:700}
+[data-search-replay-result]{margin-top:28px;min-width:0}
+[data-search-replay-result][hidden]{display:none}
+.replay-final-heading h2{margin:0 0 6px;color:var(--sa-text-strong);font-size:22px}
+.replay-final-heading p,.replay-final-chart>p{color:var(--text-dim);font-size:13px;line-height:1.6}
+.replay-final-chart{margin-top:18px;padding:20px;border:1px solid var(--sa-line-soft);border-radius:12px;background:var(--bg-card)}
+.replay-final-chart h3{margin:0;color:var(--sa-text-strong);font-size:17px}
+.replay-final-bars{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
+.replay-final-bars li{display:grid;grid-template-columns:minmax(90px,180px) minmax(0,1fr) 64px;gap:12px;align-items:center;color:var(--sa-text-strong);font-size:13px}
+.replay-final-bars .replay-final-name{min-width:0;overflow-wrap:anywhere}
+.replay-final-bars [data-subject=true] .replay-final-name{font-weight:800;color:var(--primary)}
+.replay-final-bar{height:12px;border-radius:6px;background:var(--sa-surface-4);overflow:hidden}
+.replay-final-bar i{display:block;height:100%;background:var(--primary)}
+.replay-final-bars [data-team="1"] .replay-final-bar i{background:var(--red)}
+.replay-final-bars [data-team="2"] .replay-final-bar i{background:var(--text-dim)}
+.replay-final-bars strong{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.replay-final-chart{padding:15px}.replay-final-bars li{grid-template-columns:minmax(80px,1fr) minmax(0,1.2fr) 52px;gap:8px;font-size:12px}}
+#searchReplayWorkspace .replay-shell{width:100%;padding:12px 0 40px}
+#searchReplayWorkspace .replay-hero,#searchReplayWorkspace .replay-modes,#searchReplayWorkspace .replay-assistance{display:none}
+#searchReplayWorkspace .upload-card{margin-top:0;grid-template-columns:minmax(0,1fr)}
+#searchReplayWorkspace .upload-card>.section-heading{display:none}
+#searchReplayWorkspace #playerStep{scroll-margin-top:calc(var(--header-h,70px) + 80px);scroll-margin-bottom:16px}
+#searchReplayWorkspace .replay-file-tools[data-analyzed]>summary{display:list-item;min-height:44px;padding:10px 14px;border:1px solid var(--sa-line-soft);border-radius:10px;color:var(--sa-text-strong);font-size:13px;font-weight:700;cursor:pointer}
+#searchReplayWorkspace .tracked-replay-heading{display:none}
+.search-replay-actions :is(button,a){white-space:nowrap}
+@media(max-width:640px){.public-match-replay-entry,.search-replay-toolbar{align-items:stretch;flex-direction:column}.public-match-replay-button{width:100%}.search-replay-actions{display:grid;grid-template-columns:1fr 1fr}.search-replay-toolbar button,.search-replay-toolbar a{padding-inline:10px}}
+
+/* Keep the official child unscaled: its actual width is the map coordinate width. */
+.search-replay-workspace[data-replay-view="official"]{scroll-margin-top:calc(var(--header-h,70px) + 90px)}
+.search-replay-workspace .search-replay-toolbar{padding:8px 0;align-items:center;gap:12px}
+.search-replay-workspace .search-replay-toolbar h2{font-size:20px;line-height:1.3}
+.search-replay-workspace .search-replay-toolbar p{margin:4px 0 0;font-size:12px;line-height:1.5}
+.search-replay-workspace .search-replay-actions :is(button,a){min-height:36px;padding:6px 10px;font-size:12px}
+.search-replay-workspace .search-replay-modes{margin:8px 0}
+.search-replay-workspace .search-replay-modes button{min-height:36px;padding:6px 12px;font-size:13px}
+[data-replay-view="official"] .search-replay-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.search-replay-stage{--official-map-size:clamp(240px,calc(100svh - 410px),600px);display:grid;grid-template-columns:minmax(0,var(--official-map-size)) minmax(0,1fr);gap:18px;align-items:start}
+.search-replay-stage [data-search-replay-frame]{margin:0;max-width:100%}
+.search-replay-stage [data-search-replay-result]{margin:0}
+#searchReplayOfficial .replay-final-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+#searchReplayOfficial .replay-final-heading h2{font-size:17px;margin:0}
+#searchReplayOfficial .replay-final-heading p{font-size:11px;margin:0}
+#searchReplayOfficial .public-scoreboard{margin:0}
+#searchReplayOfficial .public-score-hero{display:none}
+#searchReplayOfficial .public-score-map-image,#searchReplayOfficial .public-score-map-shade{display:none}
+#searchReplayOfficial .public-score-map-copy p{margin:0;font-size:11px}
+#searchReplayOfficial .public-score-map-copy h3{font-size:16px;margin:2px 0}
+#searchReplayOfficial .public-score-map-copy time{font-size:11px}
+#searchReplayOfficial .public-score-result strong{font-size:18px}
+#searchReplayOfficial .public-score-result span{font-size:11px}
+#searchReplayOfficial .public-score-body{padding:0 8px 8px}
+#searchReplayOfficial .public-score-subject{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:7px 0;gap:8px;margin:0}
+#searchReplayOfficial .public-score-subject :is(span,.public-score-subject-name>span){font-size:11px}
+#searchReplayOfficial .public-score-subject strong{font-size:16px}
+#searchReplayOfficial .public-score-subject-name,#searchReplayOfficial .public-score-subject-kda{display:flex;align-items:center;gap:6px}
+#searchReplayOfficial .public-score-subject-other{display:none}
+#searchReplayOfficial .public-score-filters{margin:4px 0 8px;gap:5px}
+#searchReplayOfficial .public-score-filters button{min-height:30px;padding:4px 8px;font-size:12px}
+#searchReplayOfficial .scoreboard-teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#searchReplayOfficial .score-team{min-width:0}
+#searchReplayOfficial .score-team h4{font-size:12px;padding:6px;margin:0}
+#searchReplayOfficial .score-team-head,#searchReplayOfficial .public-score-primary{grid-template-columns:minmax(0,1fr) 74px 48px;gap:5px;padding:3px 5px}
+#searchReplayOfficial .score-team-head{padding-right:29px;font-size:11px}
+#searchReplayOfficial .public-score-primary :is(.public-score-kd,.public-score-hs),#searchReplayOfficial .score-team-head :is(.public-score-kd,.public-score-hs){display:none}
+#searchReplayOfficial .score-player{display:grid;grid-template-columns:minmax(0,1fr) 24px;font-size:12px}
+#searchReplayOfficial .score-player .name{min-height:28px;font-size:12px}
+#searchReplayOfficial .score-player .kda,#searchReplayOfficial .public-score-damage{font-size:12px}
+#searchReplayOfficial .public-score-more{display:block;padding:0}
+#searchReplayOfficial .public-score-more>summary{display:flex;align-items:center;justify-content:center;min-height:34px;padding:0;font-size:0;cursor:pointer;list-style:none}
+#searchReplayOfficial .public-score-more>summary>span{font-size:16px}
+#searchReplayOfficial .public-score-more[open]{grid-column:1/-1}
+#searchReplayOfficial .public-score-more>div{display:flex;justify-content:space-between;gap:8px;padding:4px 6px;font-size:12px}
+#searchReplayOfficial .public-score-note{margin:6px 0 0;font-size:11px}
+#searchReplayOfficial .replay-final-chart{margin-top:8px;padding:8px 10px}
+#searchReplayOfficial .replay-final-chart>summary{min-height:28px;cursor:pointer;font-size:13px;font-weight:700;color:var(--sa-text-strong)}
+@media(max-width:900px){
+ .search-replay-stage{grid-template-columns:minmax(0,1fr);gap:14px}
+ .search-replay-stage [data-search-replay-frame]{width:min(100%,var(--official-map-size));margin-inline:auto}
+}
+@media(max-width:640px){
+ .search-replay-workspace .search-replay-toolbar{align-items:stretch}
+ #searchReplayOfficial .scoreboard-teams{grid-template-columns:minmax(0,1fr)}
+ #searchReplayOfficial .score-team-head,#searchReplayOfficial .public-score-primary{grid-template-columns:minmax(0,1fr) 92px 56px}
+}
+@media(pointer:coarse){#searchReplayOfficial .score-player .name,#searchReplayOfficial .public-score-more>summary,#searchReplayOfficial .public-score-filters button,.search-replay-workspace .search-replay-actions :is(button,a),.search-replay-workspace .search-replay-modes button{min-height:44px}}

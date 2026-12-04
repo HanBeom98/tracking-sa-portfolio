@@ -7,6 +7,7 @@ const toggle = document.getElementById('searchToolsToggle');
 const tools = document.getElementById('publicSearchTools');
 const refresh = document.getElementById('refreshBtn');
 const refreshSlot = document.getElementById('compactRefreshSlot');
+const results = document.getElementById('resultsShell');
 
 if (card && shell && toggle && tools && refresh && refreshSlot) {
   const refreshHome = document.createComment('search refresh position');
@@ -62,13 +63,16 @@ if (card && shell && toggle && tools && refresh && refreshSlot) {
     remeasure = false;
     const rect = slot.getBoundingClientRect();
     const top = Number.parseFloat(getComputedStyle(card).top) || 78;
-    const shouldDock = rect.top < top - (docked ? 36 : 52);
+    const replayActive = results?.classList.contains('sa-results-replay');
+    const shouldDock = replayActive || rect.top < top - (docked ? 36 : 52);
     if (!shouldDock) {
       if (docked) undock();
       return;
     }
     if (!docked) {
-      slot.style.height = `${rect.height}px`;
+      // Replay reserves only the compact row in CSS; remember the natural card
+      // height so returning to the record list restores its normal flow slot.
+      slot.style.height = `${replayActive ? card.getBoundingClientRect().height : rect.height}px`;
       docked = true;
       toggle.hidden = false;
       if (tools.contains(document.activeElement)) toggle.focus({ preventScroll: true });
@@ -102,6 +106,7 @@ if (card && shell && toggle && tools && refresh && refreshSlot) {
   }
   const observer = new MutationObserver(schedule);
   observer.observe(shell, { attributes: true, attributeFilter: ['class'] });
+  if (results) observer.observe(results, { attributes: true, attributeFilter: ['class'] });
   toggle.addEventListener('click', toggleTools);
   card.addEventListener('click', action);
   document.addEventListener('pointerdown', outside);

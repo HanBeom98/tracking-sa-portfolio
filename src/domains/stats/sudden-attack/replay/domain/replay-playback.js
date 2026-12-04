@@ -81,17 +81,18 @@ export function buildReplayPlayback(parsed) {
     const alive = new Set(recovered?tracking.initialAliveIds:roster.map(p => p.id)), initial = [0, 1].map(t => roster.filter(p => p.team === t).length);
     let leftIds=recovered?[...tracking.initialLeftIds]:[];
     let pendingIds=recovered?[...tracking.initialPendingIds]:[];
+    let waitingIds=[];
     const trackedStates=new Map(recovered?tracking.transitions.map(t=>[t.timeMs,t]):[]);
     let bomb = 'none';
     const initialScore = [...score], scoreAvailable = scoreKnown;
-    const snapshots = [{ timeMs: 0, aliveIds: [...alive], leftIds:[...leftIds], pendingIds:[...pendingIds], bomb, score: [...score] }];
+    const snapshots = [{ timeMs: 0, aliveIds: [...alive], leftIds:[...leftIds], pendingIds:[...pendingIds], waitingIds:[...waitingIds], bomb, score: [...score] }];
     for (const [timeMs, group] of groups) {
       const kills = group.filter(e => e.type === 'kill'), bombs = group.filter(e => ['plant','explode','defuse','drop'].includes(e.type));
       // Grenades and delayed hit records can credit a dead attacker. Only the
       // victim's recorded death changes survivors; do not infer firing time.
       if(recovered){
         const tracked=trackedStates.get(timeMs);
-        if(tracked){alive.clear();for(const id of tracked.aliveIds)alive.add(id);leftIds=[...tracked.leftIds];pendingIds=[...tracked.pendingIds];}
+        if(tracked){alive.clear();for(const id of tracked.aliveIds)alive.add(id);leftIds=[...tracked.leftIds];pendingIds=[...tracked.pendingIds];waitingIds=[...tracked.waitingIds];}
       }else{
         if (kills.some(e => !alive.has(e.victimId))) { aliveVerified = false; reasons.add('invalid-alive-order'); }
         // Equal-time eliminations are one simultaneous batch, never a made-up order.
@@ -103,12 +104,12 @@ export function buildReplayPlayback(parsed) {
         if (e.type === 'defuse' || e.type === 'explode') { if (bomb !== 'planted') { bombVerified = false; reasons.add('invalid-bomb-order'); } bomb = e.type === 'defuse' ? 'defused' : 'exploded'; }
         if (e.type === 'drop') { if (['none', 'dropped'].includes(bomb)) bomb = 'dropped'; else { bombVerified = false; reasons.add('invalid-bomb-order'); } }
       }
-      snapshots.push({ timeMs, aliveIds: [...alive], leftIds:[...leftIds], pendingIds:[...pendingIds], bomb, score: [...score] });
+      snapshots.push({ timeMs, aliveIds: [...alive], leftIds:[...leftIds], pendingIds:[...pendingIds], waitingIds:[...waitingIds], bomb, score: [...score] });
     }
     if (team(winner)) score[winner] += 1; else scoreKnown = false;
     const endMatchState = roundMatchState ? advanceMatchWinState(roundMatchState, winner) : null;
     if (matchEstimate) { matchState = endMatchState; if (!matchState) ruleKnown = false; }
-    snapshots.push({ timeMs: durationMs, aliveIds: [...alive], leftIds:[...leftIds], pendingIds:[...pendingIds], bomb, score: [...score] });
+    snapshots.push({ timeMs: durationMs, aliveIds: [...alive], leftIds:[...leftIds], pendingIds:[...pendingIds], waitingIds:[...waitingIds], bomb, score: [...score] });
     const indexVerified = aliveVerified && bombVerified && scoreAvailable && team(offense) && initial.every(n => n > 0)
       && (!matchEstimate || !!roundMatchState && !!endMatchState);
     if (matchEstimate && !roundMatchState) reasons.add('unknown-match-rule-state');
@@ -150,6 +151,7 @@ export function getPlaybackFrame(model, elapsedMs, preferredRoundNo = null) {
     alive: round.aliveVerified ? [0, 1].map(t => round.roster.filter(p => p.team === t && state.aliveIds.includes(p.id)).length) : null,
     aliveIds: round.aliveVerified ? state.aliveIds : null, leftIds:round.aliveVerified?state.leftIds:[], bomb: round.bombVerified ? state.bomb : 'unknown',
     pendingIds:round.aliveVerified?state.pendingIds:[],
+    waitingIds:round.aliveVerified?state.waitingIds:[],
     phase: state.phase, indexA: state.indexA, events: visibleEvents.events, eventCount: visibleEvents.count,
     finished: timeMs === model.durationMs };
 }

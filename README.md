@@ -8,15 +8,15 @@
 
 전적을 보고 나면 그 경기에서 어떤 일이 있었는지도 확인하고 싶었습니다. 처음에는 전적 검색과 JSON 분석을 따로 만들었지만, 경기 하나를 복기하려고 화면을 옮기고 파일과 선수를 다시 고르는 과정이 길었습니다. 이동을 줄이고 검색한 경기와 선수를 유지한 채 재생과 분석을 볼 수 있도록 고쳐 왔습니다.
 
-이 저장소는 **2026.12.03 코드 스냅샷**입니다. 아래 리플레이 통합 사례는 **운영 서비스의 2026.12.04 후속 변경**으로 구분했습니다. 공개 코드의 원본 기준과 예시 설정은 [공개 범위](docs/portfolio-snapshot.md), 이 저장소에서 실행한 검사는 [검증 기록](docs/portfolio-verification.md)에 정리했습니다.
+이 저장소는 **운영 원본 `128207d41`까지의 기능을 2026.12.05에 공개용으로 동기화한 코드**입니다. 전적검색 안의 공식 재생·JSON 분석 연결과 자체 지도·그래프 통합도 포함합니다. 공개 코드의 원본 기준과 예시 설정은 [공개 범위](docs/portfolio-snapshot.md), 이 저장소에서 실행한 검사는 [검증 기록](docs/portfolio-verification.md)에 정리했습니다.
 
 ![홈 화면: 전적 검색과 JSON 리플레이 분석 시작](docs/images/current-home.png)
 
 ## 최근 운영에서 바꾼 부분: 검색에서 경기 복기까지
 
-*운영 서비스 · 2026.12.04 반영. 이 절의 통합 구현은 위 공개 코드 스냅샷 이후 변경입니다.*
+*운영 서비스에는 2026.12.04 반영했고, 공개 코드에는 2026.12.05에 포함했습니다.*
 
-![운영 원본의 리플레이 통합 화면: 선수·지도·경기는 문서용 가상 데이터](docs/images/runtime-replay-desktop.png)
+![공개 코드의 리플레이 통합 화면: 선수·지도·경기는 문서용 가상 데이터](docs/images/runtime-replay-desktop.png)
 
 [모바일 화면](docs/images/runtime-replay-mobile.png) · [통합 구조도·DB/API 경계·화면 설명](docs/replay-integration-design.md)
 
@@ -38,7 +38,7 @@ PC는 지도·그래프·기록을 나란히 배치하고 모바일은 지도와
 
 실제 파일을 넣고 끝까지 사용해 보면서 발견한 문제입니다. 분석 내부의 `#구간` 링크가 `popstate`를 발생시켜 검색 화면 복원 코드까지 실행됐습니다. 포함된 분석 화면의 구간 이동은 URL을 바꾸지 않고 해당 위치로 스크롤하도록 수정했습니다. 수정 전 실패하는 PC·모바일 검사를 만들고 통과 여부를 확인했습니다.
 
-전체 단위 테스트 1,414개와 관련 브라우저 검사 41개는 **운영 원본의 이번 수정에서 실행한 결과**입니다. 공식 재생·다운로드와 실제 JSON의 자동 분석을 운영 브라우저에서 확인했고, 후속 구간 이동 수정은 회귀 검사·배포 검사와 운영 파일 대조로 확인했습니다.
+운영 원본에서는 전체 단위 1,414개와 관련 브라우저 41개를 검사했습니다. 이번 공개판에서도 별도로 단위·Python·검색/재생 회귀와 가상 JSON의 통합 화면을 확인했습니다. 공개판의 실행 결과는 [검증 기록](docs/portfolio-verification.md)에 구분했습니다. 실제 JSON을 사용한 운영 브라우저 확인과 공개판의 가상 데이터 검사를 같은 실행으로 합산하지 않습니다.
 
 ## 공개 코드에 반영된 개선
 
@@ -70,7 +70,7 @@ PC는 지도·그래프·기록을 나란히 배치하고 모바일은 지도와
 
 ![시스템 아키텍처](docs/images/portfolio-architecture.png)
 
-이 그림은 공개 코드 스냅샷의 기본 구조입니다. 운영 서비스에 추가한 공식 재생·파일 선택·자체 분석 연결은 [리플레이 통합 구조도](docs/replay-integration-design.md#구조와-데이터-이동)로 따로 정리했습니다.
+이 그림은 공개 코드의 기본 구조입니다. 공식 재생·파일 선택·자체 분석 연결은 [리플레이 통합 구조도](docs/replay-integration-design.md#구조와-데이터-이동)로 따로 정리했습니다.
 
 전적 API 키는 서버 프록시에 두고, 리플레이 기본 계산은 브라우저에서 수행합니다. 회원·게시판·크루 데이터는 Firebase SDK와 보안 규칙으로 관리합니다.
 
@@ -95,7 +95,9 @@ PC는 지도·그래프·기록을 나란히 배치하고 모바일은 지도와
 | 경기 상세·성과 강조 | [경기 목록](src/domains/stats/sudden-attack/ui/components/match-list.js) | [실제 화면 검사](tests/e2e/public-match-list.spec.js) |
 | VS 상태 복원 | [공개 결과 뷰](src/domains/stats/sudden-attack/ui/runtime/public-search-view.js) | [검색·비교 흐름](tests/e2e/public-search-flow.spec.js) |
 | 크루 경기 판정 | [공통 규칙](src/domains/stats/sudden-attack/domain/match.js) | [판정 검사](tests/unit/sa-crew-match-threshold.test.js) |
-| 리플레이 | [계산·검증](src/domains/stats/sudden-attack/replay/domain/) | [비교 검사](tests/unit/replay-comparison.test.js) |
+| 리플레이 연결 | [검색 안의 진입점](src/domains/stats/sudden-attack/ui/runtime/public-replay-entry.js) | [실제 화면 흐름](tests/e2e/public-search-flow.spec.js) |
+| 지도·상태 | [좌표와 효과 계산](src/domains/stats/sudden-attack/replay/domain/replay-spatial.js) | [좌표·방향·사망·역탐색 검사](tests/unit/replay-spatial.test.js) |
+| 여러 경기 비교 | [비교 계산](src/domains/stats/sudden-attack/replay/domain/replay-comparison.js) | [비교 검사](tests/unit/replay-comparison.test.js) |
 
 ## 로컬에서 실행하기
 
@@ -118,13 +120,13 @@ python -m http.server 4173 --directory public
 
 ## 화면
 
-전적·VS·경기 상세·리플레이 요약·도감은 2026.12.03 공개 스냅샷의 로컬 화면입니다. 지도·그래프 통합 화면은 12월 4일 운영 원본의 로컬 빌드에서 추가했습니다. 모든 경기·선수는 가상 데이터이며 통합 화면의 지도도 가상 SVG입니다.
+전적·VS·경기 상세·리플레이 요약·도감은 2026.12.03 공개 스냅샷의 로컬 화면입니다. 지도·그래프 통합 화면은 12월 5일 동기화한 공개판의 로컬 빌드에서 다시 촬영했습니다. 모든 경기·선수는 가상 데이터이며 통합 화면의 지도도 가상 SVG입니다.
 
 | 전적 요약·추이 | VS 비교 |
 | --- | --- |
 | ![가상 선수의 전적 요약](docs/images/current-stats.png) | ![가상 선수 VS 비교](docs/images/current-vs.png) |
 
-| 경기 상세·킬뎃 강조 · 12/3 | 지도·그래프 통합 · 12/4 |
+| 경기 상세·킬뎃 강조 · 12/3 | 지도·그래프 통합 · 12/5 |
 | --- | --- |
 | ![70퍼센트 킬뎃을 강조한 경기 상세](docs/images/current-match.png) | ![가상 지도의 위치·그래프·현재 기록을 함께 보는 리플레이](docs/images/runtime-replay-desktop.png) |
 
@@ -132,4 +134,4 @@ python -m http.server 4173 --directory public
 | --- | --- |
 | ![샘플 리플레이 요약](docs/images/current-replay.png) | ![마이건2 도감](docs/images/current-mygun2.png) |
 
-화면을 수정하면 `npm run build`, `npm run docs:screenshots`로 스크린샷을 다시 만들 수 있습니다. 자세한 방법은 [화면 캡처 안내](docs/images/README.md)에 정리했습니다. [기술 문서 목차](docs/README.md) · [연결 문서 검수 기록](docs/documentation-audit-2026-12-04.md)도 함께 볼 수 있습니다.
+화면을 수정하면 `npm run build`, `npm run docs:screenshots`로 기존 스크린샷을 만들고, `node scripts/capture-replay-integration.mjs`로 지도·그래프 통합 화면을 다시 촬영할 수 있습니다. 자세한 방법은 [화면 캡처 안내](docs/images/README.md)에 정리했습니다. [기술 문서 목차](docs/README.md) · [연결 문서 검수 기록](docs/documentation-audit-2026-12-04.md)도 함께 볼 수 있습니다.

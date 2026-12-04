@@ -1,19 +1,22 @@
 import { analyzeReplay, getDetailAnalysis, getKeyMoments, getReplayPlayers, parseReplayText, validateReplayFile } from './domain/replay-analyzer.js?v=5f9d9c6fc575';
 import { NexonApiClient } from '../infra/nexon-api-client.js?v=fd081f3afc3b';
-import { buildReplayPlayback } from './domain/replay-playback.js?v=bc9d6a4e5b8c';
-import { mountReplayPlayback } from './ui/replay-playback.js?v=66338ab313fe';
+import { buildReplayPlayback } from './domain/replay-playback.js?v=53e10d781d2a';
+import { mountReplayPlayback } from './ui/replay-playback.js?v=34e66acebbf0';
+import { buildReplaySpatial } from './domain/replay-spatial.js?v=5c891f90de87';
+import { mountReplayMapDashboard } from './ui/replay-map-dashboard.js?v=d2a7906d2822';
 import { createLazyReplayComparison } from './ui/replay-lazy-comparison.js?v=caa5127d0c52';
-import { renderReplayResults, renderReplayPlayerOptions, renderReplayDetail } from './ui/replay-results-view.js?v=edf2060c6e6a';
+import { renderReplayResults, renderReplayPlayerOptions, renderReplayDetail } from './ui/replay-results-view.js?v=b1a0e99a9330';
 import { mountReplayWorkspace } from './ui/replay-workspace.js?v=1d4f0f71fcf3';
 import { createReplayWorkspaceSession } from './application/replay-workspace-session.js?v=fb2a3da34c64';
-import { createReplayForecastController } from './ui/replay-forecast-controller.js?v=f84f05bf2f48';
-import { createReplayOutputController } from './ui/replay-output-controller.js?v=42134d7be0b3';
-import { createReplayPreviewController } from './ui/replay-preview-controller.js?v=b878c2a04403';
+import { createReplayForecastController } from './ui/replay-forecast-controller.js?v=289a567924dc';
+import { createReplayOutputController } from './ui/replay-output-controller.js?v=b0e439d33a34';
+import { createReplayPreviewController } from './ui/replay-preview-controller.js?v=11cfa81a8084';
+import { assertReplayMatchContext } from './domain/replay-entry-context.js?v=6b711d2ab95f';
 
 const $ = (selector) => document.querySelector(selector);
 const el = { drop: $('#replayDropzone'), file: $('#replayFile'), status: $('#replayFileStatus'), name: $('#replaySelectedFileName'),
   privacy: $('#localPrivacyState'), step: $('#playerStep'), player: $('#replayPlayer'), category: $('#replayCategory'),
-  analyze: $('#analyzeReplayButton'), reset: $('#resetReplayButton'), results: $('#replayResults'), detail: $('#replayDetail') };
+  analyze: $('#analyzeReplayButton'), reset: $('#resetReplayButton'), results: $('#replayResults'), detail: $('#replayDetail'), fileTools: $('#replayFileTools') };
 const session = createReplayWorkspaceSession();
 let playback = null;
 const currentAnalysis = () => session.currentAnalysis(el.player.value);
@@ -37,8 +40,11 @@ globalThis.addEventListener('pagehide', event => {
 });
 const messages = { FILE_REQUIRED: '분석할 파일을 선택해 주세요.', JSON_ONLY: 'JSON 파일만 사용할 수 있습니다.',
   FILE_TOO_LARGE: '파일이 너무 큽니다. 최대 2MB까지 분석할 수 있습니다.', EMPTY_FILE: '빈 파일입니다.',
-  INVALID_JSON: 'JSON 형식을 읽을 수 없습니다.', UNSUPPORTED_REPLAY: '지원하는 병영수첩 리플레이 형식이 아닙니다.', PLAYER_NOT_FOUND: '플레이어를 찾을 수 없습니다.' };
-const requestedNickname = new URLSearchParams(location.search).get('nickname')?.trim().toLocaleLowerCase('ko-KR') || '';
+  INVALID_JSON: 'JSON 형식을 읽을 수 없습니다.', UNSUPPORTED_REPLAY: '지원하는 병영수첩 리플레이 형식이 아닙니다.', PLAYER_NOT_FOUND: '플레이어를 찾을 수 없습니다.',
+  REPLAY_MATCH_MISMATCH: '선택한 경기와 다른 리플레이입니다. 이 경기의 JSON 파일을 선택해 주세요.',
+  REPLAY_MATCH_UNVERIFIABLE: '파일의 경기 번호를 정확히 확인할 수 없습니다. 병영수첩에서 받은 원래 파일명(경기번호.json)을 유지하거나 별도 분석실을 이용해 주세요.' };
+let requestedNickname = new URLSearchParams(location.search).get('nickname')?.trim().toLocaleLowerCase('ko-KR') || '';
+let requestedMatchId = '';
 
 function status(text, tone = '') {
   el.status.textContent = text;
@@ -68,6 +74,7 @@ function showPlayerNextStep() {
 function clearPlayback() { playback?.dispose(); playback = null; el.results.querySelector('#replayPlayback')?.remove(); }
 function clearResults() {
   session.clearAnalysis(); outputs.clear(); clearPlayback(); previews.clear();
+  if (el.fileTools) { el.fileTools.open = true; delete el.fileTools.dataset.analyzed; }
   el.results.classList.add('hidden'); el.detail.classList.add('hidden');
 }
 function canAnalyze() { return session.canAnalyze(el.player.value); }
@@ -86,19 +93,23 @@ async function load(file, { sample = false } = {}) {
   let parsed;
   try {
     validateReplayFile(file); status('파일 구조를 확인하고 있습니다…');
-    parsed = parseReplayText(await file.text());
+    const text = await file.text();
+    parsed = parseReplayText(text);
     if (!session.isLoadCurrent(requestId)) return;
+    const identity = !sample && assertReplayMatchContext(text, parsed, requestedMatchId, file.name);
     session.acceptReplay(requestId, parsed);
     const players = getReplayPlayers(parsed);
     setHelpExpanded(false);
     el.player.innerHTML = renderReplayPlayerOptions(players, Number(parsed.replay_info.replayMatchSummaryInfo.winTeam));
-    const requestedPlayer = players.find(player => player.nickName.toLocaleLowerCase('ko-KR') === requestedNickname);
+    const requestedPlayers = players.filter(player => player.nickName.toLocaleLowerCase('ko-KR') === requestedNickname);
+    const requestedPlayer = requestedPlayers.length === 1 ? requestedPlayers[0] : null;
+    const autoAnalyze = Boolean(identity && requestedPlayer);
     el.player.value = requestedPlayer?.nexonSN || '';
     showFileSelection('ready', file);
     showPlayerNextStep();
     el.step.classList.remove('hidden');
     el.analyze.disabled = !canAnalyze();
-    if (!$('#replaySinglePanel').hidden) el.player.focus({ preventScroll: true });
+    if (!$('#replaySinglePanel').hidden && !autoAnalyze) el.player.focus({ preventScroll: true });
     if (sample) {
       forecast.setSample();
       el.category.options[0].textContent = '샘플 · 전력 조회 없음';
@@ -107,14 +118,19 @@ async function load(file, { sample = false } = {}) {
       return parsed;
     }
     el.privacy.textContent = '리플레이 파일은 기기 안에서만 처리합니다. 경기 ID와 닉네임을 넥슨 OpenAPI 조회에 사용하며 결과는 브라우저 메모리에만 보관합니다.';
+    if (identity?.restoredFromFilename) el.privacy.textContent += ' 공식 파일 본문의 경기 번호가 반올림되어 원래 파일명으로 경기 번호를 연결했습니다. 파일명을 변경하지 않은 원본을 사용해 주세요.';
     const forecastWindow = forecast.configureWindow(parsed);
     if (!forecastWindow.eligible) {
       el.category.options[0].textContent = forecastWindow.reason === 'expired' ? '7일 초과 · 전력 비교 제외' : '날짜 확인 불가 · 전력 비교 제외';
       status(forecast.message());
-      return parsed;
+    } else {
+      forecast.startResolving();
+      status(`${file.name} · ${players.length}명의 플레이어를 찾았습니다. 기본 분석은 바로 사용할 수 있습니다.`,'success');
     }
-    forecast.startResolving();
-    status(`${file.name} · ${players.length}명의 플레이어를 찾았습니다. 기본 분석은 바로 사용할 수 있습니다.`,'success');
+    // Basic local analysis does not wait for optional OpenAPI type resolution.
+    if (autoAnalyze && session.isLoadCurrent(requestId) && !$('#replaySinglePanel').hidden
+      && el.step.getClientRects().length) el.analyze.click();
+    if (!forecastWindow.eligible) return parsed;
   } catch (error) {
     if (!session.isLoadCurrent(requestId)) return;
     session.failLoad(requestId);
@@ -135,14 +151,34 @@ async function load(file, { sample = false } = {}) {
 
 function render(a) {
   outputs.clear(); clearPlayback(); previews.clearReview();
+  if (requestedMatchId && el.fileTools) { el.fileTools.dataset.analyzed = 'true'; el.fileTools.open = false; }
   const playbackModel = buildReplayPlayback(session.replay);
-  el.results.innerHTML = renderReplayResults(a, playbackModel, { sourceLabel: el.name.textContent });
+  const spatialModel = playbackModel.status === 'ready' ? buildReplaySpatial(session.replay) : null;
+  el.results.innerHTML = renderReplayResults(a, playbackModel, { sourceLabel: el.name.textContent,
+    mapPlayback: Boolean(spatialModel), playbackFirst: Boolean(spatialModel && requestedMatchId) });
   el.results.classList.remove('hidden');
-  playback = mountReplayPlayback(el.results.querySelector('#replayPlayback'), playbackModel);
+  playback = spatialModel
+    ? mountReplayMapDashboard(el.results.querySelector('[data-replay-map-dashboard]'), session.replay,
+      { playerId: a.player.nexonSN, playbackModel, spatialModel, isSample: a.isSample })
+    : mountReplayPlayback(el.results.querySelector('#replayPlayback'), playbackModel);
   void previews.show(a, playbackModel);
   if (!$('#replaySinglePanel').hidden) {
     el.results.focus({ preventScroll: true });
-    el.results.scrollIntoView({ behavior: scrollBehavior });
+    const stage = requestedMatchId && el.results.querySelector('.tracked-replay-grid');
+    const reveal = () => {
+      if (!el.results.isConnected || el.results.classList.contains('hidden') || !el.results.getClientRects().length
+        || stage && !stage.isConnected) return;
+      (stage ? el.results.querySelector('#replayPlayback') : el.results).focus({ preventScroll: true });
+      (stage || el.results).scrollIntoView({ behavior: scrollBehavior, block: 'start' });
+    };
+    const style = stage && document.querySelector('link[data-replay-map-dashboard-style]');
+    if (style && !style.sheet) {
+      const settled = () => {
+        style.removeEventListener('load', settled); style.removeEventListener('error', settled); reveal();
+      };
+      style.addEventListener('load', settled, { once: true });
+      style.addEventListener('error', settled, { once: true });
+    } else reveal();
   }
 }
 function detail(type) {
@@ -180,7 +216,7 @@ function jumpToMoment(index) {
   const moment = getKeyMoments(analysis)[index];
   if (!moment) return;
   if (!playback?.seekToMoment(moment, analysis.player.nexonSN)) { jumpToRound(moment.round); return; }
-  const panel = el.results.querySelector('#replayPlayback');
+  const panel = el.results.querySelector('[data-replay-map-dashboard]') || el.results.querySelector('#replayPlayback');
   panel.focus({ preventScroll: true });
   panel.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
 }
@@ -256,7 +292,21 @@ export function openReplayFiles(files) {
     void load(selected[0]);
   }
 }
-export function pauseReplayPlayback() { outputs.closeShare(); playback?.pause(); }
+export function setReplayContext({ nickname = '', matchId = '' } = {}) {
+  el.reset.click();
+  requestedNickname = String(nickname).trim().toLocaleLowerCase('ko-KR');
+  requestedMatchId = String(matchId);
+  selectMode('single');
+  if (requestedMatchId) {
+    $('#uploadTitle').textContent = '이 경기 리플레이 연결';
+    $('#uploadTitle').nextElementSibling.textContent = '이 경기의 JSON을 선택하면 경기와 검색한 선수를 확인해 바로 분석합니다.';
+    status('선택한 경기의 JSON 파일을 선택해 주세요.');
+  }
+}
+export function pauseReplayPlayback() {
+  session.cancelLoad(); session.cancelSample(); forecast.invalidate();
+  outputs.closeShare(); playback?.pause();
+}
 
 document.querySelectorAll('[data-replay-sample]').forEach(button => button.addEventListener('click', () => { void trySample(button.dataset.replaySample); }));
 document.querySelectorAll('[data-replay-mode]').forEach(button => button.addEventListener('click', () => { session.cancelSample(); }));

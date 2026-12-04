@@ -31,6 +31,8 @@
 
     <section id="replaySinglePanel" role="tabpanel" aria-labelledby="replaySingleTab">
     <p id="replaySampleNotice" class="sample-notice" role="status" hidden>샘플 체험 중 · 가상의 경기 기록이며 내 전적이 아닙니다. 실제 JSON을 선택하면 내 경기로 분석할 수 있습니다.</p>
+    <details id="replayFileTools" class="replay-file-tools" open>
+    <summary>파일·선수 설정</summary>
     <section class="upload-card" aria-labelledby="uploadTitle">
       <div class="section-heading"><span>1. 파일 선택</span><h2 id="uploadTitle">내 경기 분석하기</h2><p>JSON 1개를 선택한 뒤 플레이어를 고르면 됩니다.</p></div>
       <label id="replayDropzone" class="dropzone" for="replayFile" data-file-state="idle" aria-busy="false">
@@ -50,6 +52,7 @@
         <button id="resetReplayButton" class="secondary" type="button">초기화</button>
       </div>
     </section>
+    </details>
     <div id="replayResults" class="results hidden" tabindex="-1"></div>
     <section id="replayDetail" class="detail hidden" tabindex="-1" aria-live="polite"></section>
     </section>

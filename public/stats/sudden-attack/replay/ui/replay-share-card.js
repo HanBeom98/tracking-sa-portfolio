@@ -179,7 +179,7 @@ function drawPlayback(context,playback) {
   context.font='700 17px "Arial", "Noto Sans KR", sans-serif';context.fillText(`폭탄 상태: ${bomb[scene.bomb]} · 이 시점까지의 최근 사건 (최대 2건)`,56,842);
   for(const [i,event] of scene.events.entries()){
     const label=event.type==='kill'?`${event.attacker} → ${event.victim} · ${event.weapon}`:event.type==='bomb-death'?`C4 폭발 사망 · ${event.victim}`:
-      `${({plant:'C4 설치',defuse:'C4 해제',explode:'폭파',drop:'폭탄 드롭',leave:'이탈',rejoin:'재입장 · 생존 확인',join:'입장 · 생존 확인'})[event.type]} · ${event.actor}`;
+      `${({plant:'C4 설치',defuse:'C4 해제',explode:'폭파',drop:'폭탄 드롭',leave:'이탈',rejoin:'재접속 · 다음 라운드 대기',join:'입장 · 다음 라운드 대기'})[event.type]} · ${event.actor}`;
     context.fillStyle='rgba(255,255,255,.035)';roundedRect(context,56,864+i*52,968,44,9);context.fill();
     context.fillStyle='#d4dfec';context.font='700 18px "Arial", "Noto Sans KR", sans-serif';context.fillText(fitText(context,`${clock(event.timeMs)}  ${label}`,924),78,892+i*52);
   }

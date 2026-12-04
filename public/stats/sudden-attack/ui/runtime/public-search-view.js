@@ -1,11 +1,12 @@
 import { escapeHtml } from '../../../../shared/html.js?v=d181848c5b3c';
 import { createPublicSearchLoading } from './public-search-loading.js?v=af7affecbf18';
-import { createPublicMatchHistory } from './public-match-history.js?v=a0b904127931';
+import { createPublicMatchHistory } from './public-match-history.js?v=52083b5ae14d';
 import { createPublicResultTabs } from './public-result-tabs.js?v=cfda504f55f8';
 import { bindPublicFormTrend } from './public-form-trend.js?v=cab14e151c59';
+import { createPublicReplayEntry } from './public-replay-entry.js?v=65ff5c464774';
 import { getSeasonView, renderSeasonToggle, renderFormInsight, buildPublicPlayerCardData, getVsComparisonData } from './public-search-presenters.js?v=ca433d329061';
 
-export { runMatchCategoryTransition } from './public-match-history.js?v=a0b904127931';
+export { runMatchCategoryTransition } from './public-match-history.js?v=52083b5ae14d';
 export { renderFormInsight, buildPublicPlayerCardData } from './public-search-presenters.js?v=ca433d329061';
 
 export function createPublicSearchView({
@@ -56,6 +57,7 @@ export function createPublicSearchView({
   const resultNavigation = document.getElementById('resultNavigation');
   const resultContent = document.getElementById('resultContent');
   const sharePanel = document.getElementById('shareCardPanel');
+  const replayEntry = createPublicReplayEntry({ resultsShell, profileSection, resultNavigation, resultContent, sharePanel });
   const loadingState = createPublicSearchLoading({ loading, loadingProgress, loadingProgressBar, loadingHint });
   const { finishLoading } = loadingState;
   const matchHistory = createPublicMatchHistory({
@@ -81,6 +83,7 @@ export function createPublicSearchView({
   }
 
   function resetResultTabs() {
+    replayEntry?.reset();
     clearComparison();
     homeShell?.classList.remove('results-refined');
     resultsShell.classList.remove('sa-results-refined');
@@ -169,6 +172,7 @@ export function createPublicSearchView({
   }
 
   function renderProfile(profile) {
+    replayEntry?.reset();
     clearComparison();
     invalidatePendingMatches();
     homeShell?.classList.add('results-refined');
@@ -244,6 +248,7 @@ export function createPublicSearchView({
   }
 
   function renderVs(primary, target) {
+    replayEntry?.reset();
     invalidatePendingMatches({ restoreControls: true });
     if (!comparisonReturnState) {
       comparisonReturnState = {

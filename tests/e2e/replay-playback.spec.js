@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { makeRound, makeReplay } from '../fixtures/replay-context.js';
 import fs from 'node:fs/promises';
+import { spatialFixture } from '../fixtures/replay-spatial.js';
 const PAGE='/stats/sudden-attack/replay/';
 function fixture(fullTeams=false){
   const teams=fullTeams?{focus:0,mate:0,spare:0,extraA:0,extraB:0,enemy1:1,enemy2:1,enemy3:1,enemy4:1,enemy5:1}:undefined;
@@ -22,6 +23,23 @@ async function openPlaybackDetails(root){
   if(!await detail.evaluate(el=>el.open))await detail.locator('summary').click();
 }
 async function seek(page,ms){await page.locator('[data-playback-seek]').evaluate((el,value)=>{el.value=String(value);el.dispatchEvent(new Event('input',{bubbles:true}));},ms);}
+
+test('future graph, turning markers and round outcomes stay hidden when seeking forward and back',async({page})=>{
+  await load(page);
+  const root=page.locator('#replayPlayback'),history=root.locator('[data-playback-history]'),clip=root.locator('[data-playback-clip]'),rounds=root.locator('[data-playback-round-jump]');
+  await expect(root.locator('.playback-future')).toHaveCount(0);
+  await expect(history).toHaveAttribute('clip-path','url(#playback-progress-clip)');
+  expect(await root.locator('.playback-line').count()).toBe(await history.locator('.playback-line').count());
+  expect(await root.locator('.playback-turn-marker').count()).toBe(await history.locator('.playback-turn-marker').count());
+  await expect(clip).toHaveAttribute('width','2');
+  await expect(rounds.nth(0)).toHaveAttribute('data-winner','pending');
+  await expect(rounds.nth(1)).toHaveAttribute('aria-label','2라운드로 이동');
+  await seek(page,10000);const partial=Number(await clip.getAttribute('width'));expect(partial).toBeGreaterThan(2);expect(partial).toBeLessThan(1000);
+  await seek(page,20000);await expect(rounds.nth(0)).not.toHaveAttribute('data-winner','pending');await expect(rounds.nth(1)).toHaveAttribute('data-winner','pending');
+  await root.locator('[data-playback-seek]').evaluate(input=>{input.value=input.max;input.dispatchEvent(new Event('input',{bubbles:true}));});
+  await expect(clip).toHaveAttribute('width','998');await expect(rounds.nth(1)).not.toHaveAttribute('data-winner','pending');
+  await seek(page,0);await expect(clip).toHaveAttribute('width','2');await expect(rounds.nth(0)).toHaveAttribute('data-winner','pending');await expect(rounds.nth(1)).toHaveAttribute('aria-label','2라운드로 이동');
+});
 async function savePreviewPNG(page) {
   const dialog=page.locator('#replayImageShareDialog'); await expect(dialog).toBeVisible();
   await dialog.locator('[data-image-save]').click(); await dialog.locator('[data-image-close]').click();
@@ -111,6 +129,10 @@ for(const width of [390,1280])for(const theme of ['light','dark'])test(`local pl
   await root.locator('[data-playback-action="previous"]').click();await expect(root.locator('[data-playback-score]')).toHaveText('0 : 0');
   await root.locator('[data-playback-seek]').focus();await page.keyboard.press('ArrowRight');await expect(root.locator('[data-playback-time]')).toHaveText('00:00.1');
   await page.keyboard.press('End');await expect(root.locator('[data-playback-state]')).toHaveText('재생 완료');await expect(root.locator('[data-playback-score]')).toHaveText('1 : 1');
+  await page.keyboard.press('Home');await expect(root.locator('[data-playback-state]')).toHaveText('일시정지');await expect(root.locator('[data-playback-score]')).toHaveText('0 : 0');
+  await expect(root.locator('[data-playback-action="play"]')).toHaveAttribute('aria-pressed','false');
+  await page.keyboard.press('End');await root.locator('[data-playback-round-jump="1"]').click();
+  await expect(root.locator('[data-playback-state]')).toHaveText('일시정지');await expect(root.locator('[data-playback-round]')).toHaveText('2라운드');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(api).toEqual([]);expect(errors).toEqual([]);
 });
 test('play, speed, pause and pagehide never fetch data and reset disposes the running playback',async({page})=>{
@@ -246,13 +268,13 @@ test('changing players while PNG encoding is pending discards the old export',as
   expect(downloads).toEqual([]);
 });
 
-for(const width of [390,1280])test(`verified leaving and returning states recover playback and image export at ${width}px`,async({page},info)=>{
+for(const width of [390,1280])test(`reconnecting waits until the next round in playback and image export at ${width}px`,async({page},info)=>{
   await downloadOnly(page);await page.setViewportSize({width,height:900});
   const requests=[];page.on('request',r=>{if(new URL(r.url()).pathname.startsWith('/api/'))requests.push(r.url());});
-  const round={...makeRound([[50,'focus','enemy1'],[100,'enemy2','focus']]),replayBombInfo:[]};
+  const round={...makeRound([[50,'mate','enemy1']]),replayBombInfo:[]};
   round.replayRoundSummaryInfo.find(p=>p.nexonSN==='focus').reJoin=1;
-  round.replayCharacterInfo.find(p=>p.nexonSN==='focus').replayCharacterStateInfo=[[0,1],[10,3],[30,1],[100,2]].map(([timeStamp,state])=>({timeStamp,state}));
-  await load(page,makeReplay([round]));const root=page.locator('#replayPlayback');
+  round.replayCharacterInfo.find(p=>p.nexonSN==='focus').replayCharacterStateInfo=[[0,1],[10,3],[30,1],[200,2]].map(([timeStamp,state])=>({timeStamp,state}));
+  await load(page,makeReplay([round,{...makeRound([],{no:2}),replayBombInfo:[]}]));const root=page.locator('#replayPlayback');
   await expect(root.locator('[data-playback-warning]')).toBeHidden();
   await seek(page,1000);await expect(root.locator('[data-playback-alive-a]')).toContainText('2 / 3명');
   await expect(root.locator('[data-playback-roster-a] li').first()).toHaveAttribute('data-state','left');
@@ -260,10 +282,14 @@ for(const width of [390,1280])test(`verified leaving and returning states recove
   await openPlaybackDetails(root);await root.locator('[data-playback-player-filter]').selectOption('focus');await expect(root.locator('[data-playback-events]')).toContainText('이탈');
   const waiting=page.waitForEvent('download');await root.locator('[data-share-playback]').click();await savePreviewPNG(page);
   await checkPNG(await waiting,info.outputPath(`participants-${width}.png`),1080,1080);
-  await seek(page,3000);await expect(root.locator('[data-playback-alive-a]')).toContainText('3 / 3명');
+  await seek(page,3000);await expect(root.locator('[data-playback-alive-a]')).toContainText('2 / 3명');
+  await expect(root.locator('[data-playback-roster-a] li').first()).toHaveAttribute('data-state','waiting');
+  await expect(root.locator('[data-playback-roster-a] li').first()).toContainText('다음 R 대기');
+  await expect(root.locator('[data-playback-events]')).toContainText('재접속 · 다음 라운드 대기');
+  await seek(page,10000);await expect(root.locator('[data-playback-roster-a] li').first()).toHaveAttribute('data-state','waiting');
+  await seek(page,20000);await expect(root.locator('[data-playback-alive-a]')).toContainText('3 / 3명');
   await expect(root.locator('[data-playback-roster-a] li').first()).toHaveAttribute('data-state','alive');
-  await expect(root.locator('[data-playback-events]')).toContainText('재입장 · 생존 확인');
-  await seek(page,10000);await expect(root.locator('[data-playback-roster-a] li').first()).toHaveAttribute('data-state','dead');
+  await seek(page,3000);await expect(root.locator('[data-playback-roster-a] li').first()).toHaveAttribute('data-state','waiting');
   await expect(root.locator('[data-playback-index-a]')).not.toHaveText('확인 보류');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(requests).toEqual([]);
 });
@@ -271,10 +297,11 @@ for(const width of [390,1280])test(`verified leaving and returning states recove
 test('prefilled re-entry and terminal C4 elimination stay visible with player filtering and PNG export',async({page},info)=>{
   await downloadOnly(page);const requests=[],errors=[];
   page.on('request',r=>{if(new URL(r.url()).pathname.startsWith('/api/'))requests.push(r.url());});page.on('pageerror',e=>errors.push(e.message));
-  const round={...makeRound([[200,'system','focus']],{offenseTeam:1,winTeam:1}),replayBombInfo:[
+  const round={...makeRound([[200,'system','mate']],{offenseTeam:1,winTeam:1}),replayBombInfo:[
     {timeStamp:100,bombEventType:0,teamNo:1,nexonSN:'enemy1'},
     {timeStamp:200,bombEventType:1,teamNo:1,nexonSN:0}]};
   Object.assign(round.replayAttackInfo[0],{attackerNexonSN:0,attackerTeamNo:1,itemID:6104,itemName:'킬타입_폭파미션 자살'});
+  round.replayRoundSummaryInfo.find(p=>p.nexonSN==='mate').death=0;
   Object.assign(round.replayRoundSummaryInfo.find(p=>p.nexonSN==='focus'),{reJoin:1,death:0});
   round.replayEnterInfo=[{timeStamp:31,teamNo:0,nexonSN:'focus'}];
   round.replayCharacterInfo.find(p=>p.nexonSN==='focus').replayCharacterStateInfo=[[5,1],[30,1],[35,1],[200,1],[200,2]].map(([timeStamp,state])=>({timeStamp,state}));
@@ -283,12 +310,12 @@ test('prefilled re-entry and terminal C4 elimination stay visible with player fi
   await seek(page,3000);await expect(root.locator('[data-playback-alive-a]')).toContainText('2 / 3명');
   await expect(root.locator('[data-playback-roster-a] li').first()).toHaveAttribute('data-state','pending');
   await expect(root.locator('[data-playback-roster-a] li').first()).toContainText('입장 전');
-  await seek(page,3100);await expect(root.locator('[data-playback-alive-a]')).toContainText('3 / 3명');
-  await expect(root.locator('[data-playback-roster-a] li').first()).toHaveAttribute('data-state','alive');
-  await expect(root.locator('[data-playback-events]')).toContainText('입장 · 생존 확인');
-  await seek(page,20000);await expect(root.locator('[data-playback-alive-a]')).toContainText('2 / 3명');
-  await openPlaybackDetails(root);await root.locator('[data-playback-player-filter]').selectOption('focus');
-  await expect(root.locator('[data-playback-events]')).toContainText('C4 폭발 사망 · focus');
+  await seek(page,3100);await expect(root.locator('[data-playback-alive-a]')).toContainText('2 / 3명');
+  await expect(root.locator('[data-playback-roster-a] li').first()).toHaveAttribute('data-state','waiting');
+  await expect(root.locator('[data-playback-events]')).toContainText('입장 · 다음 라운드 대기');
+  await seek(page,20000);await expect(root.locator('[data-playback-alive-a]')).toContainText('1 / 3명');
+  await openPlaybackDetails(root);await root.locator('[data-playback-player-filter]').selectOption('mate');
+  await expect(root.locator('[data-playback-events]')).toContainText('C4 폭발 사망 · mate');
   await expect(root.locator('[data-playback-index-a]')).not.toHaveText('확인 보류');
   const waiting=page.waitForEvent('download');await root.locator('[data-share-playback]').click();await savePreviewPNG(page);
   await checkPNG(await waiting,info.outputPath('entry-bomb-share.png'),1080,1080);
@@ -296,4 +323,30 @@ test('prefilled re-entry and terminal C4 elimination stay visible with player fi
   await expect(root.locator('[data-playback-events]')).not.toContainText('C4 폭발 사망');
   await expect(root.locator('[data-playback-events]')).toContainText('C4 설치');
   expect(requests).toEqual([]);expect(errors).toEqual([]);
+});
+
+test('the map hides a reconnected player until the next round and restores the same state on rewind',async({page})=>{
+  const round={...makeRound([[50,'mate','enemy1']]),replayBombInfo:[]};
+  round.replayRoundSummaryInfo.find(p=>p.nexonSN==='focus').reJoin=1;
+  round.replayCharacterInfo.find(p=>p.nexonSN==='focus').replayCharacterStateInfo=[[0,1],[10,3],[30,1],[200,2]].map(([timeStamp,state])=>({timeStamp,state}));
+  const data=makeReplay([round,{...makeRound([],{no:2}),replayBombInfo:[]}]);
+  Object.assign(data.replay_info.replayMatchSummaryInfo,spatialFixture().replay_info.replayMatchSummaryInfo);
+  for(const r of data.replay_info.replayRoundInfo)for(const c of r.replayCharacterInfo)for(const p of c.replayCharacterStateInfo)Object.assign(p,{posX:100,posY:900,degree:45});
+  await page.goto(PAGE);
+  await page.evaluate(async source=>{
+    const {mountReplayMapDashboard}=await import('/stats/sudden-attack/replay/ui/replay-map-dashboard.js');
+    const root=document.createElement('div');root.id='reconnectMapTest';document.querySelector('main').prepend(root);
+    window.__reconnectMap=mountReplayMapDashboard(root,source,{playerId:'focus'});
+  },data);
+  const root=page.locator('#reconnectMapTest'),marker=root.locator('[data-spatial-player="focus"]');
+  const jump=ms=>root.locator('[data-playback-seek]').evaluate((el,t)=>{el.value=String(t);el.dispatchEvent(new Event('input',{bubbles:true}));},ms);
+  await expect(marker).toHaveAttribute('visibility','visible');
+  await jump(1000);await expect(marker).toHaveAttribute('visibility','hidden');
+  await jump(3000);await expect(marker).toHaveAttribute('visibility','hidden');
+  await expect(root.locator('[data-playback-roster-a] li').first()).toHaveAttribute('data-state','waiting');
+  await jump(20000);await expect(marker).toHaveAttribute('visibility','visible');
+  await expect(root).toHaveAttribute('data-round','2');
+  await jump(3000);await expect(marker).toHaveAttribute('visibility','hidden');
+  await jump(0);await expect(marker).toHaveAttribute('visibility','visible');
+  await page.evaluate(()=>window.__reconnectMap.dispose());
 });

@@ -48,6 +48,7 @@ export class SaMatchList extends HTMLElement {
     const mapImage = this.getMapImagePath(match.mapName);
     const kd = match.kdDisplay ?? this.formatPublicMetric(match.kdPercent, '%');
     return `
+      <div class="public-match-summary">
       <button type="button" class="match-item public-match-row ${escapeHtml(String(match.matchResult || 'UNKNOWN').toLowerCase())}" data-idx="${index}" aria-expanded="false" aria-controls="detail-${index}">
         <span class="result-badge">${escapeHtml(this.getResultLabel(match.matchResult))}</span>
         <span class="public-match-map">
@@ -62,7 +63,14 @@ export class SaMatchList extends HTMLElement {
         <span class="public-match-metric"><span class="public-match-label">딜량: </span>${this.formatPublicMetric(match.damage)}</span>
         <time class="public-match-date" ${validDate ? `datetime="${date.toISOString()}"` : ''} title="${fullDate}" aria-label="${fullDate}"><span>${dateLabel}</span><span>${timeLabel}</span></time>
         <span class="expand-arrow" aria-hidden="true">▼</span>
-      </button>`;
+      </button>
+      ${match.matchId && !match.isSyntheticAbandon ? `
+        <button type="button" class="public-match-replay-shortcut" data-replay-shortcut data-match-replay="${index}"
+          aria-label="${escapeHtml(match.mapName)} 경기 리플레이 바로 보기"
+          ${this.replayDisabled ? 'disabled title="경기 기록을 정리하고 있습니다"' : ''}>
+          <span aria-hidden="true">▶</span> 리플레이
+        </button>` : ''}
+      </div>`;
   }
 
   drawTeamCard(players, result, isPublicView, label = '') {
@@ -523,6 +531,11 @@ export class SaMatchList extends HTMLElement {
             </div>`}
             <div class="match-detail-view hidden" id="detail-${idx}">
               ${this.drawScoreboard(match)}
+              ${this.isPublicMatch(match) && match.matchId && !match.isSyntheticAbandon ? `
+                <div class="public-match-replay-entry">
+                  <div><strong>이 경기의 플레이 다시 보기</strong><p>공식 리플레이를 바로 재생하거나 JSON으로 주요 장면을 분석하세요.</p></div>
+                  <button type="button" class="public-match-replay-button" data-match-replay="${idx}" aria-label="${escapeHtml(match.mapName)} 경기 리플레이 보기" ${this.replayDisabled ? 'disabled title="경기 기록을 정리하고 있습니다"' : ''}>리플레이 보기</button>
+                </div>` : ''}
               ${this.isPublicMatch(match) ? `<button type="button" class="public-match-close" data-close-match="${idx}"><span aria-hidden="true">↑</span> 상세 기록 닫기</button>` : ''}
             </div>
           </li>
@@ -536,6 +549,16 @@ export class SaMatchList extends HTMLElement {
     `;
 
     bindPublicScoreboards(this);
+    this.querySelectorAll('[data-match-replay]').forEach(button => {
+      button.addEventListener('click', () => {
+        const match = visibleList[Number(button.dataset.matchReplay)];
+        const nickname = this.subjectNickname || match?.allPlayerStats?.find(player => player.isSubject)?.nickname;
+        if (!match || !nickname) return;
+        button.dispatchEvent(new CustomEvent('sa-request-replay', { bubbles: true, composed: true,
+          detail: { matchId: String(match.matchId), nickname, mapName: match.mapName,
+            matchDate: match.matchDate, matchTypeName: match.matchTypeName, matchRecord: match } }));
+      });
+    });
     this.querySelector('.match-list-more-btn')?.addEventListener('click', () => {
       this._visibleLimit = Math.min((this._visibleLimit || pageSize) + pageSize, this._matchesSource.length);
       this.matchRecords = this._matchesSource;

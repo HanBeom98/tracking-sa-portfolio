@@ -60,5 +60,5 @@ Compact result search:
 Replay presentation:
 - The playback graph, round buttons and selected-scene summary share the existing playback frame. The summary shows only recorded events at or before the selected time; simultaneous events are grouped without inventing their order.
 - Verified survivor counts are repeated as labeled bars. Unverified counts have no bar; uncertainty and the distinction between a match estimate and a situation index stay visible.
-- Player rosters and event filters live in a native details disclosure. Opening or closing it does not restart playback, reset filters or make requests.
-- Presentation changes do not alter parsing, match rules, re-entry recovery, AI access, network requests or PNG/PDF models.
+- With a supported map, the map, graph and current roster/events share one playback controller. Wide layouts expose the roster beside the graph; event lists start at five and expand to twelve. Narrow/fallback layouts retain the disclosure without resetting playback or filters.
+- Re-entry waits for the next round rather than resurrecting a player. Web playback hides future lines/outcomes; share PNGs still include a faint full-match line. Entry, identity and lifecycle boundaries are documented in [replay integration](../../../docs/replay-integration-design.md).

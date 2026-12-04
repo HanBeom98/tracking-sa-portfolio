@@ -65,10 +65,13 @@ function timeline(round, index) {
   return `<article id="replayRound-${round.round}" class="round${index >= 3 ? ' is-collapsed' : ''}" tabindex="-1" data-kill="${round.kills.length > 0}" data-death="${Boolean(round.death)}" data-survived="${!round.death}"><div class="round-head"><div><b>${round.round}라운드</b><strong>${round.won ? '승리' : '패배'} · ${round.offense ? '공격' : '수비'}</strong></div><span>${round.death ? `${duration(round.survivalSeconds)} 생존` : '라운드 생존'}</span></div><p class="round-summary">${summary}</p><div class="timeline">${events.length ? events.map((e) => `<div class="event ${e.tone}"><time>${e.timeSeconds.toFixed(1)}초</time><i></i><div><strong>${escape(e.label)}</strong><small>${escape(e.weapon)}</small></div></div>`).join('') : '<p>기록된 처치·사망·투척 이벤트가 없습니다.</p>'}</div></article>`;
 }
 
-export function renderReplayResults(a, playbackModel, { sourceLabel = '' } = {}) {
+export function renderReplayResults(a, playbackModel, { sourceLabel = '', mapPlayback = false, playbackFirst = false } = {}) {
   // Only the shared, local map catalog supplies image URLs; replay text is never a CSS URL.
   const mapImage = getMapImagePath(a.match.mapName);
   const mapBackground = mapImage ? ` style="--replay-map-image:url('${mapImage}')"` : '';
+  const playback = mapPlayback
+    ? '<section data-replay-map-dashboard tabindex="-1" aria-label="맵과 경기 흐름 재생"></section>'
+    : renderReplayPlayback(playbackModel);
   const killRounds = a.rounds.filter((round) => round.kills.length).length;
   const deathRounds = a.rounds.filter((round) => round.death).length;
   const survivedRounds = a.rounds.length - deathRounds;
@@ -89,7 +92,7 @@ export function renderReplayResults(a, playbackModel, { sourceLabel = '' } = {})
     return `<button type="button" data-round-jump="${round.round}" data-result="${round.won ? 'win' : 'loss'}" aria-label="${description}"><b>${round.round}R</b><span>${round.won ? '승' : '패'} · ${round.offense ? '공' : '수'}</span><small>${markers}</small></button>`;
   }).join('');
   const momentCards = keyMoments.map((moment, index) => `<article data-tone="${moment.tone}"><span>${icon(moment.tone === 'good' ? 'star' : 'replay')}${escape(moment.label)}</span><h3>${escape(moment.title)}</h3><p>${escape(moment.body)}</p>${momentActions(moment, index)}</article>`).join('');
-  return `${iconSprite}<section class="result-hero${mapImage ? ' has-map-background' : ''}"${mapBackground} aria-label="경기와 선수 요약">
+  return `${iconSprite}${playbackFirst ? playback : ''}<section class="result-hero${mapImage ? ' has-map-background' : ''}"${mapBackground} aria-label="경기와 선수 요약">
     <div class="result-summary-bar"><strong>리플레이 분석</strong><span>${a.isSample ? '샘플 체험 · 가상의 경기 기록' : '분석 완료 · 기기 내 처리'}</span></div>
     <div class="result-map"><div class="result-map-copy"><span>최종 경기 결과</span><h2>${escape(a.match.mapName)}</h2><p>${escape(a.match.date)}</p></div><div class="result-score" data-result="${a.match.won ? 'win' : 'loss'}"><span>${a.match.won ? '승리' : '패배'}</span><strong>${escape(a.match.score)}</strong><small>${a.rounds.length}개 라운드</small></div></div>
     <div class="result-summary-body">
@@ -101,7 +104,7 @@ export function renderReplayResults(a, playbackModel, { sourceLabel = '' } = {})
   </section>
   <nav class="result-nav" aria-label="분석 결과 바로가기"><a href="#replayCoach">핵심 장면</a><a href="#replayPlayback">경기 재생</a><a href="#replayRecords">세부 기록</a></nav>
   <section id="replayCoach" class="panel coach-panel"><div class="section-heading"><span>KEY MOMENTS</span><h2>이번 경기 핵심 장면</h2><p>기록에서 눈에 띄는 장면을 골랐습니다. 라운드를 열어 전후 흐름을 확인해 보세요.</p></div><div class="moment-grid">${momentCards}</div></section>
-  ${renderReplayPlayback(playbackModel)}
+  ${playbackFirst ? '' : playback}
   <section class="match-flow" aria-labelledby="matchFlowTitle"><div><span class="eyebrow">MATCH FLOW</span><h2 id="matchFlowTitle">한눈에 보는 경기 흐름</h2><p>라운드를 누르면 상세 기록으로 이동합니다.</p></div><div class="match-flow-track">${matchFlow}</div><div class="flow-legend" aria-hidden="true"><span><i data-tone="win"></i>승리</span><span><i data-tone="loss"></i>패배</span><span>K 처치 · D 사망 · T 투척</span></div></section>
   <div id="replayRecords" class="result-records">
   <div class="records-heading"><span class="eyebrow">세부 기록</span><h2>필요한 기록을 더 살펴보세요</h2><p>진단·전력·생존·라운드 기록에서 확인할 항목을 고르세요.</p></div>

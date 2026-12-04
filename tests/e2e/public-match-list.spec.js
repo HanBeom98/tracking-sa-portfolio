@@ -24,15 +24,16 @@ async function openList(page, {width,theme,context='public',count=6}) {
       if(i%6===5)Object.assign(match,{headshot:0,damage:0,kill:0,death:0,assist:0,kdPercent:0});
       return match;
     });
-    window.fixtureRows=rows;window.searchEvents=[];
+    window.fixtureRows=rows;window.searchEvents=[];window.replayEvents=[];
     addEventListener('sa-request-search',e=>searchEvents.push(e.detail.name));
+    addEventListener('sa-request-replay',e=>replayEvents.push({matchId:e.detail.matchId,nickname:e.detail.nickname,hasOriginalRecord:e.detail.matchRecord===rows.find(row=>row.matchId===e.detail.matchId)}));
     document.querySelector('sa-match-list').matchRecords=rows;
     </script></body></html>`}));
   await page.goto('/__public-list/');
   await expect(page.locator('.match-item')).toHaveCount(Math.min(20,count));
 }
 
-for(const width of [320,390,1280]) for(const theme of ['light','dark']) {
+for(const width of [320,390,820,1024,1280]) for(const theme of ['light','dark']) {
   test(`public match summaries stay compact and disclose all records at ${width}px ${theme}`,async({page})=>{
     const errors=[],api=[];page.on('pageerror',error=>errors.push(error.message));
     page.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/api/'))api.push(request.url());});
@@ -142,6 +143,53 @@ for(const width of [320,390,1280]) for(const theme of ['light','dark']) {
   });
 }
 
+for(const width of [320,390,820,1280])test(`replay shortcuts work independently of match details at ${width}px`,async({page})=>{
+  const api=[];page.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/api/'))api.push(request.url());});
+  await openList(page,{width,theme:'dark'});
+  await page.evaluate(()=>{document.querySelector('sa-match-list').subjectNickname='Requested player';});
+  const shortcuts=page.locator('[data-replay-shortcut]');
+  await expect(shortcuts).toHaveCount(5);
+  await expect(page.locator('.match-container').nth(4).locator('[data-match-replay]')).toHaveCount(0);
+  const shortcut=page.locator('[data-replay-shortcut][data-match-replay="1"]');
+  const row=page.locator('.public-match-row').nth(1);
+  expect(await shortcut.evaluate(el=>el.parentElement.closest('button'))).toBeNull();
+  const rowBox=await row.boundingBox(),buttonBox=await shortcut.boundingBox();
+  expect(buttonBox.height).toBeGreaterThanOrEqual(44);
+  if(width<=800)expect(buttonBox.y).toBeGreaterThanOrEqual(rowBox.y+rowBox.height);
+  else expect(buttonBox.x).toBeGreaterThanOrEqual(rowBox.x+rowBox.width);
+  for(const action of ['click','Enter','Space']){
+    if(action==='click')await shortcut.click();else await shortcut.press(action);
+    await expect(row).toHaveAttribute('aria-expanded','false');
+    await expect(page.locator('#detail-1')).toBeHidden();
+  }
+  expect(await page.evaluate(()=>replayEvents)).toEqual(Array(3).fill({matchId:'local-row-1',nickname:'Requested player',hasOriginalRecord:true}));
+  await page.screenshot({path:test.info().outputPath(`replay-shortcut-${width}.png`),fullPage:true});
+  await row.click();
+  await page.locator('#detail-1 [data-match-replay]').click();
+  expect(await page.evaluate(()=>replayEvents.length)).toBe(4);
+  expect(api).toEqual([]);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test('replay shortcuts honor pending records and retain match identity after loading more',async({page})=>{
+  await openList(page,{width:390,theme:'light',count:25});
+  await page.evaluate(()=>{
+    const list=document.querySelector('sa-match-list');
+    list.replayDisabled=true;fixtureRows[2].matchId='';list.matchRecords=fixtureRows;
+  });
+  await expect(page.locator('[data-replay-shortcut]').first()).toBeDisabled();
+  await expect(page.locator('[data-replay-shortcut][data-match-replay="2"]')).toHaveCount(0);
+  await page.locator('[data-replay-shortcut]').first().evaluate(button=>button.click());
+  expect(await page.evaluate(()=>replayEvents)).toEqual([]);
+  await page.evaluate(()=>{const list=document.querySelector('sa-match-list');list.replayDisabled=false;list.matchRecords=fixtureRows;});
+  await page.locator('.match-list-more-btn').click();
+  await expect(page.locator('.public-match-row')).toHaveCount(25);
+  const last=page.locator('[data-replay-shortcut][data-match-replay="23"]');
+  await expect(last).toBeEnabled();await last.click();
+  expect(await page.evaluate(()=>replayEvents)).toEqual([{matchId:'local-row-23',nickname:'Subject',hasOriginalRecord:true}]);
+  await expect(page.locator('.public-match-row').nth(23)).toHaveAttribute('aria-expanded','false');
+});
+
 for (const width of [390, 1280]) for (const theme of ['light', 'dark']) {
   test(`public KD highlights survive result styles at ${width}px ${theme}`, async ({page}, info) => {
     await openList(page, {width, theme});
@@ -200,6 +248,7 @@ test('public row pagination and legacy league cards keep their original interact
     document.querySelector('sa-match-list').matchRecords=rows;
   });
   await expect(page.locator('.public-match-row,.public-match-heading')).toHaveCount(0);
+  await expect(page.locator('[data-match-replay]')).toHaveCount(0);
   await expect(page.locator('.watermark-text')).toHaveCount(2);
   await expect(page.locator('.score-change')).toHaveCount(2);
   await page.locator('.match-item').first().click();

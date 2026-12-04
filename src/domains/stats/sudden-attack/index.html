@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="ui/style.css">
   <link rel="stylesheet" href="ui/result-workspace.css">
   <link rel="stylesheet" href="ui/result-refinement.css">
+  <link rel="stylesheet" href="ui/result-replay.css">
   
   <!-- Firebase SDKs are loaded via global layout/main system -->
   <script type="text/javascript" src="https://openapi.nexon.com/js/analytics.js?app_id=256854" async></script>
@@ -221,6 +222,31 @@
         <button id="resultActivityTab" type="button" role="tab" data-result-tab="activity" aria-controls="resultContent" aria-selected="false" tabindex="-1">최근 31일 활동</button>
       </div>
 
+      <section id="searchReplayWorkspace" class="search-replay-workspace" aria-labelledby="searchReplayTitle" hidden>
+        <div class="search-replay-toolbar">
+          <div><h2 id="searchReplayTitle" data-search-replay-title>경기 리플레이</h2><p data-search-replay-scope></p></div>
+          <div class="search-replay-actions">
+            <button type="button" data-search-replay-close>경기 기록으로 돌아가기</button>
+            <a href="/stats/sudden-attack/replay/">여러 경기 비교</a>
+          </div>
+        </div>
+        <div class="search-replay-modes" data-search-replay-modes role="group" aria-label="리플레이 보기 방식" hidden>
+          <button type="button" data-search-replay-official aria-pressed="true" aria-controls="searchReplayOfficial">바로 재생</button>
+          <button type="button" data-search-replay-analysis aria-pressed="false" aria-controls="searchReplayAnalysis">JSON 상세 분석</button>
+          <button type="button" data-search-replay-download aria-expanded="false" aria-controls="searchReplayFrame" hidden>JSON 받기</button>
+        </div>
+        <input type="file" data-search-replay-file accept=".json,application/json" aria-label="받은 경기 JSON 파일 선택" hidden>
+        <p class="search-replay-status" data-search-replay-status role="status" aria-live="polite"></p>
+        <div id="searchReplayOfficial" data-search-replay-official-panel hidden>
+          <div class="search-replay-stage">
+            <div id="searchReplayFrame" data-search-replay-frame role="region" aria-label="공식 경기 재생"></div>
+            <section data-search-replay-result hidden aria-label="Tracking SA 경기 결과"></section>
+          </div>
+          <p class="search-replay-note"><span data-search-replay-download-hint hidden>공식 ‘파일 다운로드’로 저장한 뒤 ‘받은 JSON 분석하기’를 누르세요. 경기와 선수가 확인되면 바로 분석합니다. </span>넥슨 병영수첩 공식 재생 · 오른쪽 기록은 경기 종료 기준입니다. 재생되지 않으면 <a data-search-replay-official-link target="_blank" rel="noopener noreferrer">공식 화면을 새 창에서 열기</a>로 확인해 주세요.</p>
+        </div>
+        <div id="searchReplayAnalysis" data-search-replay-mount hidden></div>
+      </section>
+
       <div id="resultContent" class="sa-result-content">
         <section id="statsSummary" class="stats-section hidden">
           <!-- sa-stats-summary will be injected here -->
@@ -237,7 +263,7 @@
     </section>
     <section class="content-card" style="margin-top: 24px;">
       <h2>이 페이지가 제공하는 정보</h2>
-      <p>이 전적 검색 페이지는 서든어택 공개 전적을 닉네임 기준으로 확인할 수 있도록 구성되어 있습니다. 검색 결과에서는 최근·이전 20경기 비교, 최근 31일 활동과 VS 비교 흐름을 확인할 수 있고, 해석이 필요한 부분은 별도 가이드 문서로 연결합니다.</p>
+      <p>닉네임으로 공개 전적을 확인하고, 경기 상세에서 공식 리플레이를 바로 재생할 수 있습니다. JSON을 연결하면 같은 선수의 플레이를 상세 분석할 수 있으며, 최근·이전 20경기 비교, 최근 31일 활동과 VS 비교도 함께 제공합니다.</p>
       <div class="quick-links">
         <a class="quick-link" href="/guides/sudden-attack-stats-guide/">
           <strong>전적 검색 가이드</strong>

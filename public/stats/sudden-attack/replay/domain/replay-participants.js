@@ -4,8 +4,9 @@ const key=v=>typeof v==='string'&&v.length>0&&v.length<=80?v:Number.isSafeIntege
 const team=v=>num(v)===0||num(v)===1;
 const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
 
-// Playback-only recovery. The official viewer treats state3 as leaving and
-// state3->1 as backfill. Summary flags alone provide no transition timestamp.
+// Playback-only recovery. Reconnecting never restores a life in this round:
+// returning players wait for the next round even if samples say state1.
+// Summary flags alone provide no transition timestamp.
 // Existing coaching/statistics validation deliberately remains separate.
 export function trackReplayParticipants(raw) {
   const stop=reason=>{throw new Error(reason);};
@@ -70,50 +71,55 @@ export function trackReplayParticipants(raw) {
       for(let i=1;i<states.length;i++)if(states[i].timeMs===states[i-1].timeMs&&states[i].code!==states[i-1].code
         &&!(states[i-1].code===1&&states[i].code===2))stop('participant-simultaneous-state');
       // Some re-entry files prefill alive samples from the round start. An
-      // explicit late entry plus a nearby alive sample gates that first life.
+      // explicit late entry plus a nearby sample gates next-round waiting.
       // Conflicting earlier states or combat cannot be silently discarded.
       const ownEntries=entries.filter(e=>e.id===id).sort((a,b)=>a.timeMs-b.timeMs),entry=ownEntries[0];
       let gatedEntry=null;
-      if(num(p.reJoin??0)===1&&entry?.timeMs>firstAttack&&states[0].code===1&&states[0].timeMs<=firstAttack
+      if(num(p.reJoin??0)===1&&entry?.timeMs>0&&states[0].code===1&&states[0].timeMs<=firstAttack
         &&states.filter(s=>s.timeMs<entry.timeMs).every(s=>s.code===1)){
         const after=states.find(s=>s.timeMs>=entry.timeMs);
-        if(!after||after.code!==1||after.timeMs-entry.timeMs>500
+        if(!after||![1,2].includes(after.code)||after.timeMs-entry.timeMs>500
           ||attacks.some(e=>e.timeMs<entry.timeMs&&(e.attacker===id||e.victim===id)))stop('participant-entry-invalid');
         gatedEntry=entry.timeMs;states=states.filter(s=>s.timeMs>=entry.timeMs);
       }
-      const first=states[0],deaths=deathEvents.get(id)??[];let previous=first.code,returned=false,deathCursor=0;
-      if(gatedEntry!==null){actions.push({type:'join',id,timeMs:gatedEntry});returned=true;}
+      const first=states[0],deaths=deathEvents.get(id)??[];let previous=first.code,returned=false,deathCursor=0,waiting=false;
+      if(gatedEntry!==null){actions.push({type:'join',id,timeMs:gatedEntry});returned=true;waiting=true;}
       else if(first.code===1&&first.timeMs<=firstAttack)initialAliveIds.push(id);
       else if(first.code===3&&first.timeMs===0)initialLeftIds.push(id);
-      else if(first.code===1&&entries.some(e=>e.id===id&&Math.abs(e.timeMs-first.timeMs)<=100)){
-        actions.push({type:'join',id,timeMs:first.timeMs});returned=true;
+      else if([1,2].includes(first.code)&&entries.some(e=>e.id===id&&Math.abs(e.timeMs-first.timeMs)<=100)){
+        actions.push({type:'join',id,timeMs:first.timeMs});returned=true;waiting=true;
       }else stop('participant-initial-unconfirmed');
       for(const state of states.slice(1)){
         if(state.code===previous)continue;
+        if(waiting&&state.code!==3){previous=state.code;continue;}
         if(state.code===1){
           if(previous!==3)stop('participant-return-unconfirmed');
-          actions.push({type:'rejoin',id,timeMs:state.timeMs});returned=true;
+          actions.push({type:'rejoin',id,timeMs:state.timeMs});returned=true;waiting=true;
         }else if(state.code===2){
+          if(previous===3&&ownEntries.some(e=>Math.abs(e.timeMs-state.timeMs)<=100)){
+            actions.push({type:'rejoin',id,timeMs:state.timeMs});returned=true;waiting=true;previous=state.code;continue;
+          }
           if(previous!==1)stop('participant-death-unconfirmed');
           const death=deaths[deathCursor++];
           if(!death||Math.abs(death.timeMs-state.timeMs)>100)stop('participant-death-unconfirmed');
           matchedDeaths.add(death.index);actions.push({type:'kill',id,timeMs:death.timeMs});
-        }else actions.push({type:'leave',id,timeMs:state.timeMs});
+        }else {actions.push({type:'leave',id,timeMs:state.timeMs});waiting=false;}
         previous=state.code;
       }
-      if(previous===1&&states.at(-1).timeMs<Math.round(duration*1000)-500)stop('participant-tail-unconfirmed');
+      if(previous===1&&!waiting&&states.at(-1).timeMs<Math.round(duration*1000)-500)stop('participant-tail-unconfirmed');
       if(num(p.reJoin??0)===1&&!returned)stop('participant-return-unconfirmed');
       // The supplied C4 system elimination changes presence but is excluded
       // from the game's summary deaths. Ordinary deaths must still match.
       if((killCounts.get(id)??0)!==num(p.kill)||(deathEvents.get(id)??[]).filter(e=>!e.bombDeath).length!==num(p.death))stop('participant-count-mismatch');
+      if(!initialAliveIds.includes(id)&&(killCounts.get(id)??0)>0)stop('participant-combat-while-waiting');
     }
     if(matchedDeaths.size!==attacks.length)stop('participant-death-unconfirmed');
     for(const e of entries){
-      if(e.timeMs<=firstAttack){if(!initialAliveIds.includes(e.id))stop('participant-entry-invalid');}
-      else if(!actions.some(a=>a.id===e.id&&['join','rejoin'].includes(a.type)&&Math.abs(a.timeMs-e.timeMs)<=100))stop('participant-entry-invalid');
+      if(actions.some(a=>a.id===e.id&&['join','rejoin'].includes(a.type)&&Math.abs(a.timeMs-e.timeMs)<=100))continue;
+      if(e.timeMs>firstAttack||!initialAliveIds.includes(e.id))stop('participant-entry-invalid');
     }
     const initialPendingIds=actions.filter(a=>a.type==='join').map(a=>a.id);
-    const alive=new Set(initialAliveIds),left=new Set(initialLeftIds),pending=new Set(initialPendingIds),transitions=[];
+    const alive=new Set(initialAliveIds),left=new Set(initialLeftIds),pending=new Set(initialPendingIds),waiting=new Set(),transitions=[];
     const groups=new Map();for(const action of actions.sort((a,b)=>a.timeMs-b.timeMs)){
       if(!groups.has(action.timeMs))groups.set(action.timeMs,[]);groups.get(action.timeMs).push(action);
     }
@@ -123,14 +129,14 @@ export function trackReplayParticipants(raw) {
         if(action.type==='kill'){
           if(!alive.has(action.id))stop('participant-death-unconfirmed');alive.delete(action.id);
         }else if(action.type==='leave'){
-          if(left.has(action.id))stop('participant-leave-unconfirmed');alive.delete(action.id);left.add(action.id);
+          if(left.has(action.id))stop('participant-leave-unconfirmed');alive.delete(action.id);pending.delete(action.id);waiting.delete(action.id);left.add(action.id);
         }else{
           if(alive.has(action.id)||action.type==='rejoin'&&!left.has(action.id))stop('participant-return-unconfirmed');
-          left.delete(action.id);pending.delete(action.id);alive.add(action.id);
+          left.delete(action.id);pending.delete(action.id);waiting.add(action.id);
         }
         if(action.type!=='kill'){const p=byId.get(action.id);events.push({type:action.type,timeMs,actorId:action.id,side:p.side});}
       }
-      transitions.push({timeMs,aliveIds:[...alive],leftIds:[...left],pendingIds:[...pending]});
+      transitions.push({timeMs,aliveIds:[...alive],leftIds:[...left],pendingIds:[...pending],waitingIds:[...waiting]});
     }
     return {status:'complete',initialAliveIds,initialLeftIds,initialPendingIds,events,transitions,bombDeaths};
   }catch(error){return {status:'unavailable',reason:error.message};}

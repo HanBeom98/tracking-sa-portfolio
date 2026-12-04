@@ -1,16 +1,16 @@
 import { createSaApplication } from './application/sa-app-composition.js?v=a6cb9df74af4';
 import { resolvePublicSearchError } from './application/search-error-messages.js?v=f144a1023de0';
 import { updateSwrUI, saveSearch, renderRecentSearches, renderFavoriteSearches, toggleFavoriteSearch, isFavoriteSearch, renderFavoriteSearchButton, clearRecentSearches, removeFavoriteSearch } from './ui/utils/ui-helpers.js?v=aa6fb8c07fa4';
-import { createPublicSearchView } from './ui/runtime/public-search-view.js?v=84b1233f0d45';
+import { createPublicSearchView } from './ui/runtime/public-search-view.js?v=7d323ecfcd18';
 import { initPublicSearchHistory } from './ui/runtime/public-search-history.js?v=f4b9537b9b92';
 import { createViewRequestTracker } from './ui/runtime/view-request-tracker.js?v=aaecae213a30';
 import { createSearchMeasurement } from './ui/runtime/search-measurement.js?v=7fbbf02f4af2';
 import { createActionMeasurement } from './ui/runtime/action-measurement.js?v=7e8a332ee53e';
-import { loadPublicResultComponents } from './ui/runtime/public-result-loader.js?v=2a5ce2f06283';
+import { loadPublicResultComponents } from './ui/runtime/public-result-loader.js?v=67751f76085e';
 import { createShareCardController, createShareCardModel } from './ui/share-card.js?v=60636e96cb06';
 import { recordOperation, requestFailureCode } from '../../shared/http-request.js?v=ec5d6ef2cc66';
 
-import './ui/runtime/compact-search-controller.js?v=de48542e254d';
+import './ui/runtime/compact-search-controller.js?v=e742f5bfc751';
 
 const { pageUseCases } = createSaApplication();
 const actionMeasurement = createActionMeasurement({ windowRef: window,

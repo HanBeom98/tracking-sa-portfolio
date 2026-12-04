@@ -11,7 +11,7 @@ python -m pip install Pillow
 python docs/diagrams/render_diagrams.py
 ```
 
-결과는 `docs/images/portfolio-{architecture,data-model,search-flow,replay-flow,replay-integration}.{png,svg}`에 저장됩니다. 앞의 네 장은 12월 3일 공개 코드 기준이고, `replay-integration`은 12월 4일 운영 후속 변경입니다. 각 그림 아래에 기준을 표시했습니다.
+결과는 `docs/images/portfolio-{architecture,data-model,search-flow,replay-flow,replay-integration}.{png,svg}`에 저장됩니다. 다섯 장 모두 12월 5일 공개 동기화 원본 `128207d41`을 기준으로 합니다. API·DB 기본 구조는 그대로이고 `replay-integration`에 브라우저 리플레이 연결을 자세히 담았습니다. 각 그림 아래에 기준을 표시했습니다.
 
 새 통합 구조도만 만들려면 `python docs/diagrams/render_diagrams.py --integration-only`를 사용합니다. 여러 경기 비교의 선수 식별자는 JSON의 `nexonSN`이며 전적 API의 OUID와 구분합니다.
 

@@ -7,7 +7,7 @@ export const PUBLIC_MATCH_LIST_STYLES = String.raw`
     align-items: center;
   }
   .public-match-heading {
-    padding: 10px 16px 10px 19px;
+    padding: 10px 128px 10px 19px;
     color: var(--sa-text-muted);
     font-size: 11px;
   }
@@ -20,6 +20,17 @@ export const PUBLIC_MATCH_LIST_STYLES = String.raw`
   }
   .public-match-list > .match-container { margin: 0; border-bottom: 1px solid var(--sa-line-soft); }
   .public-match-list > .match-container:last-child { border-bottom: 0; }
+  .public-match-summary { display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: center; }
+  .public-match-replay-shortcut {
+    min-height: 44px; margin-right: 16px; padding: 8px;
+    border: 1px solid var(--primary); border-radius: 8px;
+    background: transparent; color: var(--primary);
+    font: inherit; font-size: 12px; font-weight: 700;
+    white-space: nowrap; cursor: pointer;
+  }
+  .public-match-replay-shortcut:hover { background: var(--sa-surface-2); }
+  .public-match-replay-shortcut:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .public-match-replay-shortcut:disabled { opacity: .5; cursor: wait; }
   .match-item.public-match-row {
     width: 100%;
     min-height: 74px;
@@ -75,8 +86,17 @@ export const PUBLIC_MATCH_LIST_STYLES = String.raw`
   body:not(.dark-mode) .public-match-row.draw .result-badge { color: #815600; }
   body:not(.dark-mode) .public-match-row.lose .result-badge { color: #b72e45; }
   body:not(.dark-mode) .public-match-row.abandon .result-badge { color: #925000; }
+  @media (min-width: 801px) and (max-width: 1050px) {
+    .public-match-heading, .match-item.public-match-row {
+      grid-template-columns: 44px minmax(100px, 1fr) 106px 48px 56px 80px 12px;
+      column-gap: 8px;
+    }
+    .public-map-thumbnail { display: none; }
+  }
   @media (max-width: 800px) {
     .public-match-heading { display: none; }
+    .public-match-summary { grid-template-columns: minmax(0, 1fr); }
+    .public-match-replay-shortcut { justify-self: end; min-width: 112px; margin: 0 10px 10px; }
     .match-item.public-match-row {
       grid-template-columns: 42px minmax(0, 1fr) 100px 12px;
       grid-template-rows: auto auto;

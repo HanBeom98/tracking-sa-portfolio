@@ -2022,6 +2022,7 @@ for (const width of [390, 1280]) for (const theme of ['light', 'dark']) {
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(card).not.toHaveClass(/is-search-docked/);
     await expect(tools).toBeVisible(); await expect(toggle).toBeHidden();
+    if(width<=600)expect((await page.locator('#characterName').boundingBox()).width).toBeGreaterThan(120);
     const before = await page.locator('#resultsShell').evaluate(el => el.getBoundingClientRect().top + scrollY);
     const expanded = (await card.boundingBox()).height;
     await page.evaluate(() => window.scrollTo(0, document.querySelector('#publicSearchSlot').getBoundingClientRect().top + scrollY + 240));

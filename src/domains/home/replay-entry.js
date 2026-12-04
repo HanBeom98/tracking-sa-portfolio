@@ -8,7 +8,7 @@ const drop = entry.querySelector('[data-home-replay-drop]');
 const status = document.getElementById('homeReplayStatus');
 const homeTitle = document.title;
 const replayHash = '#replay-analysis';
-let app = null, preparing = null, stylesheet = null, revision = 0;
+let app = null, preparing = null, loader = null, revision = 0;
 
 function setStatus(text, error = false) {
   status.textContent = text;
@@ -20,7 +20,7 @@ function displayReplay(visible, focus = false) {
   hub.hidden = visible;
   workspace.hidden = !visible;
   document.body.dataset.homeView = visible ? 'replay' : 'home';
-  if (stylesheet) stylesheet.media = visible ? 'all' : 'not all';
+  loader?.setVisible(visible);
   document.title = visible ? '리플레이 분석실 - Tracking SA' : homeTitle;
   if (!visible) app?.pauseReplayPlayback();
   if (focus) {
@@ -31,47 +31,17 @@ function displayReplay(visible, focus = false) {
   }
 }
 
-function loadStylesheet(href) {
-  return new Promise((resolve, reject) => {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = href;
-    link.media = 'not all';
-    const timer = setTimeout(() => { link.remove(); reject(new Error('STYLE_TIMEOUT')); }, 10000);
-    link.onload = () => { clearTimeout(timer); stylesheet = link; resolve(); };
-    link.onerror = () => { clearTimeout(timer); link.remove(); reject(new Error('STYLE_LOAD_FAILED')); };
-    document.head.append(link);
-  });
-}
-
 async function prepare() {
   if (app) return app;
   if (preparing) return preparing;
   preparing = (async () => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10000);
-    let response;
-    try { response = await fetch('/stats/sudden-attack/replay/', { signal: controller.signal, cache: 'no-cache' }); }
-    finally { clearTimeout(timer); }
-    if (!response.ok || new URL(response.url).origin !== location.origin) throw new Error('REPLAY_PAGE_UNAVAILABLE');
-    const html = new DOMParser().parseFromString(await response.text(), 'text/html');
-    const shell = html.querySelector('main.replay-shell');
-    const css = [...html.querySelectorAll('link[rel="stylesheet"]')].find(link =>
-      new URL(link.getAttribute('href'), response.url).pathname === '/stats/sudden-attack/replay/style.css');
-    if (!shell?.querySelector('#replayFile') || !shell.querySelector('#replayComparison') || !css
-      || shell.querySelector('script,iframe,object,embed')) throw new Error('REPLAY_PAGE_INVALID');
-    // Keep one canonical replay markup source; never insert its header/scripts/config.
-    const content = document.createElement('div');
-    content.className = shell.className;
-    content.append(...Array.from(shell.childNodes));
-    mount.replaceChildren(content);
-    await loadStylesheet(new URL(css.getAttribute('href'), response.url).href);
-    app = await import('../stats/sudden-attack/replay/main.js');
+    if (!loader) {
+      const { createReplayAppLoader } = await import('../stats/sudden-attack/replay/ui/replay-app-loader.js');
+      loader = createReplayAppLoader(mount);
+    }
+    app = await loader.prepare();
     return app;
-  })().catch(error => {
-    if (!app) { mount.replaceChildren(); stylesheet?.remove(); stylesheet = null; }
-    throw error;
-  }).finally(() => { preparing = null; });
+  })().finally(() => { preparing = null; });
   return preparing;
 }
 
