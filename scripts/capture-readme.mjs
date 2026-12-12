@@ -95,8 +95,10 @@ try {
   await frame('#playerProfile');
   await save('stats');
   await page.locator('.public-match-row').first().click();
-  await page.setViewportSize({ width: 1440, height: 1300 });
-  await frame('.public-scoreboard');
+  await page.setViewportSize({ width: 1440, height: 1420 });
+  await expect(page.locator('.public-scoreboard').first()).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  await frame('.public-scoreboard', 360);
   await save('match');
 
   await page.locator('#compareBtn').click();
